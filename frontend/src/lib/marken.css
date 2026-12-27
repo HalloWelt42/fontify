@@ -1,4 +1,4 @@
-/* Marken von Fontify nach Entwurf 03 "Studio": eigene Farben mit Vorsilbe f. Die Marken des Appkerns, die seine Bausteine
+/* Marken von Fontify: Aufbau nach Entwurf 03 "Studio", Farben nach Entwurf 07: eigene Farben mit Vorsilbe f. Die Marken des Appkerns, die seine Bausteine
    nutzen (Anmeldung, Auswahl, Meldungen), zeigen darunter auf dieselben Farben. */
 
 /* --e ist ein Bildpunkt des Entwurfs. Schrift, Zeilen und Tasten rechnen damit und wachsen mit der gewählten Schriftgröße. */
@@ -6,20 +6,22 @@
 [data-schrift="gross"] { --e: 1.0589px; }
 [data-schrift="sehr-gross"] { --e: 1.1765px; }
 
-/* Ausnahme: eigene Farben nach dem abgenommenen Entwurf 03, hell */
+/* Ausnahme: eigene Farben nach dem abgenommenen Entwurf 07, Richtung E "Flaschengrün", hell */
 :root, [data-theme="hell"] {
-  --f-grund: #fff; --f-flaeche: #f3f3f5; --f-kopf: #e9e9ec; --f-fuge: #d6d6db; --f-linie: #e6e6ea; --f-taste: #e1e1e6;
-  --f-text: #1b1b1d; --f-leise: #5f5f68; --f-wahl: #c9ddfb; --f-zeile: #e3eefe; --f-blau: #1c66d6; --f-marke: #1c66d6;
-  --f-code: #e6e6ea; --f-codetext: #174f9f; --f-gut: #14794f; --f-warn: #9a5b00; --f-schlecht: #c0382b;
+  --f-grund: #fdfaf3; --f-flaeche: #e4ece7; --f-kopf: #cfddd6; --f-fuge: #b5c8bf; --f-linie: #ebe6d9; --f-taste: #c0d2c9; --f-griff: #749085;
+  --f-text: #1a332c; --f-leise: #435d55; --f-fern: #66776f; --f-wahl: #a6c4b7; --f-zeile: #d6e7de; --f-blau: #a14e10; --f-marke: #a14e10; --f-auf-blau: #fff;
+  --f-code: #fdfaf3; --f-codetext: #1c4438; --f-gut: #126b43; --f-warn: #855000; --f-schlecht: #ad2f1b;
+  --f-probe: #0f2a22; --f-fokus: #1c4438; --f-fokustext: #fbf3e2; --f-fokusleise: #b7cdc3; --f-fokusstern: #f4ae6c;
+  --f-papier: #fff; --f-tinte: #0f2a22;
 }
-/* Ausnahme: eigene Farben nach dem abgenommenen Entwurf 03, dunkel */
+/* Ausnahme: eigene Farben nach dem abgenommenen Entwurf 07, Richtung E "Flaschengrün", dunkel */
 [data-theme="dunkel"] {
-  --f-grund: #1b1b1d; --f-flaeche: #212124; --f-kopf: #262629; --f-fuge: #111113; --f-linie: #2b2b2f; --f-taste: #35353a;
-  --f-text: #ececee; --f-leise: #a3a3aa; --f-wahl: #33506f; --f-zeile: #283a50; --f-blau: #2f7df6; --f-marke: #5b9dff;
-  --f-code: #17171a; --f-codetext: #a9cbff; --f-gut: #25b57c; --f-warn: #ffc53d; --f-schlecht: #ff6b5e;
+  --f-grund: #10201c; --f-flaeche: #182c27; --f-kopf: #203832; --f-fuge: #0a1512; --f-linie: #1f342e; --f-taste: #2c4740; --f-griff: #5d7b72;
+  --f-text: #d5e2dc; --f-leise: #9db5ac; --f-fern: #7b968d; --f-wahl: #3d6256; --f-zeile: #213d35; --f-blau: #f4ae6c; --f-marke: #f4ae6c; --f-auf-blau: #2a1604;
+  --f-code: #10201c; --f-codetext: #bcd6cb; --f-gut: #5bc98d; --f-warn: #f4c152; --f-schlecht: #ff9685;
+  --f-probe: #fbf3e2; --f-fokus: #f7eedb; --f-fokustext: #10201c; --f-fokusleise: #55645a; --f-fokusstern: #a65210;
+  --f-papier: #f7eedb; --f-tinte: #10201c;
 }
-/* Ausnahme: das Musterblatt "Aa" ist in beiden Modi weißes Papier mit schwarzer Schrift */
-:root { --f-papier: #fff; --f-tinte: #111; --f-auf-blau: #fff; }
 
 :root, [data-theme] {
   --hg: var(--f-grund); --leiste: var(--f-kopf); --flaeche: var(--f-flaeche); --flaeche-2: var(--f-taste); --mulde: var(--f-code);

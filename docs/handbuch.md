@@ -4,15 +4,16 @@ geraet: [pi5b]
 abhaengigkeiten: [appkern, vorbau]
 daten:
   - "NAS: Klon der Schriftensammlung, auf pi5b unter `/mnt/netzlaufwerk/fontify/fonts`; der Container liest ihn nur"
-  - "pi5b: `{{wurzel}}/daten/fontify.sqlite` (Ausgeblendetes, eigene Einordnungen, Einstellungen, Protokoll, eigene Icon-Fonts samt hochgeladener SVG)"
+  - "pi5b: `{{wurzel}}/daten/fontify.sqlite` (Favoriten, Themen, eigene Farben, Ausgeblendetes, eigene Einordnungen, Einstellungen, Protokoll, eigene Icon-Fonts samt hochgeladener SVG)"
+  - "pi5b: `{{wurzel}}/daten/eigene/` (hochgeladene Schriften und solche aus GitHub-Projekten)"
   - "pi5b: `{{wurzel}}/daten/katalog.sqlite` und `{{wurzel}}/daten/symbole.sqlite` (Suchindex und Symbole), aus Sammlung und Symbolpaket neu aufbaubar"
 sicherung:
-  - "nach der Regel des Appkerns eine Kopie von `fontify.sqlite` nach `{{wurzel}}/sicherungen`, wöchentlich und vor dem Ausrollen (nur, wenn die jüngste älter als 24 Stunden ist), höchstens drei Stände"
+  - "nach der Regel des Appkerns eine Kopie von `fontify.sqlite` nach `{{wurzel}}/sicherungen`, wöchentlich und vor dem Ausrollen (nur, wenn die jüngste älter als 24 Stunden ist), höchstens drei Stände; `daten/eigene` ist darin nicht enthalten"
 schluessel_orte:
   - "pi5b: `{{wurzel}}/zertifikate/`: Blattzertifikat mit Schlüssel aus der Hausstelle (vom Ausrollen)"
   - "pi5b: `Zugangsdatei des Geräts` (Rechte 600, root): Zugang zur Freigabe apps auf dem NAS, derselbe wie auf pi5"
 einrichten: einrichten.sh
-stand: b60b757
+stand: 2029f0f
 ---
 
 # Fontify
@@ -32,7 +33,7 @@ Icon-Fonts; Lizenzen und Urheber kommen mit. Schriftdateien und CSS liefert Font
 
 ## Neu einrichten
 
-Aus der Sicherung kommen Ausgeblendetes, eigene Einordnungen und Icon-Fonts zurück. Frisch beginnt Fontify leer und liest
+Aus der Sicherung kommen Favoriten, Themen, Ausgeblendetes, eigene Einordnungen und Icon-Fonts zurück. Frisch beginnt Fontify leer und liest
 Sammlung und Symbole selbst neu ein.
 
 ### 1. NAS einbinden
@@ -49,6 +50,9 @@ Auf pi5b in `/mnt/netzlaufwerk/fontify` die Sammlung klonen:
 
 Probe: `ls /mnt/netzlaufwerk/fontify/fonts` zeigt `ofl`, `apache` und `ufl`.
 
+Ohne NAS entfallen Schritt 1 und 2: Den Ordner der Sammlung leer lassen und nach dem Start unter Einstellungen, Bestand
+"Sammlung holen" wählen. Sie liegt dann in `{{wurzel}}/daten/sammlung` und braucht dort rund 3 GB.
+
 ### 3. Ausrollen
 
 Vom Mac aus im Klon `tools/ausrollen.sh`. Wo die Sammlung liegt, steht im Verbundverzeichnis und kommt von dort in die `.env`.
@@ -64,7 +68,8 @@ Probe: `https://fontify.pi5b.lan` zeigt den Katalog.
 ## Sicherung und Rückspielen
 
 Die Datenbank sichert die Regel des Appkerns nach `{{wurzel}}/sicherungen`. Zurückspielen: Datei nach
-`{{wurzel}}/daten/fontify.sqlite` legen und neu starten. Suchindex und Symbole entstehen neu.
+`{{wurzel}}/daten/fontify.sqlite` legen und neu starten. Eigene Schriften liegen als Dateien in `{{wurzel}}/daten/eigene`;
+den Ordner von Hand mitnehmen oder die Schriften neu hinzufügen. Suchindex und Symbole entstehen neu.
 
 Probe: Ausgeblendete Schriften und eigene Icon-Fonts sind wieder da.
 

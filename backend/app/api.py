@@ -43,6 +43,8 @@ class SchriftSicht(BaseModel):
     nutzung: Nutzung
     rang: Rang
     ausgeblendet: bool
+    favorit: bool
+    themen: list[str]                        # Kennungen der Themen, in denen sie vorkommt
     lizenz: Lizenz
     adressen: Adressen
 
@@ -80,6 +82,8 @@ def router(geruest: Geruest, dienst: Katalogdienst) -> APIRouter:
             sprachen=sorted(await dienst.bestand.sprachen_von(n), key=lambda s: -s.sprecher),
             zeichen=await dienst.bestand.zeichen_von(n), nutzung=await dienst.nutzung_von(familie),
             rang=dienst.suche.raenge.get(familie.kennung) or Rang(), ausgeblendet=familie.kennung in dienst.suche.ausgeblendet,
+            favorit=familie.kennung in dienst.suche.favoriten,
+            themen=[t.id for t in await dienst.eigenes.themen() if any(x.familie == familie.kennung for x in t.rollen)],
             lizenz=alle_lizenzen[familie.lizenz], adressen=adressen(familie))
 
     @r.put("/schriften/{quelle}/{ordner}/kategorien/{kategorie}")

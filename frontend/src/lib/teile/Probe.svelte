@@ -2,8 +2,9 @@
   // Text in einer Schrift der Sammlung. Geladen wird erst, wenn die Zeile in die Nähe des Fensters kommt.
   import type { Treffer } from "../typen";
   import { vorschau } from "../vorschau";
-  let { schrift, text, groesse, staerke = 400, kursiv = false, unterstrichen = false }:
-    { schrift: Pick<Treffer, "kennung" | "variabel" | "kursiv">; text: string; groesse: number; staerke?: number; kursiv?: boolean; unterstrichen?: boolean } = $props();
+  let { schrift, text, groesse, staerke = 400, kursiv = false, unterstrichen = false, umbruch = false }:
+    { schrift: Pick<Treffer, "kennung" | "variabel" | "kursiv">; text: string; groesse: number; staerke?: number; kursiv?: boolean; unterstrichen?: boolean; umbruch?: boolean } = $props();
+  const zeile = $derived(`calc(${Math.round(groesse * (umbruch ? 1.4 : 1.73))} * var(--e))`);
   let feld: HTMLElement;
   let nah = $state(false);
   let familie = $state("");
@@ -24,6 +25,6 @@
   });
 </script>
 
-<p class={["probe", { wartet: !familie && !fehlt }]} bind:this={feld} style:font-family={familie ? `"${familie}"` : null} style:font-size="calc({groesse} * var(--e))"
-  style:line-height="calc({Math.round(groesse * 1.73)} * var(--e))" style:height="calc({Math.round(groesse * 1.73)} * var(--e))" style:font-weight={staerke}
+<p class={["probe", { umbruch, wartet: !familie && !fehlt }]} bind:this={feld} style:font-family={familie ? `"${familie}"` : null} style:font-size="calc({groesse} * var(--e))"
+  style:line-height={zeile} style:height={umbruch ? null : zeile} style:font-weight={staerke}
   style:font-style={kursiv && !schrift.kursiv ? "italic" : null} style:text-decoration={unterstrichen ? "underline" : null}>{fehlt ? "Vorschau nicht verfügbar" : text}</p>

@@ -32,7 +32,11 @@
   const drin = $derived(!!sitzung.app && !sitzung.app.einrichtung_noetig && (sitzung.angemeldet || sitzung.app.anmeldung === "ohne"));
   $effect(() => { if (drin) return auftraegeVerfolgen(); });
 
-  const BEREICHE = [["/schriften", "fa-font", "Schriften"], ["/symbole", "fa-icons", "Symbole"], ["/werkstatt", "fa-screwdriver-wrench", "Werkstatt"]];
+  const BEREICHE = [["/schriften", "fa-font", "Schriften"], ["/symbole", "fa-icons", "Symbole"], ["/themen", "fa-swatchbook", "Themen"], ["/werkstatt", "fa-screwdriver-wrench", "Werkstatt"]];
+  // Am Telefon sucht, sieht und merkt man; die Werkstatt steht dort unter "Mehr"
+  const FUSS = [["/schriften", "fa-font", "Schriften"], ["/symbole", "fa-icons", "Symbole"], ["/schriften?meine=favorit", "fa-star", "Favoriten"], ["/themen", "fa-swatchbook", "Themen"]];
+  const favoriten = $derived(page.url.pathname === "/schriften" && page.url.searchParams.get("meine") === "favorit");
+  const anFuss = (pfad: string) => (pfad.includes("?") ? favoriten : an(pfad) && !favoriten);
   const an = (pfad: string) => page.url.pathname.startsWith(pfad);
   const offen = $derived(auftraege.laufen + auftraege.warten);
 </script>
@@ -59,8 +63,8 @@
     <Meldungen />
     <div data-rahmen="inhalt">{@render children()}</div>
     <nav class="fuss" data-rahmen="fuss">
-      {#each BEREICHE as [pfad, symbol, titel] (pfad)}<a class={{ an: an(pfad) }} href={pfad}><i class="fa-solid {symbol}"></i><span>{titel}</span></a>{/each}
-      <a class={["zahl-an", { an: an("/einstellungen") }]} href="/einstellungen"><i class="fa-solid fa-gear"></i><span>Mehr</span>{#if offen}<em>{offen}</em>{/if}</a>
+      {#each FUSS as [pfad, symbol, titel] (pfad)}<a class={{ an: anFuss(pfad) }} href={pfad}><i class="fa-solid {symbol}"></i><span>{titel}</span></a>{/each}
+      <a class={["zahl-an", { an: an("/einstellungen") || an("/werkstatt") }]} href="/einstellungen"><i class="fa-solid fa-gear"></i><span>Mehr</span>{#if offen}<em>{offen}</em>{/if}</a>
     </nav>
   </div>
 {/if}

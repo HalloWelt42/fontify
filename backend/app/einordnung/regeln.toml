@@ -81,9 +81,9 @@ wenn = [{ art = "HANDWRITING", wert = 100 }, { klasse = "HANDWRITING", wert = 90
 [[kategorie]]
 id = "feste-breite"
 gruppe = "art"
-de = "Feste Breite"
+de = "Monospace"
 en = "Monospace"
-worte = ["mono", "monospaced", "festbreite", "dicktengleich", "schreibmaschine", "typewriter"]
+worte = ["feste breite", "mono", "monospaced", "festbreite", "dicktengleich", "schreibmaschine", "typewriter"]
 wenn = [{ art = "MONOSPACE", wert = 100 }, { klasse = "MONOSPACE", wert = 100 }, { stichwort = "/Monospace/Monospace", ab = 50 }, { name = '\bMono\b', wert = 90 }]
 
 [[kategorie]]

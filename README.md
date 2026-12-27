@@ -9,6 +9,9 @@ Werkstatt entstehen daraus eigene Icon-Fonts.
 - Liefert Originaldateien, fertiges CSS mit Web-Schriften, kleine Vorschauen und den Lizenztext.
 - Durchsucht über 600.000 Symbole aus rund 300 Sets gemeinsam oder je Set, auf Deutsch und Englisch.
 - Baut Icon-Fonts aus beliebigen Sets und eigenen SVG: Linie, Größe, Drehung und Farbe je Symbol, als WOFF2, SVG oder Sprite.
+- Merkt Favoriten und Themen: Schriften mit ihren Rollen, gezeigt auf fünf Musterseiten, eingebunden mit einer CSS-Zeile.
+- Nimmt eigene Schriften auf, hochgeladen oder aus einem GitHub-Projekt, und liest deren Lizenz aus der Datei.
+- Packt Schriften für Web und Desktop, auf Wunsch nur mit den Stärken und Zeichen, die gebraucht werden.
 - Prüft, ob sich die Lizenzen einer Icon-Font vertragen, schlägt Ersatz vor und legt Urheber und Lizenztexte bei.
 
 Eine App auf dem [Appkern](https://github.com/HalloWelt42/appkern). Eine Kellerwolke und eine Leitstelle sind wahlweise.
@@ -22,13 +25,14 @@ Eine App auf dem [Appkern](https://github.com/HalloWelt42/appkern). Eine Kellerw
 Legt die Python-Umgebung an, holt die Pakete der Oberfläche und baut sie. Danach im Stellwerk starten (Eintrag
 `stellwerk.toml`) und `http://127.0.0.1:8767` öffnen.
 
-Die Schriften kommen aus einem Klon der Sammlung, an beliebigem Ort, etwa auf einem Netzlaufwerk:
+Die Schriftensammlung holt Fontify selbst: Einstellungen, Bestand, "Sammlung holen" (rund 3 GB, braucht `git`). Oder du
+legst einen Klon an einen Ort deiner Wahl, etwa auf ein Netzlaufwerk:
 
 ```bash
 git clone --depth 1 https://github.com/google/fonts.git
 ```
 
-Den Ordner unter Einstellungen, Sammlung eintragen oder als `FONTIFY_SAMMLUNG_ORDNER` setzen. Fontify liest ihn dann von
+Dann den Ordner unter Einstellungen, Sammlung eintragen oder als `FONTIFY_SAMMLUNG_ORDNER` setzen. Fontify liest ihn dann von
 selbst ein (rund 10 Sekunden auf einem schnellen Rechner) und holt einmal die Listen zu Beliebtheit und Verbreitung.
 
 ## Schnittstelle
@@ -41,6 +45,15 @@ Unter `/api/v1`, bei eingeschalteter Anmeldung geschützt:
 | `GET /schriften/ofl/caveat` | alles über eine Schrift, mit Sprachen, Lizenz, Nutzungszahlen und Adressen |
 | `PUT`, `DELETE /schriften/ofl/caveat/kategorien/notiz` | von Hand einordnen, geht den Regeln vor |
 | `PUT`, `DELETE /schriften/ofl/caveat/ausgeblendet` | aus Katalog und Suche nehmen, wieder zeigen |
+| `PUT`, `DELETE /schriften/ofl/caveat/favorit` | als Favorit merken, vergessen |
+| `GET /schriften/ofl/caveat/paket` | ZIP: `art` (web, desktop, komplett), `staerke`, `stil`, `zeichen`, `dazu`; Größe vorab unter `/paket/angaben` |
+| `GET /favoriten/paket`, `/themen/{id}/paket` | ZIP aller Favoriten, eines Themas |
+| `GET`, `POST /themen`, `GET`, `PATCH`, `DELETE /themen/{id}` | Themen mit ihren Rollen |
+| `POST /eigene/dateien`, `GET`, `POST /eigene/github` | Schriften hochladen, GitHub-Projekt ansehen und laden |
+| `GET /eigene/bereit`, `POST /eigene/uebernehmen` | Angeliefertes ansehen, in den Katalog übernehmen |
+| `PATCH`, `DELETE /schriften/eigen/{id}` | Lizenz einer eigenen Schrift ändern, Schrift löschen |
+| `GET /farben`, `PUT`, `DELETE /farben/2f7df6` | eigene Farben für Symbole |
+| `POST /sammlung` | Schriftensammlung holen, wenn kein Ordner eingestellt ist |
 | `GET /kategorien`, `/sprachen`, `/lizenzen`, `/bestand` | Listen und Stand |
 | `POST /bestand/einlesen`, `/bestand/nutzung` | Sammlung neu einlesen, Nutzungszahlen neu holen |
 | `GET /symbole` | Symbole suchen: `q`, `satz`, `gruppe`, `lizenz`, `stil` |
@@ -58,6 +71,8 @@ Ohne Anmeldung, nur lesend, für jede Seite im Netz:
 | Adresse | Inhalt |
 |---|---|
 | `/css/ofl/caveat.css` | fertiges CSS, große Schriften in Stücken |
+| `/css2?family=Caveat:wght@400;700&family=Lora` | mehrere Schriften und Stärken in einer Adresse, in der verbreiteten Schreibweise |
+| `/thema/{id}.css` | alle Schriften eines Themas, dazu je Rolle eine CSS-Variable |
 | `/datei/ofl/caveat/...` | Originaldatei |
 | `/vorschau/ofl/caveat.woff2?text=...` | kleine Schrift für eine Probezeile |
 | `/lizenz/ofl/caveat` | Lizenztext |
@@ -82,6 +97,7 @@ Zahl bekommen weder Rang noch Kategorie.
 | Tests | `cd backend && .venv/bin/python -m pytest` |
 | Tests gegen die echte Sammlung | dasselbe mit `FONTIFY_TEST_SAMMLUNG=/weg/zur/sammlung` davor |
 | Symbole | `python3 tools/symbole.py` nach einer Änderung an `frontend/static/symbol.svg` |
+| Altbestand | `tools/altbestand.py ADRESSE --github name/projekt "Name"` holt Schriften und merkt sie; erst mit `--los` wirklich |
 | Fassung | `tools/version.sh minor` für eine neue Fähigkeit; jeder Commit zählt sonst selbst hoch |
 | Appkern | `tools/appkern.sh` hebt Oberfläche und Backend auf denselben neuesten Commit |
 | Ausrollen | `tools/ausrollen.sh` (Angaben in `deploy/ausrollen.toml`) |
@@ -102,12 +118,13 @@ gleicher Appkern in Oberfläche und Backend, Fassungen, HTTP/2, deckende Symbole
 
 | Ort | Inhalt |
 |---|---|
-| `backend/app/main.py`, `api.py`, `symbol_api.py`, `offen.py` | App, geschützte Schnittstelle, offene Auslieferung |
+| `backend/app/main.py`, `api.py`, `eigenes_api.py`, `symbol_api.py`, `offen.py` | App, geschützte Schnittstelle, offene Auslieferung |
 | `backend/app/ablauf/` | Einlesen, Nutzungszahlen, Eigenes, Symbole, Werkstatt |
 | `backend/app/katalog/` | Suchindex (einziger Ort mit seinem SQL) und Suche |
 | `backend/app/einordnung/` | Regeln der Kategorien (`regeln.toml`), eigener Nachtrag (`nachtrag.toml`) |
-| `backend/app/ausgabe/` | Web-Schriften, Aufteilung großer Schriften, CSS |
+| `backend/app/ausgabe/` | Web-Schriften, Aufteilung großer Schriften, CSS, Zuschnitt, Pakete |
 | `backend/app/sammlung/` | liest Sammlung, Sprachen, Schriftdateien und Nutzungszahlen |
+| `backend/app/beschaffung/` | eigene Schriften: Dateien prüfen, GitHub, Klon der Sammlung, Ablage |
 | `backend/app/symbole/` | Symbolpaket holen und einlesen, Bestand und Suche der Symbole (`symbole.toml`: Gruppen, deutsche Wörter) |
 | `backend/app/werkstatt/` | Umrisse, Bearbeiten, Icon-Font, Pakete, Prüfung der Lizenzen |
 | `backend/app/modell/` | Begriffe, Lizenzen (`lizenzen.toml`) und ihre Texte |

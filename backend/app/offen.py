@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 from pathlib import Path
+from typing import Annotated, Literal
 from urllib.parse import quote
 
 from fastapi import APIRouter, HTTPException, Query
@@ -17,15 +18,17 @@ from app.ablauf.katalogdienst import Katalogdienst, SchriftUnbekannt
 from app.ablauf.schriftsaetze import SatzFehler, SatzUnbekannt
 from app.ablauf.symboldienst import Symboldienst, SymbolUnbekannt
 from app.ablauf.werkstattdienst import Werkstatt
-from app.ausgabe import css, webschrift
+from app.ablauf.eigenes import ThemaUnbekannt
+from app.ausgabe import anfrage, css, webschrift
+from app.ausgabe.pakete import LIZENZDATEIEN
 from app.modell.lizenz import lizenzen
 from app.modell.schrift import Familie
 
 FREMDE_HERKUNFT = {"Access-Control-Allow-Origin": "*"}
 FUER_IMMER = {**FREMDE_HERKUNFT, "Cache-Control": "public, max-age=31536000, immutable"}
 NACHFRAGEN = {**FREMDE_HERKUNFT, "Cache-Control": "no-cache"}
-LIZENZDATEIEN = ("OFL.txt", "UFL.txt", "LICENSE.txt", "LICENCE.txt")
 TEXT_HOECHSTENS = 300
+Anzeige = Literal["auto", "block", "swap", "fallback", "optional"]
 WOFF2 = "font/woff2"
 NUR_BILD = {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'"}   # ein SVG darf nie etwas ausführen
 DATEITYPEN = {".ttf": "font/ttf", ".otf": "font/otf"}
@@ -73,13 +76,59 @@ def router(dienst: Katalogdienst, webschriften: webschrift.Webschriften) -> APIR
     async def einbinden(quelle: str, ordner: str) -> Response:
         """Alle Schnitte einer Familie als CSS; der Browser lädt davon nur, was die Seite braucht."""
         f = familie(quelle, ordner)
-        wege = [(s, datei(quelle, ordner, s.datei)) for s in f.schnitte]
+        return _css(await regeln(f, alles(f)))
+
+    def alles(f: Familie) -> list[anfrage.Ausgabe]:
+        """Alle Schnitte; von zweien mit gleicher Richtung und Stärke der erste, das ist das echte Kursiv."""
+        je = {}
+        for s in f.schnitte:
+            je.setdefault((s.stil, s.staerke), anfrage.Ausgabe(s, css.staerke_von(f, s)))
+        return list(je.values())
+
+    async def regeln(f: Familie, ausgaben: list[anfrage.Ausgabe], anzeige: str = "swap") -> str:
+        wege = [(a, datei(*f.kennung.split("/"), a.schnitt.datei)) for a in ausgaben]
 
         def schreiben() -> str:
-            regeln = [css.regel(f, s, t, f"/web/{f.kennung}/{quote(s.datei)}/{webschrift.abdruck(weg)}/{t.name}.woff2")
-                      for s, weg in wege for t in webschrift.teile(weg)]
-            return css.kopf(f, alle_lizenzen[f.lizenz].name) + "".join(regeln)
-        return Response(await asyncio.to_thread(schreiben), media_type="text/css", headers=NACHFRAGEN)
+            teile = [css.regel(f, a.schnitt, t, f"/web/{f.kennung}/{quote(a.schnitt.datei)}/{webschrift.abdruck(weg)}/{t.name}.woff2", a.staerke)
+                     for a, weg in wege for t in webschrift.teile(weg)]
+            return css.kopf(f, alle_lizenzen[f.lizenz].name) + "".join(teile).replace("font-display: swap", f"font-display: {anzeige}")
+        return await asyncio.to_thread(schreiben)
+
+    def _css(text: str) -> Response:
+        return Response(text, media_type="text/css", headers=NACHFRAGEN)
+
+    async def gewuenscht(wuensche: list[anfrage.Wunsch], anzeige: str) -> Response:
+        familien = [(w, dienst.nach_name(w.name)) for w in wuensche]
+        if fehlend := [w.name for w, f in familien if f is None]:
+            raise HTTPException(400, f"Diese Schrift gibt es hier nicht: {', '.join(fehlend)}")
+        return _css("".join([await regeln(f, anfrage.aufloesen(f, w.stellen), anzeige) for w, f in familien if f]))
+
+    @r.get("/css2")
+    async def css2(family: Annotated[list[str], Query(min_length=1, max_length=50)], display: Anzeige = "swap") -> Response:
+        """Die verbreitete Schreibweise: `/css2?family=Caveat:wght@400..700&family=Lora:ital,wght@0,400;1,700`. In einer
+        bestehenden Seite genügt es, den Rechnernamen zu tauschen."""
+        try:
+            return await gewuenscht([anfrage.neu(f) for f in family], display)
+        except anfrage.AnfrageFehler as f:
+            raise HTTPException(400, str(f)) from f
+
+    @r.get("/css")
+    async def css1(family: Annotated[str, Query(max_length=2000)], display: Anzeige = "swap") -> Response:
+        """Die ältere Schreibweise: `/css?family=Lora:400,700i|Caveat`."""
+        try:
+            return await gewuenscht(anfrage.alt(family), display)
+        except anfrage.AnfrageFehler as f:
+            raise HTTPException(400, str(f)) from f
+
+    @r.get("/thema/{thema}.css")
+    async def thema_css(thema: str) -> Response:
+        """Alle Schriften eines Themas, dazu je Rolle die Marken `--schrift-...` und `--staerke-...`."""
+        try:
+            besetzung = dienst.besetzung(await dienst.eigenes.thema(thema))
+        except ThemaUnbekannt as f:
+            raise HTTPException(404, str(f)) from f
+        familien = {f.kennung: f for _, f in besetzung}.values()
+        return _css("".join([await regeln(f, alles(f)) for f in familien]) + css.rollen(besetzung))
 
     @r.get("/web/{quelle}/{ordner}/{name}/{abdruck}/{teil}.woff2")
     async def web(quelle: str, ordner: str, name: str, abdruck: str, teil: str) -> FileResponse:
@@ -100,7 +149,7 @@ def router(dienst: Katalogdienst, webschriften: webschrift.Webschriften) -> APIR
         return FileResponse(fertig, media_type=WOFF2, headers=NACHFRAGEN)
 
     @r.get("/lizenz/{quelle}/{ordner}")
-    async def lizenztext(quelle: str, ordner: str) -> FileResponse:
+    async def lizenztext(quelle: str, ordner: str) -> Response:
         """Der Originaltext der Lizenz, wie er bei der Schrift liegt."""
         f = familie(quelle, ordner)
         weg = datei(quelle, ordner, f.grundschnitt.datei).parent
@@ -108,7 +157,9 @@ def router(dienst: Katalogdienst, webschriften: webschrift.Webschriften) -> APIR
             if (weg / name).is_file():
                 return FileResponse(weg / name, media_type="text/plain; charset=utf-8", headers=NACHFRAGEN)
         lizenz = alle_lizenzen[f.lizenz]
-        raise HTTPException(404, f"Bei {f.name} liegt kein Lizenztext. Es gilt {lizenz.name}: {lizenz.adresse}")
+        if text := lizenz.volltext():
+            return PlainTextResponse(text, headers=NACHFRAGEN)
+        raise HTTPException(404, f"Bei {f.name} liegt kein Lizenztext. Es gilt {lizenz.name}. {lizenz.adresse}".strip())
 
     return r
 

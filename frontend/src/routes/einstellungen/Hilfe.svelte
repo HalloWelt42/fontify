@@ -1,10 +1,10 @@
 <script lang="ts">
   import { kopiert } from "$lib/aktionen";
   const OFFEN = [
-    ["CSS einer Schrift", "/css/ofl/caveat.css"], ["Originaldatei", "/datei/ofl/caveat/Caveat%5Bwght%5D.ttf"], ["Kleine Vorschau als Web-Schrift", "/vorschau/ofl/caveat.woff2?text=Hallo"],
+    ["CSS einer Schrift", "/css/ofl/caveat.css"], ["Mehrere Schriften und Stärken in einer Zeile", "/css2?family=Caveat:wght@400;700&family=Lora"], ["Originaldatei", "/datei/ofl/caveat/Caveat%5Bwght%5D.ttf"], ["Kleine Vorschau als Web-Schrift", "/vorschau/ofl/caveat.woff2?text=Hallo"],
     ["Lizenztext einer Schrift", "/lizenz/ofl/caveat"], ["Symbol als SVG", "/symbol/lucide/house.svg?farbe=2f7df6&groesse=48"], ["Lizenztext", "/lizenztext/mit"]];
   const API = [
-    ["Schriften suchen", "/api/v1/schriften?q=verspielt&sprache=de"], ["Eine Schrift", "/api/v1/schriften/ofl/caveat"], ["Kategorien", "/api/v1/kategorien"], ["Sprachen", "/api/v1/sprachen"], ["Lizenzen", "/api/v1/lizenzen"],
+    ["Schriften suchen", "/api/v1/schriften?q=verspielt&sprache=de"], ["Eine Schrift", "/api/v1/schriften/ofl/caveat"], ["Paket einer Schrift", "/api/v1/schriften/ofl/caveat/paket?art=web&zeichen=deutsch"], ["Paket aller Favoriten", "/api/v1/favoriten/paket?art=web"], ["Themen", "/api/v1/themen"], ["Kategorien", "/api/v1/kategorien"], ["Sprachen", "/api/v1/sprachen"], ["Lizenzen", "/api/v1/lizenzen"],
     ["Symbole suchen", "/api/v1/symbole?q=haus&stil=linie"], ["Ein Symbol", "/api/v1/symbole/lucide/house"], ["Sets", "/api/v1/symbolsets"], ["Icon-Fonts", "/api/v1/schriftsaetze"], ["Bestand", "/api/v1/bestand"]];
 </script>
 
@@ -13,11 +13,19 @@
   <p>Die Suche versteht Namen, Stimmungen, Einsatzzwecke, Sprachen und Gestalter, auch zusammen: "verspielt handschrift türkisch". Filter links schränken weiter ein.</p>
   <p>Was dir nicht gefällt, blendest du mit dem durchgestrichenen Auge aus. Die Datei bleibt, eingebundene Seiten laufen weiter. Die Taste mit dem Auge über der Liste zeigt alles Ausgeblendete.</p>
   <p>Zum Einbinden kopierst du die CSS-Adresse in deine Seite. Der Browser lädt davon nur die Zeichen, die er braucht.</p>
+  <p>Der Stern merkt eine Schrift als Favorit. Kategorien änderst du rechts von Hand: Das x nimmt eine weg, "Kategorie" ergänzt eine. Deine Änderung bleibt auch bei jedem neuen Einlesen.</p>
+  <p>Ein Paket enthält Schriftdateien, Lizenz und beim Web auch CSS und ein Musterblatt. Wählst du nur "Deutsch", wird die Datei deutlich kleiner, fremde Zeichen fehlen dann aber.</p>
+  <p>Die schmalen Streifen neben den Seitenleisten lassen sich ziehen. Ein Doppelklick stellt die alte Breite wieder her.</p>
+  <h2>Eigene Schriften</h2>
+  <p>Über das Plus in der Liste lädst du Dateien hoch oder holst die Schrift eines GitHub-Projekts. Bis zum Übernehmen steht sie nur zur Ansicht da. Die Lizenz liest Fontify aus der Datei, ändern kannst du sie jederzeit.</p>
+  <p>Löschen lässt sich nur Eigenes, und zwar auf der Seite der Schrift. Die Sammlung selbst bleibt unverändert.</p>
+  <h2>Themen</h2>
+  <p>Ein Thema fasst Schriften mit ihren Rollen zusammen, etwa Überschrift, Fließtext und Notiz. Fünf Musterseiten zeigen, wie sie zusammen wirken; jeden Text darauf kannst du anklicken und ändern. Eine einzige CSS-Zeile bindet das ganze Thema ein und folgt späteren Änderungen.</p>
   <h2>Symbole</h2>
   <p>Gesucht wird auf Deutsch und Englisch über alle Sets. Ein Klick auf ein Set schränkt ein, das Auge daneben schaltet es ganz ab. Beim Überfahren eines Symbols kopierst du sein SVG oder nimmst es mit Plus in deine Icon-Font.</p>
   <p>Die Taste / springt in die Suche, Escape leert sie.</p>
   <h2>Werkstatt</h2>
-  <p>Hier passt du jedes Symbol an: Linie, Größe, Drehung, Farbe. Das Original bleibt erhalten. Eigene SVG ziehst du einfach ins Fenster.</p>
+  <p>Hier passt du jedes Symbol an: Linie, Größe, Drehung, Farbe. Eigene Farben merkst du dir in der Palette, sie gelten auch bei den Symbolen. Das Original bleibt erhalten. Eigene SVG ziehst du einfach ins Fenster.</p>
   <p>Jedes Symbol behält für immer seine Nummer. Entfernst du eines, zeigen eingebundene Seiten nie ein falsches.</p>
   <p>Bei Symbolen mit eigenen Farben werden Farbverläufe zu einer Fläche in der mittleren Farbe.</p>
   <h2>Lizenzen</h2>

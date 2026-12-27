@@ -20,7 +20,7 @@ pytestmark = pytest.mark.skipif(not ORDNER.is_dir(), reason="FONTIFY_TEST_SAMMLU
 
 @pytest.fixture(scope="module")
 def fund():
-    return einlesen(ORDNER, {}, lambda _fertig, _gesamt: None)
+    return einlesen(ORDNER, [], {}, lambda _fertig, _gesamt: None)
 
 
 @pytest.fixture
@@ -70,5 +70,5 @@ def test_stuecke_sind_lueckenlos_und_ueberschneiden_sich_nicht(fund):
 
 async def test_schreibt_nichts_in_die_sammlung(suche):
     vorher = {d: d.stat().st_mtime_ns for d in ORDNER.iterdir()}
-    await asyncio.to_thread(einlesen, ORDNER, await suche.bestand.messungen(), lambda _f, _g: None)
+    await asyncio.to_thread(einlesen, ORDNER, [], await suche.bestand.messungen(), lambda _f, _g: None)
     assert {d: d.stat().st_mtime_ns for d in ORDNER.iterdir()} == vorher

@@ -189,3 +189,12 @@ adresse = ""
 kommerziell = true
 de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Rechte und Lizenz bestimmst du selbst"], verboten = [] }
 en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["You decide on rights and licence"], verboten = [] }
+
+# Für hochgeladene Schriften ohne Angabe in der Datei. Sperrt nichts, bleibt aber überall sichtbar.
+[unbekannt]
+name = "Lizenz unbekannt"
+spdx = "NOASSERTION"
+adresse = ""
+kommerziell = false
+de = { erlaubt = [], bedingungen = ["Vor Veröffentlichung oder Weitergabe die Lizenz klären"], verboten = [] }
+en = { erlaubt = [], bedingungen = ["Clarify the licence before publishing or redistributing"], verboten = [] }

@@ -3,14 +3,16 @@
   import { page } from "$app/state";
   import { beiAuftrag, hole, Nachladen } from "appkern-oberflaeche";
   import { onMount } from "svelte";
-  import { ansicht, PALETTE, type Hintergrund } from "$lib/ansicht.svelte";
+  import { ansicht, breite, type Hintergrund } from "$lib/ansicht.svelte";
   import { herunterladen, kopiert, versuchen } from "$lib/aktionen";
   import { farbeIn } from "$lib/farbe.svelte";
   import { menge, zahl } from "$lib/format";
   import { lizenzenLaden, lizenzName, satzVon, setsLaden, stamm, symbole } from "$lib/listen.svelte";
   import { setzen, umschalten } from "$lib/ort";
+  import Anfasser from "$lib/teile/Anfasser.svelte";
   import Bild from "$lib/teile/Bild.svelte";
   import Einbinden from "$lib/teile/Einbinden.svelte";
+  import Farbwahl from "$lib/teile/Farbwahl.svelte";
   import Lizenzangabe from "$lib/teile/Lizenzangabe.svelte";
   import Lizenzlage from "$lib/teile/Lizenzlage.svelte";
   import Regler from "$lib/teile/Regler.svelte";
@@ -75,7 +77,7 @@
   });
 </script>
 
-<div class="leib">
+<div class="leib" style:--links={breite("filter")} style:--rechts={breite("symbol")}>
   <aside class={["links", { offen: filterOffen }]}>
     <button class="kn nur-schmal" onclick={() => (filterOffen = false)}><i class="fa-solid fa-xmark"></i>Schließen</button>
     <div class="nur-telefon werkzeuge">{@render werkzeuge()}</div>
@@ -96,6 +98,7 @@
       <ul>{#each lizenzen as l (l)}<li><button class={["li", { an: anfrage.lizenz.includes(l) }]} onclick={() => setzen(umschalten("lizenz", l))}><span>{lizenzName(l)}</span></button></li>{/each}</ul>
     {/if}
   </aside>
+  <Anfasser name="filter" seite="links" />
 
   {#if filterOffen}<button class="schleier" aria-label="Filter schließen" onclick={() => (filterOffen = false)}></button>{/if}
   <main>
@@ -121,6 +124,7 @@
     </div>
     <div class="stand"><span>{menge(symbole.antwort?.gesamt ?? 0, "Symbol", "Symbole")}</span><span>{menge(sets.length, "Set", "Sets")}</span>{#if symbole.antwort?.auch.length}<span>auch: {symbole.antwort.auch.join(", ")}</span>{/if}</div>
   </main>
+  <Anfasser name="symbol" seite="rechts" />
 
   <aside class={["insp rechts", { offen: !!gezeigt }]}>
     {#if gezeigt}
@@ -149,7 +153,7 @@
 {#snippet werkzeuge()}
       <Regler titel="Größe" von={16} bis={96} wert={ansicht.symbolgroesse} onwert={(w) => (ansicht.symbolgroesse = w)} />
       <Regler titel="Linie" von={0.5} bis={4} schritt={0.1} stellen={1} wert={ansicht.linie} onwert={(w) => (ansicht.linie = w)} />
-      <span class="farbwahl">{#each ["", ...PALETTE] as f (f)}<button style:--farbe={f || "var(--f-text)"} title={f || "Textfarbe"} aria-label={f || "Textfarbe"} aria-pressed={ansicht.farbe === f} onclick={() => (ansicht.farbe = f)}>{#if ansicht.farbe === f}<i class="fa-solid fa-check"></i>{/if}</button>{/each}</span>
+      <Farbwahl wert={ansicht.farbe} feste={[{ wert: "", titel: "Textfarbe" }]} onwahl={(f) => (ansicht.farbe = f)} />
       <span class="grp">
         <button class={{ an: !!ansicht.hintergrund }} title="Hintergrund {HINTERGRUND[ansicht.hintergrund].name}, weiter zu {HINTERGRUND[HINTERGRUND[ansicht.hintergrund].weiter].name}" aria-label="Hintergrund wechseln" onclick={() => (ansicht.hintergrund = HINTERGRUND[ansicht.hintergrund].weiter)}><i class="fa-solid fa-circle-half-stroke"></i></button>
         <button class={{ an: ansicht.dicht }} title="Dicht" aria-label="Dicht" aria-pressed={ansicht.dicht} onclick={() => (ansicht.dicht = !ansicht.dicht)}><i class="fa-solid fa-table-cells"></i></button>

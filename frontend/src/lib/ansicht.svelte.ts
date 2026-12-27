@@ -1,4 +1,5 @@
-// Was sich dieser Browser über die Bedienung merkt: Probetext, Regler, gewählte Icon-Font.
+// Was sich dieser Browser über die Bedienung merkt: Probetext, Regler, gewählte Icon-Font, Breite der Seitenleisten,
+// eigene Texte der Musterseiten.
 import { MediaQuery } from "svelte/reactivity";
 
 const SCHLUESSEL = "fontify_ansicht";
@@ -20,12 +21,13 @@ export const PROBETEXTE: [string, string][] = [
   ["Als die Blätter fielen, suchte der kleine Igel ein Bett für den Winter.", "Fließtext"],
   ["Il1| O0 {}[]() => != && \"Text\"; // Kommentar", "Code"],
 ];
-export const PALETTE = ["#2f7df6", "#12a67c", "#ffc53d", "#ff6b4a", "#8a4dff"];
 export type Hintergrund = "" | "hell" | "dunkel";
 
 const vorgabe = {
   probetext: matchMedia(SCHMAL).matches ? "Franz jagt im Taxi" : PROBETEXTE[0][0], schriftgroesse: 30, staerke: 400, kursiv: false, unterstrichen: false,
   symbolgroesse: 50, linie: 2, farbe: "", hintergrund: "" as Hintergrund, dicht: false, satz: "",
+  breiten: {} as Record<string, number>,   // gezogene Seitenleisten in Bildpunkten des Entwurfs
+  mustertexte: {} as Record<string, string>, mustergroesse: 100,
 };
 function gemerkt(): Partial<typeof vorgabe> {
   try { return JSON.parse(localStorage.getItem(SCHLUESSEL) ?? "{}"); } catch { return {}; }
@@ -39,3 +41,6 @@ export function ansichtMerken(): void {
     try { localStorage.setItem(SCHLUESSEL, text); } catch { /* gilt dann nur bis zum Neuladen */ }
   });
 }
+
+/** Breite einer Seitenleiste als CSS-Wert; ohne gezogene Breite gilt die Vorgabe der Ansicht */
+export const breite = (name: string) => (ansicht.breiten[name] ? `calc(${ansicht.breiten[name]} * var(--e))` : null);

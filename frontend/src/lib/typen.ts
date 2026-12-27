@@ -1,28 +1,29 @@
-// Antworten der Schnittstelle, wie sie das Backend beschreibt (backend/app/api.py, symbol_api.py).
+// Antworten der Schnittstelle, wie sie das Backend beschreibt (backend/app/api.py, eigenes_api.py, symbol_api.py).
 export interface Einordnung { kategorie: string; wert: number; herkunft: string }
 export interface Rang { beliebtheit: number | null; verbreitung: number | null }
 export interface Treffer {
   kennung: string; name: string; gestalter: string; lizenz: string; variabel: boolean; schnitte: number; kursiv: boolean;
-  kategorien: Einordnung[]; rang: Rang; ausgeblendet: boolean;
+  kategorien: Einordnung[]; rang: Rang; ausgeblendet: boolean; favorit: boolean; eigen: boolean;
 }
 export interface Ergebnis {
   gesamt: number; treffer: Treffer[]; verstanden: { text: string; kategorien: string[]; sprachen: number; treffer: number }[];
-  je_kategorie: Record<string, number>; vorschlaege: string[]; sprung: Record<string, number>;
+  je_kategorie: Record<string, number>; je_meine: { favorit: number; eigen: number }; vorschlaege: string[]; sprung: Record<string, number>;
 }
 export interface Kategorie { id: string; de: string; en: string; anzahl: number }
 export interface Gruppe { id: string; de: string; en: string; kategorien: Kategorie[] }
 export interface Erklaerung { erlaubt: string[]; bedingungen: string[]; verboten: string[] }
 export interface Lizenz { id: string; name: string; spdx: string; adresse: string; kommerziell: boolean; text: string; de: Erklaerung }
 export interface Schnitt { datei: string; stil: "normal" | "italic"; staerke: number; voller_name: string; urheber: string; groesse: number }
+export interface Eigenangaben { art: "datei" | "github"; projekt: string; version: string; seit: string; lizenz_aus: "" | "datei" | "github" | "hand" }
 export interface Schrift {
   familie: { kennung: string; name: string; gestalter: string; hinzugefuegt: string; schnitte: Schnitt[];
-             achsen: { name: string; von: number; bis: number }[]; beschreibung: string };
+             achsen: { name: string; von: number; bis: number }[]; beschreibung: string; lizenz: string; eigen: Eigenangaben | null };
   einordnung: Einordnung[]; sprachen: { kennung: string; name_de: string }[]; zeichen: [number, number][];
-  nutzung: Rang; rang: Rang; ausgeblendet: boolean; lizenz: Lizenz;
+  nutzung: Rang; rang: Rang; ausgeblendet: boolean; favorit: boolean; themen: string[]; lizenz: Lizenz;
   adressen: { css: string; vorschau: string; lizenztext: string; dateien: Record<string, string> };
 }
 export interface Sprache { kennung: string; code: string; name_de: string; eigenname: string; anzahl: number }
-export interface Bestand { familien: number; ausgeblendet: number; dateien: number; groesse: number; ordner: string; ordner_meldung: string; eingelesen: string; veraltet: boolean }
+export interface Bestand { familien: number; ausgeblendet: number; eigene: number; dateien: number; groesse: number; ordner: string; ordner_meldung: string; eingelesen: string; veraltet: boolean }
 
 export type Stil = "linie" | "flaeche" | "bunt";
 export interface Symbol { satz: string; name: string; svg: string }
@@ -43,3 +44,10 @@ export interface Pruefung {
 }
 export interface Satz { id: string; name: string; vorsilbe: string; geaendert: string; zeichen: Zeichen[]; pruefung: Pruefung; css: string }
 export interface SatzKurz { id: string; name: string; vorsilbe: string; geaendert: string; anzahl: number; quellen: string[] }
+
+export interface Rolle { name: string; familie: string; staerke: number }
+export interface RolleSicht extends Rolle { schriftname: string; variabel: boolean; kursiv: boolean; lizenz: string; marke: string }
+export interface Thema { id: string; name: string; geaendert: string; rollen: RolleSicht[]; css: string }
+export interface Bereit { familie: Schrift["familie"]; groesse: number; vorhanden: string[]; bild: { pfad: string; breite: number; hoehe: number } }
+export interface Bereitstand { schriften: Bereit[]; fehler: string[] }
+export interface Angebot { projekt: string; name: string; version: string; lizenz: string; dateien: { name: string; groesse: number }[] }

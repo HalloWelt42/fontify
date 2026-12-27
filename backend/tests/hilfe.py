@@ -27,7 +27,7 @@ fonts {{
 """
 
 
-def schrift(datei: Path, name: str, zeichen: str) -> None:
+def schrift(datei: Path, name: str, zeichen: str, *, art: str = "Regular", staerke: int = 400, breite: int = 5, lizenz: str = "Testlizenz", achse: bool = False) -> None:
     stift = TTGlyphPen(None)
     for ecke, zug in (((50, 0), stift.moveTo), ((50, 500), stift.lineTo), ((450, 500), stift.lineTo), ((450, 0), stift.lineTo)):
         zug(ecke)
@@ -41,9 +41,12 @@ def schrift(datei: Path, name: str, zeichen: str) -> None:
     b.setupGlyf(dict.fromkeys(alle, kasten))
     b.setupHorizontalMetrics(dict.fromkeys(alle, (500, 50)))
     b.setupHorizontalHeader(ascent=800, descent=-200)
-    b.setupNameTable({"familyName": name, "styleName": "Regular", "licenseDescription": "Testlizenz"})
-    b.setupOS2(usWeightClass=400, sxHeight=500)
+    b.setupNameTable({"familyName": name, "styleName": art, "licenseDescription": lizenz})
+    b.setupOS2(usWeightClass=staerke, usWidthClass=breite, sxHeight=500)
     b.setupPost()
+    if achse:
+        b.setupFvar([("wght", 100, 400, 900, "Weight")], [])
+        b.setupGvar({})
     b.save(datei)
 
 

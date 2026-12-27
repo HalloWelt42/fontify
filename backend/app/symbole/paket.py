@@ -9,6 +9,7 @@ import re
 import tarfile
 from collections.abc import Awaitable, Callable, Iterator
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,7 @@ from .ordnung import ANDERE, ARCHIV, Ordnung
 VERZEICHNIS = "https://registry.npmjs.org/@iconify/json/latest"
 FRIST = httpx.Timeout(30, read=120)
 STUECK = 1 << 20
+NACHTRAG = Path(__file__).with_name("nachtrag.json")
 # Was in einem Bild nichts zu suchen hat: Skripte, eingebettete Seiten, Ereignisse, Verweise nach draußen
 GEFAEHRLICH = re.compile(r"<\s*(script|foreignobject|iframe|a)\b|\son[a-z]+\s*=|javascript:|href\s*=\s*[\"'](?!#|data:image/)", re.I)
 
@@ -128,9 +130,9 @@ def lesen(daten: dict[str, Any], ordnung: Ordnung) -> Rohset | None:
         stil=_stil(info), raster=min(hoehe) if isinstance(hoehe, list) else hoehe, ruht=ruht))
     zusatz = _zusatzworte(daten)
     grund = [daten.get(k, v) for k, v in (("left", 0), ("top", 0), ("width", 16), ("height", 16))]
-    for name, s in daten["icons"].items():
-        if s.get("hidden"):
-            continue
+    # Vom Herausgeber zurückgezogene bleiben nutzbar, stehen aber hinten; dann folgt, was das Paket gar nicht mehr hat
+    icons = dict(sorted(daten["icons"].items(), key=lambda x: bool(x[1].get("hidden"))))
+    for name, s in (icons | {k: v for k, v in nachtrag().get(kennung, {}).items() if k not in icons}).items():
         if GEFAEHRLICH.search(s["body"]):
             ergebnis.abgelehnt += 1
             continue
@@ -138,6 +140,12 @@ def lesen(daten: dict[str, Any], ordnung: Ordnung) -> Rohset | None:
         ergebnis.symbole.append(Rohsymbol(name, s["body"], kasten, " ".join([name.replace("-", " "), *zusatz.get(name, [])])))
     ergebnis.satz.anzahl = len(ergebnis.symbole)
     return ergebnis
+
+
+@cache
+def nachtrag() -> dict[str, dict[str, Any]]:
+    """Symbole aus früheren Fassungen der Sets, die das Paket nicht mehr enthält (nachtrag.json), in dessen Schreibweise."""
+    return json.loads(NACHTRAG.read_text(encoding="utf-8"))
 
 
 def _stil(info: dict[str, Any]) -> Stil:

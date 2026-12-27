@@ -64,6 +64,8 @@ def vertraeglich(ganzes: str) -> set[str]:
 def _grund(k: str, ganzes: str) -> str:
     alle = lizenzen()
     eine, andere = alle[k], alle[ganzes]
+    if k == "unbekannt":
+        return "Bei Symbolen ohne bekannte Lizenz ist offen, was erlaubt ist."
     if not eine.kommerziell:
         return f"{eine.name} verbietet kommerzielle Nutzung, {andere.name} muss sie erlauben."
     if eine.gleiche_weitergabe:

@@ -3,13 +3,15 @@
   import { page } from "$app/state";
   import { Auswahl, HaltenTaste } from "appkern-oberflaeche";
   import { onMount } from "svelte";
-  import { PALETTE } from "$lib/ansicht.svelte";
+  import { breite } from "$lib/ansicht.svelte";
   import { herunterladen, versuchen } from "$lib/aktionen";
   import { codepunkt } from "$lib/format";
   import { lizenzenLaden, setsLaden, stamm } from "$lib/listen.svelte";
   import { setzen } from "$lib/ort";
+  import Anfasser from "$lib/teile/Anfasser.svelte";
   import Bild from "$lib/teile/Bild.svelte";
   import Einbinden from "$lib/teile/Einbinden.svelte";
+  import Farbwahl from "$lib/teile/Farbwahl.svelte";
   import Lizenzlage from "$lib/teile/Lizenzlage.svelte";
   import Regler from "$lib/teile/Regler.svelte";
   import Satzraster from "$lib/teile/Satzraster.svelte";
@@ -77,11 +79,11 @@
 </script>
 
 {#if werkstatt.geladen && !satz}
-  <div class="nichts"><i class="fa-solid fa-screwdriver-wrench"></i><p>Eine Icon-Font sammelt Symbole aus allen Sets und deine eigenen SVG.</p>
-    <form class="feld" style="background: var(--f-taste); flex: none" onsubmit={(e) => { e.preventDefault(); void versuchen(() => anlegen(neu.trim())); }}><input name="icon-font" placeholder="Name der Icon-Font" maxlength="60" bind:value={neu} /><button title="Anlegen" aria-label="Anlegen" disabled={!neu.trim()}><i class="fa-solid fa-plus"></i></button></form></div>
+  <main class="leer"><div class="nichts"><i class="fa-solid fa-screwdriver-wrench"></i><p>Eine Icon-Font sammelt Symbole aus allen Sets und deine eigenen SVG.</p>
+    <form class="feld" style="background: var(--f-taste); flex: none" onsubmit={(e) => { e.preventDefault(); void versuchen(() => anlegen(neu.trim())); }}><input name="icon-font" placeholder="Name der Icon-Font" maxlength="60" bind:value={neu} /><button title="Anlegen" aria-label="Anlegen" disabled={!neu.trim()}><i class="fa-solid fa-plus"></i></button></form></div></main>
 {:else if satz}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class={["leib breit", { ablegen: ueber }]} ondragover={(e) => { e.preventDefault(); ueber = true; }} ondragleave={(e) => { if (e.target === e.currentTarget) ueber = false; }} ondrop={(e) => { e.preventDefault(); void dateien(e.dataTransfer?.files); }}>
+  <div class={["leib breit", { ablegen: ueber }]} style:--links={breite("satz")} style:--rechts={breite("angaben")} ondragover={(e) => { e.preventDefault(); ueber = true; }} ondragleave={(e) => { if (e.target === e.currentTarget) ueber = false; }} ondrop={(e) => { e.preventDefault(); void dateien(e.dataTransfer?.files); }}>
     <aside class="satz">
       <div class="tz" style="grid-template-columns: minmax(0, 1fr) auto; margin-bottom: 8px"><label class="feld" style="background: var(--f-code); height: calc(36 * var(--e))"><input name="name" aria-label="Name der Icon-Font" maxlength="60" value={satz.name} onchange={(e) => versuchen(() => umbenennen(e.currentTarget.value, satz.vorsilbe))} /></label><Satzwahl ongewaehlt={() => setzen({ zeichen: null })} /></div>
       <Satzraster {satz} gewaehlt={z?.id} onwahl={(id) => setzen({ zeichen: id })} />
@@ -94,6 +96,7 @@
       <label class="feld" style="background: var(--f-code)"><input name="vorsilbe" aria-label="CSS-Klasse" maxlength="60" value={satz.vorsilbe} onchange={async (e) => { const f = e.currentTarget; await versuchen(() => umbenennen(satz.name, f.value)); f.value = werkstatt.satz?.vorsilbe ?? ""; }} /></label>
       <HaltenTaste klasse="kn" titel="Icon-Font {satz.name} mit {satz.zeichen.length} Symbolen löschen: eine Sekunde halten" onausgeloest={() => versuchen(() => loeschen(satz.id))}><i class="fa-solid fa-trash"></i><span>Löschen</span></HaltenTaste>
     </aside>
+    <Anfasser name="satz" seite="links" />
 
     <main>
       <div class="wz">
@@ -109,6 +112,7 @@
       <div class="buehne">{#if z}<div class="netz">{#if z.fehler}<div class="nichts"><p>{z.fehler}</p></div>{:else}<Bild svg={z.bild} alt={z.name} />{/if}</div>{:else}<div class="nichts"><i class="fa-solid fa-icons"></i><p>Hol dir Symbole aus den Sets oder zieh eigene SVG hierher.</p></div>{/if}</div>
       {#if z}<div class="reihe"><h3>Alle auf einer Linie</h3><div>{#each satz.zeichen as x (x.id)}<Bild svg={x.bild} alt={x.name} />{/each}</div></div>{/if}
     </main>
+    <Anfasser name="angaben" seite="rechts" />
 
     <aside class="insp angaben">
       {#if z && b}
@@ -116,12 +120,7 @@
         <h3>Vorschau</h3>
         <div class="gros">{#each [16, 24, 32, 48] as g (g)}<span><Bild svg={z.bild} groesse={g} /><em>{g}</em></span>{/each}</div>
         <h3>Farbe</h3>
-        <div class="farben">
-          {#each [...(z.bunt ? ["original"] : []), "text", ...PALETTE] as f (f)}
-            {const an = $derived(b.farbe === f || (f === "text" && !z.bunt && b.farbe === "original"))}
-            <button class={{ original: f === "original" }} style:--farbe={f === "text" ? "var(--f-text)" : f} title={f === "text" ? "Textfarbe" : f === "original" ? "Eigene Farben" : f} aria-label={f === "text" ? "Textfarbe" : f === "original" ? "Eigene Farben" : f} aria-pressed={an} onclick={() => bearbeiten({ farbe: f })}>{#if an}<i class="fa-solid fa-check"></i>{/if}</button>
-          {/each}
-        </div>
+        <Farbwahl wert={b.farbe === "original" && !z.bunt ? "text" : b.farbe} feste={[...(z.bunt ? [{ wert: "original", titel: "Eigene Farben des Symbols", bunt: true }] : []), { wert: "text", titel: "Textfarbe" }]} onwahl={(f) => bearbeiten({ farbe: f }, true)} />
         {#if z.verlauf && b.farbe === "original"}<span class="unter">Farbverläufe werden zu Flächen</span>{/if}
         <dl>{#key z.id}<dt>Name</dt><dd><input name="zeichenname" aria-label="Name" maxlength="60" value={z.name} onchange={(e) => feldname(e, "name")} /></dd><dt>Zeichen</dt><dd>{codepunkt(z.zeichen)}</dd><dt>Suchwörter</dt><dd><input name="suchworte" aria-label="Suchwörter" maxlength="300" value={z.suchworte} onchange={(e) => feldname(e, "suchworte")} /></dd>{/key}
           <dt>Lizenz</dt><dd>{z.lizenz_name}</dd>{#if z.urheber}<dt>Urheber</dt><dd>{z.urheber}</dd>{/if}</dl>

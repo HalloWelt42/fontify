@@ -15,6 +15,9 @@ class AppEinstellungen(Grundeinstellungen):
     sammlung_ordner: str = Field("", title="Ordner der Sammlung", json_schema_extra=SCHRIFTEN,
                                  description="Ordner mit der Schriftensammlung, etwa ein Klon auf dem Netzlaufwerk. Fontify "
                                              "liest ihn nur und verändert dort nichts.")
+    sammlung_quelle: str = Field("https://github.com/google/fonts.git", title="Quelle der Sammlung", pattern=r"^https://\S+$",
+                                 json_schema_extra=SCHRIFTEN,
+                                 description="Git-Adresse, von der \"Sammlung holen\" lädt. Nur nötig, wenn oben kein Ordner steht.")
     nutzung_abrufen: bool = Field(True, title="Beliebtheit und Verbreitung abrufen", json_schema_extra=SCHRIFTEN,
                                   description="Holt beim ersten Start öffentliche Listen, wie oft Schriften geladen und "
                                               "gewählt werden. Fontify überträgt dabei nichts über dich oder deine Auswahl.")

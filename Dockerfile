@@ -17,9 +17,9 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 FONTIFY_DATEN=/app/daten HOME=/tmp
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
-RUN apt-get update && apt-get install -y --no-install-recommends git && \
-    pip install --no-cache-dir -r backend/requirements.txt && \
-    apt-get purge -y git && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
+# git bleibt im Abbild: "Sammlung holen" klont damit die Schriftensammlung
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/* && \
+    pip install --no-cache-dir -r backend/requirements.txt
 COPY version.json ./
 COPY backend ./backend
 COPY --from=oberflaeche /bau/frontend/dist ./frontend/dist

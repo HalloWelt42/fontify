@@ -1,5 +1,5 @@
 // Die beiden großen Listen und was nur einmal geladen wird.
-import { hole } from "appkern-oberflaeche";
+import { hole, json } from "appkern-oberflaeche";
 import { Liste } from "./liste.svelte";
 import type { Einordnung, Ergebnis, Gruppe, Lizenz, Schrift, Setliste, Symbol, Symbolergebnis, Symbolset, Treffer } from "./typen";
 
@@ -38,3 +38,17 @@ export async function ausblenden(kennung: string, weg: boolean): Promise<void> {
   await hole(`/schriften/${kennung}/ausgeblendet`, { method: weg ? "PUT" : "DELETE" });
   gemerkt.delete(kennung);
 }
+
+export async function favorit(kennung: string, an: boolean): Promise<void> {
+  await hole(`/schriften/${kennung}/favorit`, { method: an ? "PUT" : "DELETE" });
+  gemerkt.delete(kennung);
+  schriften.treffer = schriften.treffer.map((t) => (t.kennung === kennung ? { ...t, favorit: an } : t));
+  const alt = schriften.antwort;
+  if (alt) schriften.antwort = { ...alt, je_meine: { ...alt.je_meine, favorit: alt.je_meine.favorit + (an ? 1 : -1) } };
+}
+/** Von Hand gesetzt bleibt sie bei jedem neuen Einlesen */
+export async function einordnen(kennung: string, kategorie: string, an: boolean): Promise<void> {
+  await hole(`/schriften/${kennung}/kategorien/${kategorie}`, an ? { method: "PUT", ...json({ wert: 80 }) } : { method: "DELETE" });
+  gemerkt.delete(kennung);
+}
+export const vergessen = (kennung: string) => gemerkt.delete(kennung);

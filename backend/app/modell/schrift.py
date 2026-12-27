@@ -59,6 +59,15 @@ class Messung(BaseModel):
         return {c for von, bis in self.bereiche for c in range(von, bis + 1)}
 
 
+class Eigenangaben(BaseModel):
+    """Woher eine eigene Schrift stammt."""
+    art: Literal["datei", "github"] = "datei"
+    projekt: str = ""                        # bei GitHub etwa JetBrains/JetBrainsMono
+    version: str = ""
+    seit: str = ""
+    lizenz_aus: Literal["", "datei", "github", "hand"] = ""   # worauf die Angabe der Lizenz beruht
+
+
 class Familie(BaseModel):
     kennung: str                             # Weg in der Quelle, etwa ofl/caveat
     name: str
@@ -73,6 +82,7 @@ class Familie(BaseModel):
     achsen: list[Achse] = []
     quelle: str = ""
     beschreibung: str = ""
+    eigen: Eigenangaben | None = None        # None: aus der Sammlung
     mit_angaben: bool = True                 # False: ohne Angabendatei, alles aus den Schriftdateien gelesen
 
     @property
@@ -84,6 +94,20 @@ class Familie(BaseModel):
         """Der Schnitt, der dem Wunsch am nächsten kommt; die Richtung geht vor der Stärke."""
         stil = "italic" if kursiv else "normal"
         return min(self.schnitte, key=lambda s: (s.stil != stil, abs(s.staerke - staerke)))
+
+
+class Rolle(BaseModel):
+    """Eine Aufgabe in einem Thema und die Schrift, die sie übernimmt."""
+    name: str = Field(min_length=1, max_length=40, pattern=r"\S")
+    familie: str
+    staerke: int = Field(400, ge=1, le=1000)
+
+
+class Thema(BaseModel):
+    id: str
+    name: str
+    geaendert: str
+    rollen: list[Rolle] = []
 
 
 class Sprache(BaseModel):

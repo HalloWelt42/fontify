@@ -18,7 +18,7 @@ from app.modell.symbol import Symbol, Symbolset
 from .ordnung import Ordnung
 from .paket import Rohset
 
-FASSUNG = "1"                                # hochzählen, wenn sich Aufbau oder Suchwörter ändern
+FASSUNG = "2"                                # hochzählen, wenn sich Aufbau oder Suchwörter ändern
 TABELLEN = """
 CREATE TABLE symbolset (nummer INTEGER PRIMARY KEY, kennung TEXT NOT NULL UNIQUE, daten TEXT NOT NULL);
 CREATE TABLE symbol (id INTEGER PRIMARY KEY, satz INTEGER NOT NULL, name TEXT NOT NULL, kasten TEXT NOT NULL, koerper BLOB NOT NULL);

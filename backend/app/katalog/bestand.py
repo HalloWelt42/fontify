@@ -30,9 +30,11 @@ CREATE TABLE stand (schluessel TEXT PRIMARY KEY, wert TEXT NOT NULL) WITHOUT ROW
 CREATE TABLE messung (datei TEXT PRIMARY KEY, groesse INTEGER NOT NULL, geaendert INTEGER NOT NULL,
   daten TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE nutzung (schluessel TEXT PRIMARY KEY, beliebtheit INTEGER, verbreitung INTEGER) WITHOUT ROWID;
+""", """
+CREATE TABLE sprachbedarf (kennung TEXT PRIMARY KEY, zeichen TEXT NOT NULL) WITHOUT ROWID;
 """]
 GESTALTER, BESCHREIBUNG = "gestalter", "beschreibung"
-INDEX = ("familie", "familie_kategorie", "sprache", "familie_sprache", "schriftsystem", "zeichenbereich", "suchtext", "stand")
+INDEX = ("familie", "familie_kategorie", "sprache", "familie_sprache", "schriftsystem", "zeichenbereich", "suchtext", "stand", "sprachbedarf")
 
 
 @dataclass
@@ -51,6 +53,7 @@ class Neubau:
     systeme: dict[str, tuple[str, str]]
     stand: dict[str, str]
     messungen: dict[str, tuple[int, int, Messung]] = field(default_factory=dict)   # neu gemessene Dateien
+    bedarf: dict[str, str] = field(default_factory=dict)     # je Sprache die Zeichen, die sie braucht
 
 
 class Bestand:
@@ -68,6 +71,19 @@ class Bestand:
 
     async def ersetzen(self, neu: Neubau) -> None:
         await self.db.transaktion(lambda v: _ersetzen(v, neu))
+
+    async def aufnehmen(self, eintraege: Sequence[Eintrag]) -> None:
+        """Fügt einzelne Familien hinzu, ohne den Rest anzufassen; gibt es eine schon, wird sie ersetzt."""
+        def arbeit(v: sqlite3.Connection) -> None:
+            nummern = {z[0]: z[1] for z in v.execute("SELECT kennung, id FROM sprache")}
+            for e in eintraege:
+                _entfernen(v, e.familie.kennung)
+                naechste = v.execute("SELECT coalesce(max(id), 0) + 1 FROM familie").fetchone()[0]
+                _familie_schreiben(v, naechste, e, nummern)
+        await self.db.transaktion(arbeit)
+
+    async def entfernen(self, kennung: str) -> None:
+        await self.db.transaktion(lambda v: _entfernen(v, kennung))
 
     async def einordnung_ersetzen(self, einordnungen: Mapping[int, Sequence[Einordnung]]) -> None:
         def arbeit(v: sqlite3.Connection) -> None:
@@ -112,6 +128,9 @@ class Bestand:
         return [(Sprache.model_validate_json(z["daten"]), z["anzahl"]) for z in await self.db.zeilen(
             "SELECT s.daten, (SELECT count(*) FROM familie_sprache f WHERE f.sprache=s.id) AS anzahl FROM sprache s")]
 
+    async def bedarf(self) -> dict[str, str]:
+        return {z["kennung"]: z["zeichen"] for z in await self.db.zeilen("SELECT * FROM sprachbedarf")}
+
     async def systeme(self) -> dict[str, tuple[str, str]]:
         return {z["kuerzel"]: (z["de"], z["en"]) for z in await self.db.zeilen("SELECT * FROM schriftsystem")}
 
@@ -155,6 +174,23 @@ def _einordnung_schreiben(v: sqlite3.Connection, nummer: int, einordnung: Iterab
                   [(nummer, e.kategorie, e.wert, e.herkunft) for e in einordnung])
 
 
+def _familie_schreiben(v: sqlite3.Connection, nummer: int, e: Eintrag, sprachen: Mapping[str, int]) -> None:
+    f = e.familie
+    v.execute("INSERT INTO familie VALUES (?, ?, ?, ?)", (nummer, f.kennung, f.name, f.model_dump_json(exclude={"beschreibung"})))
+    v.execute("INSERT INTO suchtext (rowid, gestalter, beschreibung) VALUES (?, ?, ?)", (nummer, f.gestalter, f.beschreibung))
+    _einordnung_schreiben(v, nummer, e.einordnung)
+    v.executemany("INSERT INTO familie_sprache VALUES (?, ?)", [(sprachen[s], nummer) for s in e.sprachen if s in sprachen])
+    v.executemany("INSERT INTO zeichenbereich VALUES (?, ?, ?)", [(nummer, von, bis) for von, bis in e.bereiche])
+
+
+def _entfernen(v: sqlite3.Connection, kennung: str) -> None:
+    for (nummer,) in v.execute("SELECT id FROM familie WHERE kennung=?", (kennung,)).fetchall():
+        for tabelle in ("familie_kategorie", "familie_sprache", "zeichenbereich"):
+            v.execute(f"DELETE FROM {tabelle} WHERE familie=?", (nummer,))
+        v.execute("DELETE FROM suchtext WHERE rowid=?", (nummer,))
+        v.execute("DELETE FROM familie WHERE id=?", (nummer,))
+
+
 def _ersetzen(v: sqlite3.Connection, neu: Neubau) -> None:
     for tabelle in INDEX:
         v.execute(f"DELETE FROM {tabelle}")
@@ -162,14 +198,9 @@ def _ersetzen(v: sqlite3.Connection, neu: Neubau) -> None:
     v.executemany("INSERT INTO sprache VALUES (?, ?, ?)", [(nummern[s.kennung], s.kennung, s.model_dump_json()) for s in neu.sprachen])
     v.executemany("INSERT INTO schriftsystem VALUES (?, ?, ?)", [(k, de, en) for k, (de, en) in neu.systeme.items()])
     v.executemany("INSERT INTO stand VALUES (?, ?)", neu.stand.items())
+    v.executemany("INSERT INTO sprachbedarf VALUES (?, ?)", neu.bedarf.items())
     for nummer, e in enumerate(neu.eintraege, start=1):
-        f = e.familie
-        v.execute("INSERT INTO familie VALUES (?, ?, ?, ?)",
-                  (nummer, f.kennung, f.name, f.model_dump_json(exclude={"beschreibung"})))
-        v.execute("INSERT INTO suchtext (rowid, gestalter, beschreibung) VALUES (?, ?, ?)", (nummer, f.gestalter, f.beschreibung))
-        _einordnung_schreiben(v, nummer, e.einordnung)
-        v.executemany("INSERT INTO familie_sprache VALUES (?, ?)", [(nummern[s], nummer) for s in e.sprachen])
-        v.executemany("INSERT INTO zeichenbereich VALUES (?, ?, ?)", [(nummer, von, bis) for von, bis in e.bereiche])
+        _familie_schreiben(v, nummer, e, nummern)
     v.executemany("INSERT INTO messung VALUES (?, ?, ?, ?) ON CONFLICT(datei) DO UPDATE SET groesse=excluded.groesse, "
                   "geaendert=excluded.geaendert, daten=excluded.daten",
                   [(d, g, z, m.model_dump_json()) for d, (g, z, m) in neu.messungen.items()])

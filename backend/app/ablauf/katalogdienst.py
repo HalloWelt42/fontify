@@ -14,19 +14,22 @@ from appkern.app import Geruest
 from appkern.app.begleiter import Begleiter
 from appkern.auftraege import Art, Auftrag, AuftragAbgebrochen, Kontext, Phase
 
+from app.beschaffung import klon
+from app.beschaffung.ablage import EIGEN, Eigenablage, NichtDa
 from app.einordnung import stufen
 from app.einordnung.ordner import Regelwerk, regelwerk
 from app.einstellungen import AppEinstellungen
 from app.katalog.bestand import Bestand
 from app.katalog.suche import Suche
 from app.katalog.wortschatz import suchregeln
-from app.modell.schrift import Einordnung, Familie, Nutzung
+from app.modell.schrift import Einordnung, Familie, Nutzung, Rolle, Thema
 from app.sammlung import git_sammlung, nutzung
 
 from .eigenes import Eigenes
-from .einlesen import Fund, abdruck, einlesen
+from .einlesen import Fund, abdruck, eigene_lesen, einlesen
 
-EINLESEN, NUTZUNG = "einlesen", "nutzung"
+EINLESEN, NUTZUNG, SAMMLUNG = "einlesen", "nutzung", "sammlung"
+EIGENER_KLON = "sammlung"                    # Ordner im Datenordner, wenn Fontify die Sammlung selbst geholt hat
 ANTEIL_LESEN = 0.85                          # Anteil des Lesens am Fortschritt, der Rest ist das Schreiben des Index
 
 
@@ -37,6 +40,7 @@ class SchriftUnbekannt(LookupError):
 class Bestandsangaben(BaseModel):
     familien: int
     ausgeblendet: int
+    eigene: int
     dateien: int
     groesse: int
     ordner: str
@@ -59,6 +63,7 @@ class Katalogdienst(Begleiter):
         self.werk: Regelwerk = regelwerk()
         self.bestand = Bestand(geruest.daten / "katalog.sqlite")
         self.eigenes = Eigenes(geruest.db)
+        self.ablage = Eigenablage(geruest.daten)
         self.suche = Suche(self.bestand, self.werk, suchregeln())
         geruest.einstellungen.bei_aenderung(self._einstellungen_geaendert)
         self._schreiben = asyncio.Lock()     # Einlesen, Zahlen und Hand ändern die Einordnung nie zugleich
@@ -66,12 +71,17 @@ class Katalogdienst(Begleiter):
     @property
     def wurzel(self) -> Path | None:
         ordner = self.geruest.einstellungen.stand.sammlung_ordner.strip()
-        return Path(ordner).expanduser() if ordner else None
+        if ordner:
+            return Path(ordner).expanduser()
+        geholt = self.geruest.daten / EIGENER_KLON
+        return geholt if geholt.is_dir() else None
 
     def arten(self) -> list[Art]:
         return [Art(EINLESEN, "Schriften einlesen", self._einlesen, nach_neustart="fortsetzen", gegenstand=lambda _e: EINLESEN,
                     phasen=[Phase(schluessel="lesen", titel="Lesen und einordnen", symbol="folder-open"),
                             Phase(schluessel="schreiben", titel="Index schreiben", symbol="database")]),
+                Art(SAMMLUNG, "Sammlung holen", self._sammlung_holen, gegenstand=lambda _e: SAMMLUNG,
+                    phasen=[Phase(schluessel="holen", titel="Sammlung laden", symbol="download")]),
                 Art(NUTZUNG, "Beliebtheit und Verbreitung abrufen", self._nutzung_holen, gegenstand=lambda _e: NUTZUNG,
                     phasen=[Phase(schluessel="holen", titel="Zahlen abrufen", symbol="chart-line")])]
 
@@ -80,8 +90,10 @@ class Katalogdienst(Begleiter):
     async def starten(self) -> None:
         await self.bestand.oeffnen()
         await self.eigenes.einrichten()
-        self.suche.ausgeblendet = await self.eigenes.ausgeblendete()
+        self.suche.ausgeblendet, self.suche.favoriten = await self.eigenes.ausgeblendete(), await self.eigenes.favoriten()
+        await asyncio.to_thread(self.ablage.eingang_leeren)
         await self.suche.laden()
+        await self._eigene_nachtragen()
         self.suche.raenge = stufen.raenge(await self._zahlen(self.suche.familien.values()))
 
     async def stoppen(self) -> None:
@@ -104,6 +116,24 @@ class Katalogdienst(Begleiter):
 
     async def einlesen_beginnen(self, von: str) -> Auftrag:
         return await self.geruest.auftraege.einreihen(EINLESEN, titel="Schriften einlesen", von=von)
+
+    async def sammlung_beginnen(self, von: str) -> Auftrag:
+        return await self.geruest.auftraege.einreihen(SAMMLUNG, titel="Sammlung holen", von=von)
+
+    async def _sammlung_holen(self, k: Kontext) -> dict[str, object]:
+        """Für die Einrichtung ohne vorhandenen Ordner. Ein schon geholter Klon bleibt, wie er ist."""
+        ziel = self.geruest.daten / EIGENER_KLON
+
+        async def melden(anteil: float, meldung: str) -> None:
+            await k.pruefen()
+            await k.fortschritt(anteil, meldung, phase="holen")
+
+        neu = not ziel.is_dir()
+        if neu:
+            await melden(0, "Beginnt")
+            await klon.holen(self.geruest.einstellungen.stand.sammlung_quelle, ziel, melden)
+        await self.einlesen_beginnen(von="Fontify")
+        return {"neu": neu}
 
     async def nutzung_beginnen(self, von: str) -> Auftrag:
         return await self.geruest.auftraege.einreihen(NUTZUNG, titel="Beliebtheit und Verbreitung abrufen", von=von)
@@ -140,9 +170,42 @@ class Katalogdienst(Begleiter):
                 k.fortschritt(ANTEIL_LESEN * fertig / max(1, gesamt), f"{fertig} von {gesamt} Schriften"), schleife)
 
         try:
-            return await asyncio.to_thread(einlesen, wurzel, await self.bestand.messungen(), melden)
+            return await asyncio.to_thread(einlesen, wurzel, self._eigene_mit_ordner(), await self.bestand.messungen(), melden)
         finally:
             halt.set()                       # beendet auch den Faden, wenn die App stoppt
+
+    # --- Eigene Schriften ---------------------------------------------------------------------------------------------
+
+    def _eigene_mit_ordner(self) -> list[tuple[Familie, Path]]:
+        return [(f, self.ablage.ordner(f.kennung)) for f in self.ablage.bestand()]
+
+    async def _eigene_nachtragen(self) -> None:
+        """Fehlt eine eigene Schrift im Index (neu entstanden oder ohne Sammlung), kommt sie von selbst dazu."""
+        fehlend = [f for f, _ in await asyncio.to_thread(self._eigene_mit_ordner) if f.kennung not in self.suche.nummern]
+        if fehlend:
+            await self.aufnehmen(fehlend)
+
+    async def aufnehmen(self, familien: list[Familie]) -> None:
+        """Eigene Schriften aus der Ablage in Index und Suche bringen oder dort erneuern."""
+        async with self._schreiben:
+            wurzel = self.wurzel if self.wurzel and self.wurzel.is_dir() else None
+            eintraege = await asyncio.to_thread(eigene_lesen, [(f, self.ablage.ordner(f.kennung)) for f in familien], wurzel,
+                                                list(self.suche.familien.values()), await self.bestand.bedarf())
+            von_hand = await self.eigenes.einordnungen()
+            for e in eintraege:
+                e.einordnung = zusammenfuehren(e.einordnung, [], von_hand.get(e.familie.kennung, {}))
+            await self.bestand.aufnehmen(eintraege)
+            await self.suche.laden()
+            await self._stufen_erneuern()
+
+    async def eigene_loeschen(self, kennung: str) -> None:
+        """Löscht Dateien, Eintrag und jede Merkung."""
+        async with self._schreiben:
+            await asyncio.to_thread(self.ablage.loeschen, kennung)
+            await self.bestand.entfernen(kennung)
+            await self.eigenes.vergessen(kennung)
+            self.suche.ausgeblendet, self.suche.favoriten = await self.eigenes.ausgeblendete(), await self.eigenes.favoriten()
+            await self.suche.laden()
 
     # --- Beliebtheit und Verbreitung ----------------------------------------------------------------------------------
 
@@ -188,7 +251,9 @@ class Katalogdienst(Begleiter):
         stand = await self.bestand.stand()
         return Bestandsangaben(
             familien=len(self.suche.familien), ausgeblendet=len(self.suche.ausgeblendet & self.suche.nummern.keys()),
-            dateien=int(stand.get("dateien", 0)), groesse=int(stand.get("groesse", 0)),
+            dateien=sum(len(f.schnitte) for f in self.suche.familien.values()),
+            groesse=sum(s.groesse for f in self.suche.familien.values() for s in f.schnitte),
+            eigene=sum(f.eigen is not None for f in self.suche.familien.values()),
             ordner=str(self.wurzel or ""), ordner_meldung=await asyncio.to_thread(self._ordner_meldung),
             commit=stand.get("commit", ""), eingelesen=stand.get("eingelesen", ""),
             veraltet=bool(stand) and stand.get("abdruck") != abdruck())
@@ -203,9 +268,33 @@ class Katalogdienst(Begleiter):
 
     def datei(self, kennung: str, name: str) -> Path:
         """Weg einer Schriftdatei; nur Dateien, die der Index kennt."""
-        if self.wurzel is None or name not in {s.datei for s in self.familie(kennung).schnitte}:
+        if name not in {s.datei for s in self.familie(kennung).schnitte}:
             raise SchriftUnbekannt(f"Die Datei {name} gehört nicht zu {kennung}.")
+        if kennung.startswith(f"{EIGEN}/"):
+            try:
+                return self.ablage.ordner(kennung) / name
+            except NichtDa as f:
+                raise SchriftUnbekannt(str(f)) from f
+        if self.wurzel is None:
+            raise SchriftUnbekannt("Der Ordner der Sammlung ist noch nicht eingestellt.")
         return self.wurzel / kennung / name
+
+    def nach_name(self, name: str) -> Familie | None:
+        """Wie Webseiten Schriften nennen. Bei gleichem Namen geht die Sammlung vor, damit eingebundene Seiten bleiben, wie sie sind."""
+        gesucht = " ".join(name.split()).casefold()
+        passend = [f for f in self.suche.familien.values() if f.name.casefold() == gesucht]
+        return min(passend, key=lambda f: f.eigen is not None, default=None)
+
+    def besetzung(self, thema: Thema) -> list[tuple[Rolle, Familie]]:
+        """Rollen mit ihrer Schrift; eine Schrift, die gerade nicht im Katalog steht, fehlt."""
+        return [(r, self.familie(r.familie)) for r in thema.rollen if r.familie in self.suche.nummern]
+
+    # --- Favoriten ----------------------------------------------------------------------------------------------------
+
+    async def merken(self, kennung: str, an: bool) -> None:
+        self.nummer(kennung)
+        await self.eigenes.merken(kennung, an)
+        self.suche.favoriten = await self.eigenes.favoriten()
 
     # --- Ausblenden ---------------------------------------------------------------------------------------------------
 

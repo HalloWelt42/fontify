@@ -5,9 +5,11 @@ Filter: Innerhalb einer Gruppe gilt eine von mehreren Kategorien, zwischen den G
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from collections.abc import Iterable
 from typing import Literal
+from urllib.parse import unquote_plus
 
 from pydantic import BaseModel, Field
 
@@ -19,17 +21,20 @@ from .wortschatz import Begriff, Suchregeln, Wortschatz, worte
 
 Sortierung = Literal["passend", "name", "neu", "groesse", "beliebt", "verbreitet"]
 Ausgeblendete = Literal["ohne", "auch", "nur"]
+Meine = Literal["", "favorit", "eigen"]
+IN_ADRESSE = re.compile(r"^\s*https?://\S*?(?:[?&]family=|/specimen/)([^:&/?#|\s]+)")   # eine eingefügte Schriftadresse
 HOECHSTENS = 200                             # Treffer je Abruf; die Oberfläche lädt beim Scrollen nach
 
 
 class Anfrage(BaseModel):
-    q: str = Field("", max_length=200)
+    q: str = Field("", max_length=500)
     kategorie: list[str] = []
     sprache: list[str] = []                  # Kennung (de_Latn) oder Code (de)
     zeichen: str = Field("", max_length=100)
     lizenz: list[str] = []
     variabel: bool | None = None
     ausgeblendet: Ausgeblendete = "ohne"     # was der Nutzer ausgeblendet hat: weglassen, mitzeigen oder nur das
+    meine: Meine = ""                        # nur Favoriten oder nur eigene Schriften
     sortierung: Sortierung = "passend"
     umgekehrt: bool = False
     ab: int = Field(0, ge=0)
@@ -55,6 +60,8 @@ class Treffer(BaseModel):
     kategorien: list[Einordnung]
     rang: Rang
     ausgeblendet: bool
+    favorit: bool
+    eigen: bool
     punkte: int = 0
 
 
@@ -62,9 +69,15 @@ class Ergebnis(BaseModel):
     gesamt: int
     treffer: list[Treffer]
     verstanden: list[Verstanden] = []
+    je_meine: dict[str, int] = {}            # Zahl der Favoriten und eigenen Schriften, unabhängig von der Suche
     je_kategorie: dict[str, int] = {}        # Zahl der Treffer je Kategorie, über alle Treffer
     vorschlaege: list[str] = []
     sprung: dict[str, int] = {}              # nach Namen sortiert: je Anfangsbuchstabe die Stelle des ersten Treffers
+
+
+def aus_adresse(eingabe: str) -> str:
+    """Aus einer eingefügten Schriftadresse der Name der Schrift, sonst die Eingabe selbst."""
+    return unquote_plus(m[1]) if (m := IN_ADRESSE.match(eingabe)) else eingabe
 
 
 class UnbekannterFilter(ValueError):
@@ -81,6 +94,7 @@ class Suche:
         self.nummern: dict[str, int] = {}
         self.raenge: dict[str, Rang] = {}        # je Kennung, setzt der Ablauf
         self.ausgeblendet: set[str] = set()      # Kennungen, setzt der Ablauf
+        self.favoriten: set[str] = set()         # Kennungen, setzt der Ablauf
         self._namen: dict[int, list[str]] = {}
         self._wortschatz = Wortschatz(werk, [], {}, regeln)
         self._sprachkennungen: dict[str, set[str]] = {}
@@ -104,12 +118,12 @@ class Suche:
     # --- Suchen -------------------------------------------------------------------------------------------------------
 
     async def suchen(self, anfrage: Anfrage) -> Ergebnis:
-        erlaubt = await self._gefiltert(anfrage)
+        anfrage = anfrage.model_copy(update={"q": aus_adresse(anfrage.q)})
         begriffe = self._wortschatz.verstehen(anfrage.q)
-        punkte = dict.fromkeys(erlaubt, 0)
+        je_begriff = [await self._punkte(b) for b in begriffe]
+        punkte = dict.fromkeys(await self._gefiltert(anfrage), 0)
         verstanden = []
-        for b in begriffe:
-            je_familie = await self._punkte(b)
+        for b, je_familie in zip(begriffe, je_begriff, strict=True):
             verstanden.append(Verstanden(text=b.text, kategorien=sorted(b.bedeutung.kategorien),
                                          sprachen=len(b.bedeutung.sprachen), treffer=len(je_familie)))
             punkte = {n: p + je_familie[n] for n, p in punkte.items() if n in je_familie}
@@ -121,9 +135,20 @@ class Suche:
             gesamt=len(folge), verstanden=verstanden,
             treffer=[self._treffer(n, punkte[n]) for n in folge[anfrage.ab:anfrage.ab + anfrage.anzahl]],
             sprung=self._sprung(folge) if anfrage.sortierung == "name" else {},
-            je_kategorie=Counter(e.kategorie for n in folge for e in self.einordnungen.get(n, [])),
+            je_meine={"favorit": len(self.favoriten & self.nummern.keys()), "eigen": sum(f.eigen is not None for f in self.familien.values())},
+            je_kategorie=await self._je_kategorie(anfrage, set(folge), je_begriff),
             vorschlaege=[] if folge or not begriffe else
             self._wortschatz.aehnliche(anfrage.q, (f.name for f in self.familien.values())))
+
+    async def _je_kategorie(self, a: Anfrage, folge: set[int], je_begriff: list[dict[int, int]]) -> dict[str, int]:
+        """Was eine Kategorie ergäbe. Innerhalb einer Gruppe gilt "oder", deshalb zählt sie ohne ihre eigene Auswahl."""
+        zahl = Counter(e.kategorie for n in folge for e in self.einordnungen.get(n, []))
+        for gruppe in {self.werk.nach_id[k].gruppe for k in a.kategorie}:
+            ohne = a.model_copy(update={"kategorie": [k for k in a.kategorie if self.werk.nach_id[k].gruppe != gruppe]})
+            passend = {n for n in await self._gefiltert(ohne) if all(n in p for p in je_begriff)}
+            eigene = Counter(e.kategorie for n in passend for e in self.einordnungen.get(n, []) if self.werk.nach_id[e.kategorie].gruppe == gruppe)
+            zahl |= eigene                   # nie kleiner als mit Auswahl
+        return dict(zahl)
 
     async def _punkte(self, begriff: Begriff) -> dict[int, int]:
         p = self.regeln.punkte
@@ -176,6 +201,10 @@ class Suche:
             nummern &= await self.bestand.mit_zeichen(ord(z))
         if a.lizenz:
             nummern = {n for n in nummern if self.familien[n].lizenz in a.lizenz}
+        if a.meine == "favorit":
+            nummern = {n for n in nummern if self.familien[n].kennung in self.favoriten}
+        elif a.meine == "eigen":
+            nummern = {n for n in nummern if self.familien[n].eigen}
         if a.variabel is not None:
             nummern = {n for n in nummern if bool(self.familien[n].achsen) == a.variabel}
         if a.ausgeblendet != "auch":
@@ -214,4 +243,5 @@ class Suche:
         return Treffer(kennung=f.kennung, name=f.name, gestalter=f.gestalter, lizenz=f.lizenz, variabel=bool(f.achsen),
                        schnitte=len(f.schnitte), kursiv=any(s.stil == "italic" for s in f.schnitte),
                        kategorien=self.einordnungen.get(nummer, []), rang=self._rang(nummer),
-                       ausgeblendet=f.kennung in self.ausgeblendet, punkte=punkte)
+                       ausgeblendet=f.kennung in self.ausgeblendet, favorit=f.kennung in self.favoriten, eigen=f.eigen is not None,
+                       punkte=punkte)

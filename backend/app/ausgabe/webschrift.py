@@ -15,6 +15,7 @@ from pathlib import Path
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
 
 from app.sammlung.messung import messen
 
@@ -41,9 +42,12 @@ def teile(datei: Path) -> list[Teil]:
     return _teile(datei, abdruck(datei))
 
 
-def umwandeln(datei: Path, ziel: Path, zeichen: tuple[int, ...] | None) -> None:
-    """`zeichen` None: die ganze Schrift, unverändert bis auf das Format."""
-    with TTFont(datei, lazy=True) as schrift:
+def umwandeln(datei: Path, ziel: Path, zeichen: tuple[int, ...] | None, staerke: tuple[float, float] | None = None) -> None:
+    """`zeichen` None: alle; `staerke` engt eine variable Schrift ein, gleiche Werte stellen sie fest. Ohne beides bleibt die
+    Schrift unverändert bis auf das Format."""
+    with TTFont(datei, lazy=staerke is None) as schrift:
+        if staerke is not None:
+            instancer.instantiateVariableFont(schrift, {"wght": staerke[0] if staerke[0] == staerke[1] else staerke}, inplace=True)
         if zeichen is not None:
             o = subset.Options(layout_features=["*"], name_IDs=["*"], name_languages=["*"], notdef_outline=True,
                                ignore_missing_unicodes=True)
@@ -76,7 +80,16 @@ class Webschriften:
         kurz = hashlib.sha256(repr(zeichen).encode()).hexdigest()[:16]
         return await self._holen(datei, f"vorschau-{kurz}", zeichen)
 
-    async def _holen(self, datei: Path, name: str, zeichen: tuple[int, ...] | None) -> Path:
+    async def zuschnitt(self, datei: Path, staerke: tuple[float, float] | None, zeichen: frozenset[int] | None) -> Path:
+        """Eine Datei für ein Paket. Ohne Zuschnitt ist es dieselbe wie beim Einbinden."""
+        if staerke is None and zeichen is None:
+            return await self._holen(datei, GANZ, None)
+        belegt = await asyncio.to_thread(lambda: messen(datei).zeichen())
+        wahl = None if zeichen is None else tuple(sorted(zeichen & belegt)) or tuple(sorted(belegt))
+        kurz = hashlib.sha256(repr((staerke, wahl)).encode()).hexdigest()[:16]
+        return await self._holen(datei, f"zuschnitt-{kurz}", wahl, staerke)
+
+    async def _holen(self, datei: Path, name: str, zeichen: tuple[int, ...] | None, staerke: tuple[float, float] | None = None) -> Path:
         ordnername = hashlib.sha256(str(datei).encode()).hexdigest()[:16]
         ziel = self.ordner / ordnername / f"{abdruck(datei)}-{name}.woff2"
         sperre = self._sperren.setdefault(str(ziel), asyncio.Lock())
@@ -84,7 +97,7 @@ class Webschriften:
             async with sperre:                   # dieselbe Datei entsteht nie zweimal zugleich
                 if not ziel.is_file():
                     async with self._plaetze:
-                        await asyncio.to_thread(self._bauen, datei, ziel, zeichen)
+                        await asyncio.to_thread(self._bauen, datei, ziel, zeichen, staerke)
                     await self._aufraeumen_bei_bedarf()
                 else:
                     os.utime(ziel)               # zuletzt genutzt: jetzt
@@ -94,11 +107,11 @@ class Webschriften:
         return ziel
 
     @staticmethod
-    def _bauen(datei: Path, ziel: Path, zeichen: tuple[int, ...] | None) -> None:
+    def _bauen(datei: Path, ziel: Path, zeichen: tuple[int, ...] | None, staerke: tuple[float, float] | None) -> None:
         ziel.parent.mkdir(parents=True, exist_ok=True)
         halb = ziel.with_name(f".{uuid.uuid4().hex}")
         try:
-            umwandeln(datei, halb, zeichen)
+            umwandeln(datei, halb, zeichen, staerke)
             halb.replace(ziel)                   # fertig oder gar nicht
         finally:
             halb.unlink(missing_ok=True)

@@ -7,6 +7,6 @@
 </script>
 
 <h3>Einbinden</h3>
-{#if wege.length > 1}<div class="seg">{#each wege as w, i (w.titel)}<button class={{ an: w === weg }} onclick={() => (gewaehlt = i)}>{w.titel}</button>{/each}</div>{/if}
+{#if wege.length > 1}<div class="seg">{#each wege as w, i (w.titel)}<button class={["segteil", { an: w === weg }]} onclick={() => (gewaehlt = i)}>{w.titel}</button>{/each}</div>{/if}
 <code>{weg.code}</code>
 <button class="kn" onclick={() => kopiert(weg.code, weg.titel)}><i class="fa-solid fa-copy"></i>Kopieren</button>

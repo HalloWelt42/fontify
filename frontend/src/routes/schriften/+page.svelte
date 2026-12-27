@@ -1,24 +1,28 @@
 <script lang="ts">
-  // Katalog: links Filter, in der Mitte Probezeilen, rechts die gewählte Schrift.
+  // Katalog: oben die Arten, links Filter, in der Mitte Probezeilen, rechts die gewählte Schrift.
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { Auswahl, beiAuftrag, hole, Nachladen } from "appkern-oberflaeche";
   import { onMount, tick } from "svelte";
-  import { ansicht, PROBETEXTE } from "$lib/ansicht.svelte";
-  import { kopiert, versuchen } from "$lib/aktionen";
+  import { ansicht, breite, PROBETEXTE, telefon } from "$lib/ansicht.svelte";
+  import { herunterladen, kopiert, versuchen } from "$lib/aktionen";
   import { groesse, menge, schnitte, zahl } from "$lib/format";
   import { ausblenden, gruppenLaden, lizenzenLaden, lizenzName, schrift, schriften, stamm, stilbegriffe } from "$lib/listen.svelte";
   import { setzen, umschalten } from "$lib/ort";
+  import Anfasser from "$lib/teile/Anfasser.svelte";
+  import Kategorien from "$lib/teile/Kategorien.svelte";
   import Menue from "$lib/teile/Menue.svelte";
   import Probe from "$lib/teile/Probe.svelte";
   import Regler from "$lib/teile/Regler.svelte";
+  import Stern from "$lib/teile/Stern.svelte";
+  import Themenwahl from "$lib/teile/Themenwahl.svelte";
   import type { Bestand, Schrift, Sprache, Treffer } from "$lib/typen";
 
   const p = $derived(page.url.searchParams);
   const SORTIERUNG = [["passend", "Passend"], ["beliebt", "Beliebtheit"], ["verbreitet", "Verbreitung"], ["name", "Name"], ["neu", "Datum"], ["groesse", "Größe"]];
   const anfrage = $derived({
     q: p.get("q") ?? "", kategorie: p.getAll("kategorie"), sprache: p.getAll("sprache"), lizenz: p.getAll("lizenz"),
-    variabel: p.get("variabel") ?? "", ausgeblendet: p.get("ausgeblendet") ?? "", sortierung: p.get("sortierung") ?? "", umgekehrt: p.get("umgekehrt") ?? "",
+    variabel: p.get("variabel") ?? "", meine: p.get("meine") ?? "", ausgeblendet: p.get("ausgeblendet") ?? "", sortierung: p.get("sortierung") ?? "", umgekehrt: p.get("umgekehrt") ?? "",
   });
   $effect(() => { void schriften.suchen($state.snapshot(anfrage)); });
 
@@ -50,8 +54,29 @@
 
   let filterOffen = $state(false);
   function waehlen(t: Treffer) {
-    if (matchMedia("(max-width: 699px)").matches) void goto(`/schriften/${t.kennung}`);
+    if (telefon.current) void goto(`/schriften/${t.kennung}`);
     else void setzen({ wahl: t.kennung });
+  }
+  const fokus = $derived(telefon.current ? "" : wahl);   // am Telefon führt ein Tippen gleich zur Schrift
+  // Die gewählte Zeile wächst, die vorige schrumpft. Was angeklickt wurde, bleibt trotzdem stehen;
+  // nur was unten herausragt, rückt gerade so weit hoch, dass es ganz zu sehen ist.
+  let stand: { zeile: HTMLElement; oben: number } | null = null;
+  $effect.pre(() => {
+    const zeile = wahl && rollfeld?.querySelector<HTMLElement>(`[data-kennung="${CSS.escape(wahl)}"]`);
+    stand = zeile ? { zeile, oben: zeile.querySelector(".l")!.getBoundingClientRect().top } : null;
+  });
+  $effect(() => {
+    if (!wahl || !stand || !rollfeld) return;
+    rollfeld.scrollTop += stand.zeile.querySelector(".l")!.getBoundingClientRect().top - stand.oben;
+    const ueber = stand.zeile.getBoundingClientRect().bottom + 20 - rollfeld.getBoundingClientRect().bottom;
+    if (ueber > 0 && stand.oben < rollfeld.getBoundingClientRect().bottom) rollfeld.scrollTop += ueber;
+    stand = null;
+  });
+  const frisch = async () => { if (gezeigt) gezeigt = await schrift(gezeigt.familie.kennung, true); };
+  async function neuEingeordnet() {
+    await frisch();
+    const neu = gezeigt;
+    if (neu) schriften.treffer = schriften.treffer.map((t) => (t.kennung === neu.familie.kennung ? { ...t, kategorien: neu.einordnung } : t));
   }
   async function schalten(s: Schrift) {
     if (await versuchen(() => ausblenden(s.familie.kennung, !s.ausgeblendet))) {
@@ -67,18 +92,24 @@
     rollfeld?.querySelector(`[data-stelle="${stelle}"]`)?.scrollIntoView({ block: "start" });
   }
   // Kategorien ohne Treffer weichen, gewählte bleiben
-  const sichtbar = $derived(stamm.gruppen.map((g) => ({ ...g, kategorien: g.kategorien
+  const arten = $derived((stamm.gruppen.find((g) => g.id === "art")?.kategorien ?? []).map((k) => ({ ...k, treffer: schriften.antwort?.je_kategorie[k.id] ?? 0, an: anfrage.kategorie.includes(k.id) })));
+  // Die Arten schließen sich meist aus: Ein Klick tauscht, ein zweiter löst
+  const artSetzen = (id: string) => setzen({ kategorie: [...anfrage.kategorie.filter((k) => !arten.some((a) => a.id === k)), ...(id ? [id] : [])] });
+  const MEINE = [["favorit", "Favoriten", "fa-star"], ["eigen", "Eigene", "fa-user"]] as const;
+  const sichtbar = $derived(stamm.gruppen.filter((g) => g.id !== "art").map((g) => ({ ...g, kategorien: g.kategorien
     .map((k) => ({ ...k, treffer: schriften.antwort?.je_kategorie[k.id] ?? 0, an: anfrage.kategorie.includes(k.id) }))
     .filter((k) => k.treffer || k.an) })).filter((g) => g.kategorien.length));
-  const gefiltert = $derived(anfrage.kategorie.length + anfrage.sprache.length + anfrage.lizenz.length + (anfrage.variabel ? 1 : 0));
+  const gefiltert = $derived(anfrage.kategorie.length + anfrage.sprache.length + anfrage.lizenz.length + (anfrage.variabel ? 1 : 0) + (anfrage.meine ? 1 : 0));
   const buchstaben = ["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 </script>
 
-<div class="leib">
+<div class="leib" style:--links={breite("filter")} style:--rechts={breite("schrift")}>
   <aside class={["links", { offen: filterOffen }]}>
     <button class="kn nur-schmal" onclick={() => (filterOffen = false)}><i class="fa-solid fa-xmark"></i>Schließen</button>
     <div class="nur-telefon werkzeuge">{@render werkzeuge()}</div>
-    {#if gefiltert}<button class="li" onclick={() => setzen({ kategorie: null, sprache: null, lizenz: null, variabel: null })}><span>Alle Filter lösen</span><em>{gefiltert}</em></button>{/if}
+    {#if gefiltert}<button class="li" onclick={() => setzen({ kategorie: null, sprache: null, lizenz: null, variabel: null, meine: null })}><span>Alle Filter lösen</span><em>{gefiltert}</em></button>{/if}
+    <h3>Meine</h3>
+    <ul>{#each MEINE as [wert, titel, symbol] (wert)}<li><button class={["li", { an: anfrage.meine === wert }]} aria-pressed={anfrage.meine === wert} onclick={() => setzen({ meine: anfrage.meine === wert ? null : wert, wahl: null })}><i class="fa-solid {symbol}"></i><span>{titel}</span><em>{zahl(schriften.antwort?.je_meine[wert] ?? 0)}</em></button></li>{/each}</ul>
     {#each sichtbar as g (g.id)}
       <h3>{g.de}</h3>
       <ul>{#each g.kategorien as k (k.id)}<li><button class={["li", { an: k.an }]} title={k.de} aria-pressed={k.an} onclick={() => setzen(umschalten("kategorie", k.id))}><span>{k.de}</span><em>{zahl(k.treffer)}</em></button></li>{/each}</ul>
@@ -91,27 +122,31 @@
     <h3>Technik</h3>
     <button class={["li", { an: anfrage.variabel === "true" }]} onclick={() => setzen({ variabel: anfrage.variabel ? null : "true" })}><span>Variabel</span></button>
   </aside>
+  <Anfasser name="filter" seite="links" />
 
   {#if filterOffen}<button class="schleier" aria-label="Filter schließen" onclick={() => (filterOffen = false)}></button>{/if}
   <main>
+    <div class="arten"><button class={{ an: !arten.some((a) => a.an) }} aria-pressed={!arten.some((a) => a.an)} onclick={() => artSetzen("")}>Alle</button>{#each arten as a (a.id)}<button class={{ an: a.an }} aria-pressed={a.an} disabled={!a.treffer && !a.an} onclick={() => artSetzen(a.an ? "" : a.id)}>{a.de}<em>{zahl(a.treffer)}</em></button>{/each}</div>
     <div class="wz">
       <b class="nur-telefon">{menge(schriften.antwort?.gesamt ?? 0, "Schrift", "Schriften")}</b>
       <button class="kn nur-schmal" onclick={() => (filterOffen = true)}><i class="fa-solid fa-sliders"></i>Filter</button>
       <div class="breitzeile">{@render werkzeuge()}</div>
     </div>
     <div style="flex: 1; min-height: 0; display: flex">
-      <div class="rollen" bind:this={rollfeld} onscroll={(e) => (schriften.oben = e.currentTarget.scrollTop)}>
+      <div class="rollen liste" bind:this={rollfeld} onscroll={(e) => (schriften.oben = e.currentTarget.scrollTop)}>
         {#each schriften.treffer as t, i (t.kennung)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-          <article class={{ an: t.kennung === wahl, weg: t.ausgeblendet && anfrage.ausgeblendet !== "nur" }} data-stelle={i} onclick={(e) => { if (!(e.target as HTMLElement).closest("a")) waehlen(t); }}>
+          <article class={{ an: t.kennung === fokus, weg: t.ausgeblendet && anfrage.ausgeblendet !== "nur" }} data-stelle={i} data-kennung={t.kennung} onclick={(e) => { if (!(e.target as HTMLElement).closest("a, button")) waehlen(t); }}>
             <div class="l"><a href="/schriften/{t.kennung}">{t.name}</a>
-              <span class="ks">{#each stilbegriffe(t.kategorien, 5) as k (k)}<span>{k}</span>{/each}</span><span>{schnitte(t)}</span></div>
-            <Probe schrift={t} text={ansicht.probetext || t.name} groesse={ansicht.schriftgroesse} staerke={ansicht.staerke} kursiv={ansicht.kursiv} unterstrichen={ansicht.unterstrichen} />
+              <span class="ks">{stilbegriffe(t.kategorien, 3).join(", ")}</span><span>{schnitte(t)}</span><Stern kennung={t.kennung} an={t.favorit} ongeaendert={frisch} /></div>
+            <Probe schrift={t} text={ansicht.probetext || t.name} groesse={t.kennung === fokus ? Math.round(ansicht.schriftgroesse * 1.45) : ansicht.schriftgroesse} staerke={ansicht.staerke} kursiv={ansicht.kursiv} unterstrichen={ansicht.unterstrichen} umbruch={t.kennung === fokus} />
           </article>
         {/each}
         {#if schriften.antwort?.gesamt === 0}
           <div class="nichts"><i class="fa-solid fa-font"></i>
-            {#if bestand && !bestand.familien}<p>Noch keine Schriften eingelesen.</p><a class="kn" href="/einstellungen?gruppe=Sammlung">Sammlung einrichten</a>
+            {#if bestand && !bestand.familien}<p>Noch keine Schriften da.</p><a class="kn" href="/einstellungen"><i class="fa-solid fa-database"></i>Sammlung einrichten</a><a class="kn" href="/schriften/neu"><i class="fa-solid fa-plus"></i>Schriften hinzufügen</a>
+            {:else if anfrage.meine === "favorit"}<p>Noch keine Favoriten. Der Stern an jeder Schrift merkt sie hier.</p>
+            {:else if anfrage.meine === "eigen"}<p>Noch keine eigenen Schriften.</p><a class="kn" href="/schriften/neu"><i class="fa-solid fa-plus"></i>Schriften hinzufügen</a>
             {:else}<p>Keine Schrift passt dazu.</p>{#each schriften.antwort.vorschlaege as v (v)}<button class="kn" onclick={() => setzen({ q: v })}>{v}</button>{/each}{/if}</div>
         {:else}<Nachladen geladen={schriften.treffer.length} gesamt={schriften.antwort?.gesamt ?? null} laedt={schriften.laedt} fehler={schriften.fehler} onmehr={schriften.mehr} einheit="Schriften" />{/if}
       </div>
@@ -120,21 +155,24 @@
       {/if}
     </div>
     <div class="stand"><span>{menge(schriften.antwort?.gesamt ?? 0, "Schrift", "Schriften")}</span>
-      {#if bestand}<span>{zahl(bestand.dateien)} Dateien</span><span>{groesse(bestand.groesse)}</span>{#if bestand.ausgeblendet}<span>{zahl(bestand.ausgeblendet)} ausgeblendet</span>{/if}{/if}</div>
+      {#if anfrage.meine === "favorit" && schriften.antwort?.gesamt}<Menue symbol="fa-box" titel="Alle Favoriten laden" text="Alle laden" klasse="standtaste" links>{@render paketarten("/favoriten/paket")}</Menue>{/if}{#if bestand}<span>{zahl(bestand.dateien)} Dateien</span><span>{groesse(bestand.groesse)}</span>{#if bestand.ausgeblendet}<span>{zahl(bestand.ausgeblendet)} ausgeblendet</span>{/if}{/if}</div>
   </main>
+  <Anfasser name="schrift" seite="rechts" />
 
   <aside class="insp rechts">
     {#if gezeigt && probe}
       {const f = $derived(gezeigt.familie)}
       <div class="aa"><Probe schrift={probe} text="Aa" groesse={90} /></div>
       <h2>{f.name}</h2><span class="unter">{f.gestalter}</span>
-      <span class="ks">{#each stilbegriffe(gezeigt.einordnung, 5) as k (k)}<span>{k}</span>{/each}</span>
       <div class="tk">
+        <Stern kennung={f.kennung} an={gezeigt.favorit} ongeaendert={frisch} />
+        <Themenwahl kennung={f.kennung} />
         <button title="CSS-Adresse kopieren" aria-label="CSS-Adresse kopieren" onclick={() => kopiert(adresse, "CSS-Adresse")}><i class="fa-solid fa-code"></i></button>
-        <button title="Name kopieren" aria-label="Name kopieren" onclick={() => kopiert(f.name, "Name")}><i class="fa-solid fa-copy"></i></button>
-        <a title="Datei herunterladen" aria-label="Datei herunterladen" href={gezeigt.adressen.dateien[f.schnitte[0].datei]} download><i class="fa-solid fa-download"></i></a>
+        <Menue symbol="fa-box" titel="Paket laden">{@render paketarten(`/schriften/${f.kennung}/paket`)}</Menue>
         <button class={{ an: gezeigt.ausgeblendet }} title={gezeigt.ausgeblendet ? "Einblenden" : "Ausblenden"} aria-label={gezeigt.ausgeblendet ? "Einblenden" : "Ausblenden"} onclick={() => schalten(gezeigt!)}><i class="fa-solid {gezeigt.ausgeblendet ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
       </div>
+      <h3>Kategorien</h3>
+      {#key f.kennung}<Kategorien kennung={f.kennung} einordnung={gezeigt.einordnung} ongeaendert={neuEingeordnet} />{/key}
       <h3>Zeichen</h3>
       <div class="gl">{#each "ABCabcäöüß0123&?!€§" as z (z)}<span><Probe schrift={probe} text={z} groesse={20} /></span>{/each}</div>
       <h3>Lizenz</h3><ul><li class="li"><span>{gezeigt.lizenz.name}</span></li></ul>
@@ -158,5 +196,10 @@
         </Menue>
         <button class={{ an: anfrage.ausgeblendet === "nur" }} title={anfrage.ausgeblendet === "nur" ? "Zurück zum Katalog" : `Ausgeblendete zeigen (${bestand?.ausgeblendet ?? 0})`} aria-label="Ausgeblendete zeigen"
           disabled={!bestand?.ausgeblendet && anfrage.ausgeblendet !== "nur" && !gezeigt?.ausgeblendet} onclick={() => setzen({ ausgeblendet: anfrage.ausgeblendet ? null : "nur", wahl: null })}><i class="fa-solid fa-eye-slash"></i></button>
+        <a href="/schriften/neu" title="Schriften hinzufügen" aria-label="Schriften hinzufügen"><i class="fa-solid fa-plus"></i></a>
       </span>
+{/snippet}
+
+{#snippet paketarten(weg: string)}
+  {#each [["web", "Web"], ["desktop", "Desktop"], ["komplett", "Komplett"]] as [art, titel] (art)}<button class="li" onclick={() => versuchen(() => herunterladen(`${weg}?art=${art}`))}><span>{titel}</span></button>{/each}
 {/snippet}

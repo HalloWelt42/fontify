@@ -12,17 +12,18 @@ art = "schichten"
 warum = "Sammlung, Einordnung, Katalog und Ausgabe kennen den Ablauf und die Schnittstelle nicht. So lässt sich jede Quelle austauschen und jede Schicht für sich prüfen."
 dateien = ["backend/app/**"]
 schichten = [
-  { name = "schnittstelle", dateien = ["backend/app/main.py", "backend/app/api.py", "backend/app/symbol_api.py", "backend/app/offen.py"] },
+  { name = "schnittstelle", dateien = ["backend/app/main.py", "backend/app/api.py", "backend/app/eigenes_api.py", "backend/app/symbol_api.py", "backend/app/offen.py"] },
   { name = "ablauf", dateien = ["backend/app/ablauf/**"] },
   { name = "katalog", dateien = ["backend/app/katalog/**"] },
   { name = "ausgabe", dateien = ["backend/app/ausgabe/**"] },
   { name = "symbole", dateien = ["backend/app/symbole/**"] },
   { name = "werkstatt", dateien = ["backend/app/werkstatt/**"] },
+  { name = "beschaffung", dateien = ["backend/app/beschaffung/**"] },
   { name = "einordnung", dateien = ["backend/app/einordnung/**"] },
   { name = "sammlung", dateien = ["backend/app/sammlung/**"] },
   { name = "modell", dateien = ["backend/app/modell/**", "backend/app/einstellungen.py", "backend/app/fassung.py"] },
 ]
-erlaubt = { schnittstelle = ["ablauf", "katalog", "ausgabe", "symbole", "werkstatt", "modell"], ablauf = ["katalog", "symbole", "werkstatt", "einordnung", "sammlung", "modell"], symbole = ["modell"], werkstatt = ["modell"], katalog = ["einordnung", "modell"], ausgabe = ["sammlung", "modell"], einordnung = ["modell"], sammlung = ["modell"] }
+erlaubt = { schnittstelle = ["ablauf", "katalog", "ausgabe", "symbole", "werkstatt", "beschaffung", "modell"], beschaffung = ["modell"], ablauf = ["katalog", "beschaffung", "symbole", "werkstatt", "einordnung", "sammlung", "modell"], symbole = ["modell"], werkstatt = ["modell"], katalog = ["einordnung", "modell"], ausgabe = ["sammlung", "modell"], einordnung = ["modell"], sammlung = ["modell"] }
 
 [[regel]]
 kennung = "F2"

@@ -14,7 +14,8 @@ from fastapi import FastAPI
 
 from appkern.app import Geruest
 
-from . import api, offen, symbol_api
+from . import api, eigenes_api, offen, symbol_api
+from .ablauf.eigenschriften import Eigenschriften
 from .ablauf.katalogdienst import Katalogdienst
 from .ablauf.schriftsaetze import Schriftsaetze
 from .ablauf.symboldienst import Symboldienst
@@ -33,10 +34,11 @@ def app_bauen(daten: Path, transport: httpx.AsyncBaseTransport | None = None) ->
                       fassung=FASSUNG, daten=daten, einstellungen=AppEinstellungen, oberflaeche=WURZEL / "frontend" / "dist",
                       leitstelle_wahlweise=True, transport=transport)
     dienst = Katalogdienst(geruest, transport)
+    eigenschriften = Eigenschriften(geruest, dienst, transport)
     symbole = Symboldienst(geruest, transport)
     schriftsaetze = Schriftsaetze(geruest.db)
     werkstatt = Werkstatt(schriftsaetze, symbole)
-    for art in (*dienst.arten(), *symbole.arten()):
+    for art in (*dienst.arten(), *eigenschriften.arten(), *symbole.arten()):
         geruest.auftraege.anmelden(art)
     geruest.begleiter_anmelden(dienst)
     geruest.begleiter_anmelden(symbole)
@@ -54,6 +56,7 @@ def app_bauen(daten: Path, transport: httpx.AsyncBaseTransport | None = None) ->
     app.state.geruest, app.state.dienst = geruest, dienst
     webschriften = Webschriften(daten / "zwischenspeicher", lambda: geruest.einstellungen.stand.zwischenspeicher_mb)
     app.include_router(api.router(geruest, dienst))
+    app.include_router(eigenes_api.router(geruest, dienst, eigenschriften, webschriften))
     app.include_router(symbol_api.router(geruest, symbole, werkstatt))
     app.include_router(offen.router(dienst, webschriften))
     app.include_router(offen.symbolrouter(symbole, werkstatt))
