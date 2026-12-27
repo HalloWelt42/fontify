@@ -170,9 +170,11 @@ async def test_grosse_schrift_kommt_in_stuecken_ohne_luecke_und_mit_lizenz(clien
 
 
 async def test_nur_bekannte_dateien(client):
-    for weg in ("/datei/ofl/testhand/OFL.txt", "/datei/ofl/testhand/..%2ftestgross%2ftestgross.ttf",
-                "/web/ofl/testhand/testhand.ttf/0/gibtsnicht.woff2", "/css/ofl/gibtsnicht.css"):
+    for weg in ("/datei/ofl/testhand/OFL.txt", "/web/ofl/testhand/testhand.ttf/0/gibtsnicht.woff2", "/css/ofl/gibtsnicht.css"):
         assert (await client.get(weg)).status_code == 404, weg
+    # Ein Weg nach oben gehört keiner Adresse; ohne gebaute Oberfläche antwortet darauf deren Hinweisseite
+    fremd = await client.get("/datei/ofl/testhand/..%2ftestgross%2ftestgross.ttf")
+    assert fremd.status_code == 404 or fremd.headers["content-type"].startswith("text/html")
 
 
 async def test_mit_anmeldung_bleibt_nur_die_auslieferung_offen(tmp_path, monkeypatch):
