@@ -15,7 +15,7 @@ sicherung:
   - "nach der Regel des Appkerns eine Kopie von `fontify.sqlite` nach `{{wurzel}}/sicherungen`, wöchentlich und vor dem Ausrollen (nur, wenn die jüngste älter als 24 Stunden ist), höchstens drei Stände; `daten/eigene` und `daten/festgehalten` sind darin nicht enthalten"
 schluessel_orte:
   - "pi5b: `{{wurzel}}/zertifikate/`: Blattzertifikat mit Schlüssel aus der Hausstelle (vom Ausrollen)"
-  - "Schlüssel der Leitstelle: in den Einstellungen von Fontify (Verbindungen), Kopie auf dem Mac in `~/.config/leitstelle/fontify.schluessel`"
+  - "Schlüssel der Leitstelle: pi5b `{{wurzel}}/.env` (FONTIFY_LEITSTELLE_SCHLUESSEL), Kopie auf dem Mac in `~/.config/leitstelle/fontify.schluessel`"
   - "Zugang zum Netzlaufwerk: gehört dem Gerät, siehe Grundlage NAS im Handbuch des Hauses"
 einrichten: einrichten.sh
 stand: 2934b31
@@ -77,8 +77,9 @@ Probe: `https://fontify.pi5b.lan` zeigt den Katalog.
 
 ### 5. Leitstelle eintragen (wahlweise)
 
-In der Leitstelle eine Anwendung mit den Fähigkeiten text und einbettung anlegen, dann Adresse und Schlüssel unter Einstellungen,
-Verbindungen eintragen. Fontify rechnet die Embeddings von selbst.
+In der Leitstelle eine Anwendung mit den Fähigkeiten text und einbettung anlegen, dann Adresse und Schlüssel als
+`FONTIFY_LEITSTELLE_ADRESSE` und `FONTIFY_LEITSTELLE_SCHLUESSEL` in die `{{wurzel}}/.env` schreiben und neu starten, oder beides
+unter Einstellungen, Verbindungen eintragen. Fontify rechnet die Embeddings von selbst.
 
 Probe: Einstellungen, Bestand nennt unter "Semantische Suche" die Zahl der Embeddings.
 
