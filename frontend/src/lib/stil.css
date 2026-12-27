@@ -36,6 +36,7 @@ input { border: 0; background: none; padding: 0; min-width: 0; }
 .fuss { display: none; }
 .zahl-an { position: relative; }
 .zahl-an em { position: absolute; top: 0; right: 0; min-width: 17px; padding: 0 4px; border-radius: 9px; background: var(--f-blau); color: var(--f-auf-blau); font-size: calc(13 * var(--e)); line-height: 17px; text-align: center; }
+.fuss .zahl-an em { top: 4px; right: auto; left: calc(50% + 7px); }
 
 /* Drei Spalten: Filter, Inhalt, Einzelheiten */
 .leib { height: 100%; display: grid; grid-template-columns: calc(216 * var(--e)) minmax(0, 1fr) calc(304 * var(--e)); gap: 1px; background: var(--f-fuge); position: relative; }
@@ -104,7 +105,7 @@ article.weg { opacity: .55; }
 .sprung button { flex: 1; min-height: 0; text-align: center; font-size: calc(15 * var(--e)); line-height: 1; color: var(--f-leise); border-radius: 3px; }
 .sprung button:hover:not(:disabled) { background: var(--f-wahl); color: var(--f-text); }
 .stand { flex: none; display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; padding: 5px 16px; min-height: calc(32 * var(--e)); background: var(--f-flaeche); color: var(--f-leise); font-size: calc(15 * var(--e)); font-variant-numeric: tabular-nums; }
-.nichts { padding: 48px 24px; text-align: center; color: var(--f-leise); display: grid; justify-items: center; gap: 14px; }
+.nichts { padding: 48px var(--rahmen-rand, 12px); text-align: center; color: var(--f-leise); display: grid; justify-items: center; gap: 14px; }
 .nichts > i { font-size: 34px; }
 
 /* Einzelheiten rechts */
