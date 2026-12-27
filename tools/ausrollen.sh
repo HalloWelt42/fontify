@@ -4,8 +4,23 @@
 # mit Ton der Tondienst in der Leitstelle, Zertifikat, bauen, Datenbank sichern nach der Regel der Sicherung, neu
 # starten, Fassungen, HTTP/2 und Symbole, danach Docker aufräumen. Rechner, Ordner, Adresse, Namen und Leitstelle kommen aus der privaten Wahrheit (handbuch ziel).
 set -euo pipefail
+# >>> handbuch: vorher Seite, Einrichtungsskript, Probelauf und Bau des Handbuchs (eingesetzt von "handbuch einbinden")
+handbuch_befehl="$(command -v handbuch || true)"
+[ -n "$handbuch_befehl" ] || handbuch_befehl="$HOME/.local/bin/handbuch"
+if [ ! -x "$handbuch_befehl" ]; then
+  echo "Abbruch: das Werkzeug handbuch fehlt (Handbuch, Grundlage Mac)" >&2
+  exit 1
+fi
+"$handbuch_befehl" freigabe "$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)" || {
+  echo "Abbruch: das Handbuch ist nicht in Ordnung, nichts ausgerollt" >&2
+  exit 1
+}
+# <<< handbuch
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 ergaenzung="$(mktemp)"
-trap 'rm -f "$ergaenzung"' EXIT
+umgebung="$(mktemp)"
+trap 'rm -f "$ergaenzung" "$umgebung"' EXIT
 handbuch ziel "$(pwd)" --toml > "$ergaenzung" || { echo "Abbruch: kein Ziel in der privaten Wahrheit (handbuch ziel)" >&2; exit 1; }
-backend/.venv/bin/python -m appkern.werkzeuge ausrollen --ergaenzung "$ergaenzung" "$@"
+# Werte des Verbunds für die .env: wo die Schriftensammlung liegt
+handbuch ziel "$(pwd)" --env > "$umgebung" || { echo "Abbruch: Werte des Verbunds nicht lesbar (handbuch ziel --env)" >&2; exit 1; }
+backend/.venv/bin/python -m appkern.werkzeuge ausrollen --ergaenzung "$ergaenzung" --umgebung "$umgebung" "$@"

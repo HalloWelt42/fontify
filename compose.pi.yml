@@ -22,6 +22,8 @@ services:
       FONTIFY_EINRICHTUNGSCODE_ORT: ${EINRICHTUNGSCODE_ORT:-daten/einrichtungscode im Ordner der App}
     volumes:
       - ./daten:/app/daten
+      # die Schriftensammlung, nur lesend; SAMMLUNG_ORT in der .env nennt den Ordner, etwa auf einem Netzlaufwerk
+      - ${SAMMLUNG_ORT:-./sammlung}:/sammlung:ro
       # Sicherungen der Datenbank nach der Regel des Appkerns: wöchentlich von der App, vor dem Neustart vom Ausrollen
       - ./sicherungen:/app/sicherungen
       - ./zertifikate:/zertifikate:ro
