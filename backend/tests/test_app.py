@@ -6,9 +6,11 @@ from pathlib import Path
 
 import httpx
 import pytest
-from fontTools.ttLib import TTFont
+from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.tables.S_V_G_ import SVGDocument
 from hilfe import familie, quellen, sammlung, schrift, warten
 
+from app.ausgabe.webschrift import umwandeln
 from app.main import app_bauen
 from app.sammlung import nutzung
 
@@ -192,3 +194,18 @@ async def test_neuer_ordner_wird_sofort_eingelesen(tmp_path):
             ordner = sammlung(tmp_path / "sammlung")
             await app.state.geruest.einstellungen.aendern({"sammlung_ordner": str(ordner)})
             assert (await warten(c, "einlesen"))[0]["ergebnis"]["familien"] == 3
+
+
+def test_farbige_schrift_mit_svg_laesst_sich_zuschneiden(tmp_path):
+    """Bunte Zeichen als SVG in der Schrift: Ohne lxml scheitert das Zuschneiden, und die Probe bleibt leer."""
+    weg = tmp_path / "bunt.ttf"
+    schrift(weg, "Bunt", "AB")
+    with TTFont(weg) as s:
+        s["SVG "] = tabelle = newTable("SVG ")
+        glyphe = s.getBestCmap()[ord("A")]
+        nummer = s.getGlyphID(glyphe)
+        tabelle.docList = [SVGDocument(f'<svg xmlns="http://www.w3.org/2000/svg"><path id="glyph{nummer}" d="M0 0h9v9z"/></svg>', nummer, nummer)]
+        s.save(weg)
+    umwandeln(weg, tmp_path / "bunt.woff2", (ord("A"),))
+    with TTFont(tmp_path / "bunt.woff2") as s:
+        assert "<path" in s["SVG "].docList[0].data
