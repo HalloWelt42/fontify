@@ -23,6 +23,8 @@ Werkstatt entstehen daraus eigene Icon-Fonts und eigene Schriften.
 |---|---|---|
 | ![Symbolsuche über alle Sets](docs/bilder/symbole.webp) | ![Ein Thema auf der Musterseite Buch](docs/bilder/themen.webp) | ![Eigene Icon-Font in der Werkstatt](docs/bilder/werkstatt.webp) |
 
+![Eigene Schrift aus drei vorhandenen, jede in ihrer Farbe](docs/bilder/schriftwerkstatt.webp)
+
 <img src="docs/bilder/telefon.webp" alt="Schriften am Telefon" width="260">
 
 Eine App auf dem [Appkern](https://github.com/HalloWelt42/appkern). Eine Kellerwolke und eine Leitstelle sind wahlweise.
