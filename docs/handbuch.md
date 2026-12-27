@@ -3,7 +3,7 @@ zweck: "Durchsucht eine große Schriftensammlung und Symbolsets, liefert Schrift
 geraet: [pi5b]
 abhaengigkeiten: [appkern, vorbau]
 daten:
-  - "NAS: Klon der Schriftensammlung, auf pi5b unter `/mnt/netzlaufwerk/fontify/fonts`; der Container liest ihn nur"
+  - "Netzlaufwerk: Klon der Schriftensammlung, der Ort steht als `SAMMLUNG_ORT` in der `.env`; der Container liest ihn nur"
   - "pi5b: `{{wurzel}}/daten/fontify.sqlite` (Favoriten, Themen, eigene Farben, Ausgeblendetes, eigene Einordnungen, Einstellungen, Protokoll, eigene Icon-Fonts samt hochgeladener SVG)"
   - "pi5b: `{{wurzel}}/daten/eigene/` (hochgeladene Schriften und solche aus GitHub-Projekten)"
   - "pi5b: `{{wurzel}}/daten/katalog.sqlite` und `{{wurzel}}/daten/symbole.sqlite` (Suchindex und Symbole), aus Sammlung und Symbolpaket neu aufbaubar"
@@ -11,9 +11,9 @@ sicherung:
   - "nach der Regel des Appkerns eine Kopie von `fontify.sqlite` nach `{{wurzel}}/sicherungen`, wöchentlich und vor dem Ausrollen (nur, wenn die jüngste älter als 24 Stunden ist), höchstens drei Stände; `daten/eigene` ist darin nicht enthalten"
 schluessel_orte:
   - "pi5b: `{{wurzel}}/zertifikate/`: Blattzertifikat mit Schlüssel aus der Hausstelle (vom Ausrollen)"
-  - "pi5b: `Zugangsdatei des Geräts` (Rechte 600, root): Zugang zur Freigabe apps auf dem NAS, derselbe wie auf pi5"
+  - "Zugang zum Netzlaufwerk: gehört dem Gerät, siehe Grundlage NAS im Handbuch des Hauses"
 einrichten: einrichten.sh
-stand: 2029f0f
+stand: 68e8606
 ---
 
 # Fontify
@@ -27,8 +27,7 @@ Icon-Fonts; Lizenzen und Urheber kommen mit. Schriftdateien und CSS liefert Font
 ## Was sie braucht
 
 - pi5b mit Docker und dem Vorbau (für den Namen fontify.pi5b.lan), Zertifikat aus der Hausstelle.
-- Die Freigabe apps des NAS, auf pi5b unter `/mnt/netzlaufwerk` eingebunden (`/etc/fstab`, Paket cifs-utils).
-- Den Klon der Schriftensammlung dort.
+- Einen Ort für die Schriftensammlung (gut 4 GB), im Haus ein Netzlaufwerk.
 - Für den ersten Start Internet: Symbolpaket und Nutzungszahlen kommen aus dem Netz.
 
 ## Neu einrichten
@@ -36,21 +35,20 @@ Icon-Fonts; Lizenzen und Urheber kommen mit. Schriftdateien und CSS liefert Font
 Aus der Sicherung kommen Favoriten, Themen, Ausgeblendetes, eigene Einordnungen und Icon-Fonts zurück. Frisch beginnt Fontify leer und liest
 Sammlung und Symbole selbst neu ein.
 
-### 1. NAS einbinden
+### 1. Netzlaufwerk einbinden
 
-Auf pi5b `cifs-utils` installieren, die Zugangsdatei `Zugangsdatei des Geräts` von pi5 übernehmen (Rechte 600, root)
-und die Zeile für `/mnt/netzlaufwerk` aus der `/etc/fstab` von pi5 übernehmen, dann `systemctl daemon-reload`.
+Das Netzlaufwerk nach dem Handbuch des Hauses (Grundlage NAS) auf dem Gerät einbinden.
 
-Probe: `ls /mnt/netzlaufwerk` auf pi5b zeigt die Ordner der Apps.
+Probe: `ls` auf den eingebundenen Ordner zeigt die Ordner der Apps.
 
 ### 2. Sammlung holen
 
-Auf pi5b in `/mnt/netzlaufwerk/fontify` die Sammlung klonen:
+Die Sammlung in den Ordner klonen, den `SAMMLUNG_ORT` nennt:
 `git -c core.fileMode=false clone --depth 1 https://github.com/google/fonts.git fonts`
 
-Probe: `ls /mnt/netzlaufwerk/fontify/fonts` zeigt `ofl`, `apache` und `ufl`.
+Probe: `ls` auf den Klon zeigt `ofl`, `apache` und `ufl`.
 
-Ohne NAS entfallen Schritt 1 und 2: Den Ordner der Sammlung leer lassen und nach dem Start unter Einstellungen, Bestand
+Ohne Netzlaufwerk entfallen Schritt 1 und 2: Den Ordner der Sammlung leer lassen und nach dem Start unter Einstellungen, Bestand
 "Sammlung holen" wählen. Sie liegt dann in `{{wurzel}}/daten/sammlung` und braucht dort gut 4 GB.
 
 ### 3. Ausrollen
@@ -75,6 +73,6 @@ Probe: Ausgeblendete Schriften und eigene Icon-Fonts sind wieder da.
 
 ## Wenn etwas klemmt
 
-- Der Katalog ist leer oder Schriftdateien fehlen: Ist `/mnt/netzlaufwerk` auf pi5b eingebunden? Danach den Container neu starten,
+- Der Katalog ist leer oder Schriftdateien fehlen: Ist das Netzlaufwerk eingebunden? Danach den Container neu starten,
   damit er den Ordner neu sieht.
 - Symbole fehlen: Unter Einstellungen, Bestand das Symbolpaket holen; der Auftrag zeigt Fortschritt und Fehler.

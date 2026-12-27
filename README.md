@@ -130,3 +130,13 @@ gleicher Appkern in Oberfläche und Backend, Fassungen, HTTP/2, deckende Symbole
 | `backend/app/modell/` | Begriffe, Lizenzen (`lizenzen.toml`) und ihre Texte |
 | `architektur/regeln.toml` | geprüfte Schichten |
 | `frontend/` | Oberfläche mit SvelteKit: Seiten unter `src/routes`, Bausteine, Farben und Stil unter `src/lib` |
+
+## Lizenz
+
+**Nicht-kommerzielle Nutzung** - siehe [LICENSE](LICENSE)
+
+Erlaubt: private Nutzung, Installation, persönliche Anpassungen, Teilen mit Quellenangabe
+
+Verboten: kommerzielle Nutzung, Verkauf, Einbindung in kommerzielle Produkte
+
+Schriften und Symbole behalten ihre eigenen Lizenzen, Fontify zeigt sie an jeder Schrift und jedem Set.
