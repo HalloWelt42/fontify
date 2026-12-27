@@ -13,7 +13,7 @@ schluessel_orte:
   - "pi5b: `{{wurzel}}/zertifikate/`: Blattzertifikat mit Schlüssel aus der Hausstelle (vom Ausrollen)"
   - "Zugang zum Netzlaufwerk: gehört dem Gerät, siehe Grundlage NAS im Handbuch des Hauses"
 einrichten: einrichten.sh
-stand: 68e8606
+stand: 394a697
 ---
 
 # Fontify
