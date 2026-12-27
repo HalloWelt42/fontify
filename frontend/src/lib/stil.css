@@ -51,7 +51,8 @@ input { border: 0; background: none; padding: 0; min-width: 0; }
 .griff:is(:hover, .zieht, :focus-visible)::after { background: var(--f-marke); }
 .leib > aside, .leib > main { min-width: 0; min-height: 0; }
 aside { background: var(--f-flaeche); padding: 12px; overflow-y: auto; overscroll-behavior: contain; }
-main.leer { height: 100%; }
+main.leer { height: 100%; overflow-y: auto; }
+main.leer > * { flex: none; }
 main { background: var(--f-grund); overflow: hidden; display: flex; flex-direction: column; }
 .rollen { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 aside, .rollen, code { scrollbar-width: thin; scrollbar-color: var(--f-taste) transparent; }
