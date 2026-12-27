@@ -25,7 +25,7 @@ Eine App auf dem [Appkern](https://github.com/HalloWelt42/appkern). Eine Kellerw
 Legt die Python-Umgebung an, holt die Pakete der Oberfläche und baut sie. Danach im Stellwerk starten (Eintrag
 `stellwerk.toml`) und `http://127.0.0.1:8767` öffnen.
 
-Die Schriftensammlung holt Fontify selbst: Einstellungen, Bestand, "Sammlung holen" (rund 3 GB, braucht `git`). Oder du
+Die Schriftensammlung holt Fontify selbst: Einstellungen, Bestand, "Sammlung holen" (gut 4 GB, braucht `git`). Oder du
 legst einen Klon an einen Ort deiner Wahl, etwa auf ein Netzlaufwerk:
 
 ```bash

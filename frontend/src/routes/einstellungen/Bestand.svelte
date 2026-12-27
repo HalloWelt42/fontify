@@ -16,7 +16,7 @@
   <h2>Bestand</h2>
   <div class="zeile"><div><b>Schriften</b>
       {#if bestand}<span class="unter">{zahl(bestand.familien)} Schriften, {zahl(bestand.dateien)} Dateien, {groesse(bestand.groesse)}</span>
-        <span class={["unter", { warnung: !!bestand.ordner_meldung && !!bestand.ordner }]}>{!bestand.ordner ? "Die freie Schriftensammlung lädt Fontify selbst, rund 3 GB. Liegt sie schon auf einem Laufwerk, gib den Ordner an." : bestand.ordner_meldung || bestand.ordner}</span>
+        <span class={["unter", { warnung: !!bestand.ordner_meldung && !!bestand.ordner }]}>{!bestand.ordner ? "Die freie Schriftensammlung lädt Fontify selbst, gut 4 GB. Liegt sie schon auf einem Laufwerk, gib den Ordner an." : bestand.ordner_meldung || bestand.ordner}</span>
         {#if bestand.eingelesen}<span class="unter">Eingelesen {wann(bestand.eingelesen)}{bestand.veraltet ? ", die Regeln sind neuer" : ""}</span>{/if}{/if}</div>
     <div class="rechts">{#if bestand && !bestand.ordner}<a class="kn" href="/einstellungen?gruppe=Sammlung"><i class="fa-solid fa-folder-open"></i>Ordner angeben</a><button class="kn" onclick={() => beginnen("/sammlung")}><i class="fa-solid fa-download"></i>Sammlung holen</button>
     {:else}<button class="kn" disabled={!bestand || !!bestand.ordner_meldung} onclick={() => beginnen("/bestand/einlesen")}><i class="fa-solid fa-rotate"></i>Neu einlesen</button>{/if}</div></div>

@@ -51,7 +51,7 @@ Auf pi5b in `/mnt/netzlaufwerk/fontify` die Sammlung klonen:
 Probe: `ls /mnt/netzlaufwerk/fontify/fonts` zeigt `ofl`, `apache` und `ufl`.
 
 Ohne NAS entfallen Schritt 1 und 2: Den Ordner der Sammlung leer lassen und nach dem Start unter Einstellungen, Bestand
-"Sammlung holen" wählen. Sie liegt dann in `{{wurzel}}/daten/sammlung` und braucht dort rund 3 GB.
+"Sammlung holen" wählen. Sie liegt dann in `{{wurzel}}/daten/sammlung` und braucht dort gut 4 GB.
 
 ### 3. Ausrollen
 
