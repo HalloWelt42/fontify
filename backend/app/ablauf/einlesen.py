@@ -82,14 +82,16 @@ def _vorbilder(familien: Sequence[Familie]) -> dict[str, Familie]:
     return {f.name.casefold(): f for f in familien if f.eigen is None}
 
 
-def einlesen(wurzel: Path, eigene: Eigene, bekannt: Messungen, melden: Callable[[int, int], None]) -> Fund:
+def einlesen(wurzel: Path, eigene: Eigene, bekannt: Messungen, melden: Callable[[int, int], None], festgehalten: Mapping[str, Path] | None = None) -> Fund:
+    """`festgehalten`: Familien, für die statt der Sammlung eine aufgehobene Fassung gilt."""
     beginn = time.monotonic()
     git_sammlung.pruefen(wurzel)
     messwerk = _Messwerk(wurzel, bekannt)
     bedarf = sprachen.laden(wurzel)
     einordner = ordner.Einordner(ordner.regelwerk(), git_sammlung.stichworte(wurzel), ordner.nachtrag())
     eintraege, fehler = [], []
-    familienordner = git_sammlung.familienordner(wurzel)
+    je_kennung = {f"{o.parent.name}/{o.name}": o for o in git_sammlung.familienordner(wurzel)} | dict(festgehalten or {})
+    familienordner = list(je_kennung.values())
     for i, o in enumerate(familienordner):
         if i % MELDEN_ALLE == 0:
             melden(i, len(familienordner))

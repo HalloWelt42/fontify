@@ -20,6 +20,7 @@
   import Darstellung from "$lib/teile/Darstellung.svelte";
   import Suche from "$lib/teile/Suche.svelte";
   import Meldungen from "$lib/teile/Meldungen.svelte";
+  import { updates, updatesVerfolgen } from "$lib/updates.svelte";
 
   let { children }: { children: Snippet } = $props();
   ansichtMerken();
@@ -31,6 +32,7 @@
   });
   const drin = $derived(!!sitzung.app && !sitzung.app.einrichtung_noetig && (sitzung.angemeldet || sitzung.app.anmeldung === "ohne"));
   $effect(() => { if (drin) return auftraegeVerfolgen(); });
+  $effect(() => { if (drin) return updatesVerfolgen(); });
 
   const BEREICHE = [["/schriften", "fa-font", "Schriften"], ["/symbole", "fa-icons", "Symbole"], ["/themen", "fa-swatchbook", "Themen"], ["/werkstatt", "fa-screwdriver-wrench", "Werkstatt"]];
   // Am Telefon sucht, sieht und merkt man; die Werkstatt steht dort unter "Mehr"
@@ -39,9 +41,12 @@
   const anFuss = (pfad: string) => (pfad.includes("?") ? favoriten : an(pfad) && !favoriten);
   const an = (pfad: string) => page.url.pathname.startsWith(pfad);
   const offen = $derived(auftraege.laufen + auftraege.warten);
+  const neues = $derived(updates.stand?.anzahl ?? 0);
+  const verwaltung = $derived(offen ? { zahl: offen, weg: "/einstellungen?gruppe=auftraege", titel: `Einstellungen, ${offen} Aufträge offen` }
+    : { zahl: neues, weg: "/einstellungen", titel: neues ? `Einstellungen, ${neues} ${neues === 1 ? "Update" : "Updates"}` : "Einstellungen" });
 </script>
 
-<svelte:head><title>{BEREICHE.find(([p]) => an(p))?.[2] ?? "Einstellungen"} - Fontify</title></svelte:head>
+<svelte:head><title>{BEREICHE.find(([p]) => an(p))?.[2] ?? (an("/updates") ? "Updates" : "Einstellungen")} - Fontify</title></svelte:head>
 
 {#if !sitzung.geladen}
   <div class="nichts"><i class="fa-solid fa-font"></i></div>
@@ -58,13 +63,13 @@
       <nav class="haupt-nav">{#each BEREICHE as [pfad, symbol, titel] (pfad)}<a class={{ an: an(pfad) }} href={pfad} title={titel}><i class="fa-solid {symbol}"></i><span>{titel}</span></a>{/each}</nav>
       <Suche />
       <Darstellung />
-      <a class={["zr zahl-an", { an: an("/einstellungen") }]} href={offen ? "/einstellungen?gruppe=auftraege" : "/einstellungen"} title={offen ? `Einstellungen, ${offen} Aufträge offen` : "Einstellungen"} aria-label="Einstellungen"><i class="fa-solid fa-gear"></i>{#if offen}<em>{offen}</em>{/if}</a>
+      <a class={["zr zahl-an", { an: an("/einstellungen") || an("/updates") }]} href={verwaltung.weg} title={verwaltung.titel} aria-label={verwaltung.titel}><i class="fa-solid fa-gear"></i>{#if verwaltung.zahl}<em>{verwaltung.zahl}</em>{/if}</a>
     </header>
     <Meldungen />
     <div data-rahmen="inhalt">{@render children()}</div>
     <nav class="fuss" data-rahmen="fuss">
       {#each FUSS as [pfad, symbol, titel] (pfad)}<a class={{ an: anFuss(pfad) }} href={pfad}><i class="fa-solid {symbol}"></i><span>{titel}</span></a>{/each}
-      <a class={["zahl-an", { an: an("/einstellungen") || an("/werkstatt") }]} href="/einstellungen"><i class="fa-solid fa-gear"></i><span>Mehr</span>{#if offen}<em>{offen}</em>{/if}</a>
+      <a class={["zahl-an", { an: an("/einstellungen") || an("/werkstatt") || an("/updates") }]} href="/einstellungen"><i class="fa-solid fa-gear"></i><span>Mehr</span>{#if verwaltung.zahl}<em>{verwaltung.zahl}</em>{/if}</a>
     </nav>
   </div>
 {/if}

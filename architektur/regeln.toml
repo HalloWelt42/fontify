@@ -12,7 +12,7 @@ art = "schichten"
 warum = "Sammlung, Einordnung, Katalog und Ausgabe kennen den Ablauf und die Schnittstelle nicht. So lässt sich jede Quelle austauschen und jede Schicht für sich prüfen."
 dateien = ["backend/app/**"]
 schichten = [
-  { name = "schnittstelle", dateien = ["backend/app/main.py", "backend/app/api.py", "backend/app/eigenes_api.py", "backend/app/symbol_api.py", "backend/app/misch_api.py", "backend/app/offen.py"] },
+  { name = "schnittstelle", dateien = ["backend/app/main.py", "backend/app/api.py", "backend/app/eigenes_api.py", "backend/app/symbol_api.py", "backend/app/misch_api.py", "backend/app/offen.py", "backend/app/update_api.py", "backend/app/mcp_werkzeuge.py", "backend/app/rechte.py"] },
   { name = "ablauf", dateien = ["backend/app/ablauf/**"] },
   { name = "katalog", dateien = ["backend/app/katalog/**"] },
   { name = "ausgabe", dateien = ["backend/app/ausgabe/**"] },
@@ -36,8 +36,8 @@ muster = '(?i)\b(SELECT\s+.+\s+FROM|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FR
 
 [[regel]]
 kennung = "F3"
-titel = "Die Sammlung wird nie verändert"
+titel = "Die Sammlung ändert nur Git"
 art = "verboten"
-warum = "Der Ordner der Sammlung ist ein unveränderter Klon und gehört nicht Fontify."
+warum = "Der Ordner der Sammlung ist ein unveränderter Klon. Hinein schreibt allein beschaffung/klon.py, und nur auf Knopfdruck."
 dateien = ["backend/app/sammlung/**", "backend/app/ablauf/**"]
 muster = '\.(write_text|write_bytes|unlink|rename|replace_with|mkdir|rmdir|touch)\('

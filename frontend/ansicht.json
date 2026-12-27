@@ -14,6 +14,7 @@
     { "name": "werkstatt", "pfad": "/werkstatt" },
     { "name": "werkstatt-schrift", "pfad": "/werkstatt/schrift?teil=1" },
     { "name": "bestand", "pfad": "/einstellungen" },
+    { "name": "updates", "pfad": "/updates" },
     { "name": "auftraege", "pfad": "/einstellungen?gruppe=auftraege" },
     { "name": "protokoll", "pfad": "/einstellungen?gruppe=protokoll" },
     { "name": "hilfe", "pfad": "/einstellungen?gruppe=hilfe" }

@@ -30,6 +30,7 @@ from app.beschaffung.dateien import LieferungFehler
 from app.beschaffung.github import Angebot
 from app.modell.schrift import Familie, Rolle, Thema
 from app.modell.zeichensaetze import ALLE, ZEICHENSAETZE
+from app.rechte import zugang
 
 HOCHLADEN_HOECHSTENS = 1_000_000_000
 STUECK = 1 << 20
@@ -97,7 +98,7 @@ async def meldungen() -> AsyncIterator[None]:
 
 
 def router(geruest: Geruest, dienst: Katalogdienst, eigene: Eigenschriften, webschriften: Webschriften) -> APIRouter:
-    r = APIRouter(prefix="/api/v1", dependencies=[geruest.pflicht])
+    r = APIRouter(prefix="/api/v1", dependencies=[zugang(geruest)])
     person = Depends(geruest.wer)
     ausgang = geruest.daten / "ausgang"      # fertige Pakete, bis sie abgeholt sind
 

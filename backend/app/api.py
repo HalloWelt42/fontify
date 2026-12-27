@@ -15,6 +15,7 @@ from app.katalog.suche import Anfrage, Ergebnis, UnbekannterFilter
 from app.modell.lizenz import Lizenz, lizenzen
 from app.modell.schrift import Einordnung, Familie, Nutzung, Rang, Sprache
 from app.offen import Adressen, adressen
+from app.rechte import zugang
 
 
 class KategorieSicht(BaseModel):
@@ -54,7 +55,7 @@ class Wert(BaseModel):
 
 
 def router(geruest: Geruest, dienst: Katalogdienst) -> APIRouter:
-    r = APIRouter(prefix="/api/v1", tags=["Schriften"], dependencies=[geruest.pflicht])
+    r = APIRouter(prefix="/api/v1", tags=["Schriften"], dependencies=[zugang(geruest)])
     alle_lizenzen = lizenzen()
     person = Depends(geruest.wer)
 

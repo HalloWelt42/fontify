@@ -21,6 +21,7 @@ from app.ablauf.schriftsaetze import SatzFehler, SatzUnbekannt
 from app.ausgabe.css import kennwort
 from app.modell.mischung import STAERKEN_HOECHSTENS, TEILE_HOECHSTENS, Name, Staerke, Teil, Zeichensaetze
 from app.modell.zeichensaetze import GRUPPEN
+from app.rechte import zugang
 from app.werkstatt.schriftmischer import MischFehler
 
 PROBE_HOECHSTENS = 1500
@@ -55,7 +56,7 @@ async def meldungen() -> AsyncIterator[None]:
 
 
 def router(geruest: Geruest, mischer: Mischdienst) -> APIRouter:
-    r = APIRouter(prefix="/api/v1", dependencies=[geruest.pflicht], tags=["Werkstatt"])
+    r = APIRouter(prefix="/api/v1", dependencies=[zugang(geruest)], tags=["Werkstatt"])
     person = Depends(geruest.wer)
     ausgang = geruest.daten / "ausgang"      # fertige Pakete, bis sie abgeholt sind
 

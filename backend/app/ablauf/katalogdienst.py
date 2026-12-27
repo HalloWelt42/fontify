@@ -16,6 +16,7 @@ from appkern.auftraege import Art, Auftrag, AuftragAbgebrochen, Kontext, Phase
 
 from app.beschaffung import klon
 from app.beschaffung.ablage import EIGEN, Eigenablage, NichtDa
+from app.beschaffung.festgehalten import Festgehalten
 from app.beschaffung.handlager import Handlager
 from app.einordnung import stufen
 from app.einordnung.ordner import Regelwerk, regelwerk
@@ -66,6 +67,7 @@ class Katalogdienst(Begleiter):
         self.eigenes = Eigenes(geruest.db)
         self.ablage = Eigenablage(geruest.daten)
         self.handlager = Handlager(geruest.daten / "handlager", lambda: geruest.einstellungen.stand.zwischenspeicher_mb)
+        self.festgehalten = Festgehalten(geruest.daten / "festgehalten")
         self.suche = Suche(self.bestand, self.werk, suchregeln())
         geruest.einstellungen.bei_aenderung(self._einstellungen_geaendert)
         self._schreiben = asyncio.Lock()     # Einlesen, Zahlen und Hand ändern die Einordnung nie zugleich
@@ -177,7 +179,7 @@ class Katalogdienst(Begleiter):
                 k.fortschritt(ANTEIL_LESEN * fertig / max(1, gesamt), f"{fertig} von {gesamt} Schriften"), schleife)
 
         try:
-            return await asyncio.to_thread(einlesen, wurzel, self._eigene_mit_ordner(), await self.bestand.messungen(), melden)
+            return await asyncio.to_thread(einlesen, wurzel, self._eigene_mit_ordner(), await self.bestand.messungen(), melden, self.festgehalten.alle())
         finally:
             halt.set()                       # beendet auch den Faden, wenn die App stoppt
 
@@ -282,14 +284,20 @@ class Katalogdienst(Begleiter):
                 return self.ablage.ordner(kennung) / name
             except NichtDa as f:
                 raise SchriftUnbekannt(str(f)) from f
+        return self.ordner(kennung) / name
+
+    def ordner(self, kennung: str) -> Path:
+        """Der Ordner einer Schrift aus der Sammlung, bei einer festgehaltenen der aufgehobene."""
+        if fest := self.festgehalten.ordner(kennung):
+            return fest
         if self.wurzel is None:
             raise SchriftUnbekannt("Der Ordner der Sammlung ist noch nicht eingestellt.")
-        return self.wurzel / kennung / name
+        return self.wurzel / kennung
 
     def griffbereit(self, kennung: str, name: str) -> Path:
         """Wie `datei`, aber von der eigenen Platte; aus der Sammlung wird sie dafür einmal geholt."""
         datei = self.datei(kennung, name)
-        if kennung.startswith(f"{EIGEN}/"):
+        if kennung.startswith(f"{EIGEN}/") or self.festgehalten.ordner(kennung):
             return datei
         return self.handlager.holen(datei, next(s.groesse for s in self.familie(kennung).schnitte if s.datei == name))
 

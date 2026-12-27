@@ -1,12 +1,15 @@
 """Einstellungen von Fontify. Kellerwolke, Leitstelle und weitere Konten bringt das Gerüst mit; die Seite Einstellungen
 der Oberfläche entsteht daraus von selbst."""
 
+from typing import Literal
+
 from pydantic import Field
 
 from appkern.app import Grundeinstellungen
 from appkern.app.einstellungen import Anmeldeart, anmeldung_feld
 
 SCHRIFTEN = {"gruppe": "Sammlung", "bereich": "Schriften"}
+Takt = Literal["aus", "taeglich", "woechentlich", "monatlich"]
 
 
 class AppEinstellungen(Grundeinstellungen):
@@ -14,10 +17,15 @@ class AppEinstellungen(Grundeinstellungen):
     anmeldung: Anmeldeart = anmeldung_feld("ohne")
     sammlung_ordner: str = Field("", title="Ordner der Sammlung", json_schema_extra=SCHRIFTEN,
                                  description="Ordner mit der Schriftensammlung, etwa ein Klon auf dem Netzlaufwerk. Fontify "
-                                             "liest ihn nur und verändert dort nichts.")
+                                             "schreibt nur hinein, wenn du ein Update übernimmst.")
     sammlung_quelle: str = Field("https://github.com/google/fonts.git", title="Quelle der Sammlung", pattern=r"^https://\S+$",
                                  json_schema_extra=SCHRIFTEN,
-                                 description="Git-Adresse, von der \"Sammlung holen\" lädt. Nur nötig, wenn oben kein Ordner steht.")
+                                 description="Git-Adresse, von der \"Sammlung holen\" lädt und bei der Fontify nach Updates sieht.")
+    updates_nachsehen: Takt = Field("woechentlich", title="Nach Updates sehen",
+                                    json_schema_extra={**SCHRIFTEN, "beschriftungen": {
+                                        "aus": "Nur auf Knopfdruck", "taeglich": "Täglich", "woechentlich": "Wöchentlich", "monatlich": "Monatlich"}},
+                                    description="Sieht bei der Quelle der Sammlung und beim Symbolpaket nach Neuem und meldet es am "
+                                                "Zahnrad. Übernommen wird nur, was du auf der Seite Updates bestätigst.")
     nutzung_abrufen: bool = Field(True, title="Beliebtheit und Verbreitung abrufen", json_schema_extra=SCHRIFTEN,
                                   description="Holt beim ersten Start öffentliche Listen, wie oft Schriften geladen und "
                                               "gewählt werden. Fontify überträgt dabei nichts über dich oder deine Auswahl.")

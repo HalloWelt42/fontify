@@ -64,3 +64,17 @@ export interface Thema { id: string; name: string; geaendert: string; rollen: Ro
 export interface Bereit { familie: Schrift["familie"]; groesse: number; vorhanden: string[]; bild: { pfad: string; breite: number; hoehe: number } }
 export interface Bereitstand { schriften: Bereit[]; fehler: string[] }
 export interface Angebot { projekt: string; name: string; version: string; lizenz: string; dateien: { name: string; groesse: number }[] }
+
+export interface Nutzer { art: "favorit" | "thema" | "mischung"; id: string; name: string }
+export interface Neuerung {
+  kennung: string; name: string; art: "neu" | "geaendert" | "entfaellt"; schriftdateien: boolean; schnitte: number; variabel: boolean;
+  benutzt: Nutzer[]; festgehalten: boolean; uebernommen: boolean;
+}
+export interface Updates {
+  nachgesehen: string; moeglich: boolean; meldung: string; wartet: boolean; datum: string; familien: Neuerung[]; symbole_hier: string; symbole_neu: string; anzahl: number;
+}
+export interface Unterschied { version_alt: string; version_neu: string; anders: number[]; breite: number[]; neu: number[]; weg: number[]; staerke: number | null }
+export interface Schnittvergleich { staerke: number; kursiv: boolean; neu: boolean; unterschied: Unterschied }
+export interface Neuerungsblick {
+  neuerung: Neuerung; gestalter: string; lizenz_alt: string; lizenz_neu: string; beschreibung: string; schnitte: Schnittvergleich[]; zeichen: [number, number][]; entfallen: string[];
+}

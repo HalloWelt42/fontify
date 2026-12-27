@@ -17,10 +17,12 @@ from pydantic import BaseModel
 from app.ablauf.katalogdienst import Katalogdienst, SchriftUnbekannt
 from app.ablauf.schriftsaetze import SatzFehler, SatzUnbekannt
 from app.ablauf.symboldienst import Symboldienst, SymbolUnbekannt
+from app.ablauf.updatedienst import Updatedienst
 from app.ablauf.werkstattdienst import Werkstatt
 from app.ablauf.eigenes import ThemaUnbekannt
 from app.ausgabe import anfrage, css, webschrift
 from app.ausgabe.pakete import LIZENZDATEIEN
+from app.beschaffung.neuerungen import NeuerungFehler
 from app.modell.lizenz import lizenzen
 from app.modell.schrift import Familie
 
@@ -47,7 +49,7 @@ def adressen(familie: Familie) -> Adressen:
                     dateien={s.datei: f"/datei/{k}/{quote(s.datei)}" for s in familie.schnitte})
 
 
-def router(dienst: Katalogdienst, webschriften: webschrift.Webschriften) -> APIRouter:
+def router(dienst: Katalogdienst, webschriften: webschrift.Webschriften, updates: Updatedienst) -> APIRouter:
     r = APIRouter(tags=["Auslieferung"])
     alle_lizenzen = lizenzen()
 
@@ -147,6 +149,16 @@ def router(dienst: Katalogdienst, webschriften: webschrift.Webschriften) -> APIR
         schnitt = familie(quelle, ordner).schnitt_zu(staerke, kursiv)
         fertig = await webschriften.vorschau(datei(quelle, ordner, schnitt.datei), text)
         return FileResponse(fertig, media_type=WOFF2, headers=NACHFRAGEN)
+
+    @r.get("/neuerung/{quelle}/{ordner}.woff2")
+    async def neuerung(quelle: str, ordner: str, text: str = Query("", max_length=TEXT_HOECHSTENS), staerke: int = Query(400, ge=1, le=1000),
+                       kursiv: bool = False) -> FileResponse:
+        """Wie `/vorschau`, aber aus der neuen Fassung, die ein Update bringen würde."""
+        try:
+            weg = await updates.neue_datei(f"{quelle}/{ordner}", staerke, kursiv)
+        except (SchriftUnbekannt, NeuerungFehler) as f:
+            raise HTTPException(404, str(f)) from f
+        return FileResponse(await webschriften.vorschau(weg, text), media_type=WOFF2, headers=NACHFRAGEN)
 
     @r.get("/lizenz/{quelle}/{ordner}")
     async def lizenztext(quelle: str, ordner: str) -> Response:

@@ -18,6 +18,7 @@ from app.ablauf.symboldienst import Paketstand, SetSicht, Symboldienst, SymbolUn
 from app.ablauf.werkstattdienst import Ersatz, SatzKurz, SatzSicht, Werkstatt
 from app.modell.lizenz import Lizenz, lizenzen
 from app.modell.symbol import Bearbeitung, Symbol, Symbolset
+from app.rechte import zugang
 from app.symbole.ordnung import ordnung
 from app.symbole.suche import Symbolanfrage, Symbolergebnis
 from app.werkstatt.pakete import Paketart
@@ -79,7 +80,7 @@ async def meldungen() -> AsyncIterator[None]:
 
 
 def router(geruest: Geruest, dienst: Symboldienst, werkstatt: Werkstatt) -> APIRouter:
-    r = APIRouter(prefix="/api/v1", dependencies=[geruest.pflicht])
+    r = APIRouter(prefix="/api/v1", dependencies=[zugang(geruest)])
     person = Depends(geruest.wer)
 
     # --- Symbole ------------------------------------------------------------------------------------------------------

@@ -3,9 +3,10 @@
   const OFFEN = [
     ["CSS einer Schrift", "/css/ofl/caveat.css"], ["Mehrere Schriften und Stärken in einer Zeile", "/css2?family=Caveat:wght@400;700&family=Lora"], ["Originaldatei", "/datei/ofl/caveat/Caveat%5Bwght%5D.ttf"], ["Kleine Vorschau als Web-Schrift", "/vorschau/ofl/caveat.woff2?text=Hallo"],
     ["Lizenztext einer Schrift", "/lizenz/ofl/caveat"], ["Symbol als SVG", "/symbol/lucide/house.svg?farbe=2f7df6&groesse=48"], ["Lizenztext", "/lizenztext/mit"]];
+  const MCP = [["MCP über HTTP", "/api/v1/mcp"]];
   const API = [
     ["Schriften suchen", "/api/v1/schriften?q=verspielt&sprache=de"], ["Eine Schrift", "/api/v1/schriften/ofl/caveat"], ["Paket einer Schrift", "/api/v1/schriften/ofl/caveat/paket?art=web&zeichen=deutsch"], ["Paket aller Favoriten", "/api/v1/favoriten/paket?art=web"], ["Themen", "/api/v1/themen"], ["Kategorien", "/api/v1/kategorien"], ["Sprachen", "/api/v1/sprachen"], ["Lizenzen", "/api/v1/lizenzen"],
-    ["Symbole suchen", "/api/v1/symbole?q=haus&stil=linie"], ["Ein Symbol", "/api/v1/symbole/lucide/house"], ["Sets", "/api/v1/symbolsets"], ["Icon-Fonts", "/api/v1/schriftsaetze"], ["Eigene Mischungen", "/api/v1/mischungen"], ["Bestand", "/api/v1/bestand"]];
+    ["Symbole suchen", "/api/v1/symbole?q=haus&stil=linie"], ["Ein Symbol", "/api/v1/symbole/lucide/house"], ["Sets", "/api/v1/symbolsets"], ["Icon-Fonts", "/api/v1/schriftsaetze"], ["Eigene Mischungen", "/api/v1/mischungen"], ["Updates", "/api/v1/updates"], ["Bestand", "/api/v1/bestand"]];
 </script>
 
 <div class="rollen verw">
@@ -33,11 +34,17 @@
   <p>"Angleichen" macht die Zeichen so hoch wie in der Grundschrift. Bei "Stärken" wählst du feste Schnitte, oder du lässt die Schrift variabel. Das geht nur mit einer einzigen variablen Schrift, ohne Zeichen aus anderen.</p>
   <p>Nach dem Bauen steht sie bei deinen eigenen Schriften im Katalog. Baust du sie später neu, bleiben ihre Adressen gleich. Löschst du den Plan, bleibt die gebaute Schrift.</p>
   <p>Die Umrisse gibt es als UFO, ein offenes Format, das Programme zum Zeichnen von Schriften lesen.</p>
+  <h2>Updates</h2>
+  <p>Einmal in der Woche sieht Fontify nach, ob es in der Sammlung oder bei den Symbolen Neues gibt. Die Zahl am Zahnrad sagt, wie viel. Übernommen wird erst, wenn du auf der Seite Updates zustimmst. Wie oft nachgesehen wird, stellst du unter Sammlung ein.</p>
+  <p>Dort siehst du die bisherige und die neue Schrift übereinander. Mit "Behalten" bleibt eine Schrift genau so, wie sie ist, auch auf allen Seiten, die sie einbinden. Mit "Erneuern" folgt sie wieder der Sammlung.</p>
   <h2>Lizenzen</h2>
   <p>Fontify prüft, ob sich die Lizenzen einer Icon-Font oder einer gemischten Schrift vertragen, und schlägt sonst Ersatz vor. Jedes Paket enthält die Liste der Urheber und die Lizenztexte. Das ist eine Hilfe, keine Rechtsberatung.</p>
   <h2>Offene Adressen</h2>
   <p class="unter">Ohne Anmeldung, nur lesend, von jeder Seite aus einbindbar</p>
   {@render tabelle(OFFEN)}
+  <h2>KI anbinden (MCP)</h2>
+  <p>Unter dieser Adresse kann eine KI Schriften und Symbole suchen, Favoriten merken und Themen anlegen oder ändern. Löschen, Hochladen, Bauen und Updates bleiben dir vorbehalten. Dasselbe gilt für andere Apps mit einem App-Schlüssel.</p>
+  {@render tabelle(MCP)}
   <h2>API</h2>
   <p class="unter">Antworten kommen als JSON</p>
   {@render tabelle(API)}

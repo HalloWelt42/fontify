@@ -5,6 +5,7 @@
   import { versuchen } from "$lib/aktionen";
   import { breite } from "$lib/ansicht.svelte";
   import Anfasser from "$lib/teile/Anfasser.svelte";
+  import { updates } from "$lib/updates.svelte";
   import Auftraege from "./Auftraege.svelte";
   import Bestand from "./Bestand.svelte";
   import Felder from "./Felder.svelte";
@@ -24,6 +25,7 @@
     <h3>Verwaltung</h3>
     <a class="li nur-telefon" href="/werkstatt"><i class="fa-solid fa-screwdriver-wrench"></i><span>Werkstatt</span></a>
     {#each FEST as [wert, symbol, titel] (wert)}<a class={["li", { an: gruppe === wert }]} href="/einstellungen?gruppe={wert}"><i class="fa-solid {symbol}"></i><span>{titel}</span></a>{/each}
+    <a class="li" href="/updates"><i class="fa-solid fa-rotate"></i><span>Updates</span>{#if updates.stand?.anzahl}<em>{updates.stand.anzahl}</em>{/if}</a>
     <h3>Einstellungen</h3>
     {#each gruppen as g (g)}<a class={["li", { an: gruppe === g }]} href="/einstellungen?gruppe={encodeURIComponent(g)}"><i class="fa-solid fa-sliders"></i><span>{g}</span>{#if einstellungen.felder.some((f) => (f.gruppe ?? "Allgemein") === g && f.name in einstellungen.entwurf)}<em>geändert</em>{/if}</a>{/each}
   </aside>

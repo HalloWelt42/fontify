@@ -5,7 +5,8 @@
 Fontify sammelt Schriften und Symbole, macht sie durchsuchbar und liefert sie an Webseiten im eigenen Netz aus. In der
 Werkstatt entstehen daraus eigene Icon-Fonts und eigene Schriften.
 
-- Liest einen unveränderten Klon einer Schriftensammlung ein und verändert dort nichts.
+- Liest einen unveränderten Klon einer Schriftensammlung ein. Er bleibt unverändert, neue Stände holt nur Git.
+- Sieht regelmäßig nach Updates, zeigt alt und neu übereinander und übernimmt erst nach deiner Zustimmung. Einzelne Schriften lassen sich festhalten.
 - Ordnet jede Schrift mehrfach ein: Art, Form, Stimmung, Einsatz, Anlass, Beliebtheit, Verbreitung.
 - Findet Schriften auf Deutsch und Englisch: "verspielte Schriften für Kinderbücher", "kyrillische Handschrift".
 - Liefert Originaldateien, fertiges CSS mit Web-Schriften, kleine Vorschauen und den Lizenztext.
@@ -16,6 +17,7 @@ Werkstatt entstehen daraus eigene Icon-Fonts und eigene Schriften.
 - Nimmt eigene Schriften auf, hochgeladen oder aus einem GitHub-Projekt, und liest deren Lizenz aus der Datei.
 - Packt Schriften für Web und Desktop, auf Wunsch nur mit den Stärken und Zeichen, die gebraucht werden.
 - Prüft, ob sich die Lizenzen einer Icon-Font oder gemischten Schrift vertragen, schlägt Ersatz vor und legt Urheber und Lizenztexte bei.
+- Lässt sich per MCP an eine KI anbinden: Schriften und Symbole suchen, Favoriten merken, Themen pflegen.
 
 ![Schriften: Probezeilen mit Filtern und Einzelheiten zur gewählten Schrift](docs/bilder/schriften.webp)
 
@@ -81,6 +83,13 @@ Unter `/api/v1`, bei eingeschalteter Anmeldung geschützt:
 | `GET`, `POST /mischungen`, `GET`, `PATCH`, `DELETE /mischungen/{id}` | eigene Schriften planen: Teile, Stärken, Zeichen |
 | `GET /mischungen/{id}/probe.woff2?text=...`, `/ersatz` | Vorschau nach heutigem Plan, Ersatz bei unpassender Lizenz |
 | `POST /mischungen/{id}/bauen`, `GET /mischungen/{id}/umrisse` | Schrift bauen und in den Katalog stellen, Umrisse als UFO |
+| `GET /updates`, `POST /updates/nachsehen`, `/updates/uebernehmen` | was es Neues gibt, jetzt nachsehen, Update übernehmen |
+| `GET /updates/ofl/caveat` | bisherige und neue Fassung im Vergleich |
+| `PUT`, `DELETE /updates/ofl/caveat/festgehalten` | Schrift behalten, wie sie ist, oder wieder der Sammlung folgen lassen |
+| `POST /mcp` | MCP-Werkzeuge für eine KI |
+
+Andere Apps mit einem App-Schlüssel und eine KI über MCP dürfen lesen, Favoriten merken und Themen anlegen oder ändern. Löschen,
+Hochladen, Bauen und Updates gehen nur in der Oberfläche.
 
 Ohne Anmeldung, nur lesend, für jede Seite im Netz:
 
@@ -91,6 +100,7 @@ Ohne Anmeldung, nur lesend, für jede Seite im Netz:
 | `/thema/{id}.css` | alle Schriften eines Themas, dazu je Rolle eine CSS-Variable |
 | `/datei/ofl/caveat/...` | Originaldatei |
 | `/vorschau/ofl/caveat.woff2?text=...` | kleine Schrift für eine Probezeile |
+| `/neuerung/ofl/caveat.woff2?text=...` | dasselbe aus der Fassung, die ein Update bringen würde |
 | `/lizenz/ofl/caveat` | Lizenztext |
 | `/symbol/lucide/house.svg?farbe=2f7df6&groesse=48` | ein Symbol |
 | `/iconfont/{id}/{name}.css` | eigene Icon-Font zum Einbinden |
@@ -134,13 +144,14 @@ gleicher Appkern in Oberfläche und Backend, Fassungen, HTTP/2, deckende Symbole
 
 | Ort | Inhalt |
 |---|---|
-| `backend/app/main.py`, `api.py`, `eigenes_api.py`, `symbol_api.py`, `misch_api.py`, `offen.py` | App, geschützte Schnittstelle, offene Auslieferung |
-| `backend/app/ablauf/` | Einlesen, Nutzungszahlen, Eigenes, Symbole, Werkstatt |
+| `backend/app/main.py`, `api.py`, `eigenes_api.py`, `symbol_api.py`, `misch_api.py`, `update_api.py`, `offen.py` | App, geschützte Schnittstelle, offene Auslieferung |
+| `backend/app/rechte.py`, `mcp_werkzeuge.py` | was andere Apps dürfen, Werkzeuge für eine KI |
+| `backend/app/ablauf/` | Einlesen, Nutzungszahlen, Eigenes, Symbole, Werkstatt, Updates |
 | `backend/app/katalog/` | Suchindex (einziger Ort mit seinem SQL) und Suche |
 | `backend/app/einordnung/` | Regeln der Kategorien (`regeln.toml`), eigener Nachtrag (`nachtrag.toml`) |
 | `backend/app/ausgabe/` | Web-Schriften, Aufteilung großer Schriften, CSS, Zuschnitt, Pakete |
-| `backend/app/sammlung/` | liest Sammlung, Sprachen, Schriftdateien und Nutzungszahlen |
-| `backend/app/beschaffung/` | eigene Schriften: Dateien prüfen, GitHub, Klon der Sammlung, Ablage |
+| `backend/app/sammlung/` | liest Sammlung, Sprachen, Schriftdateien und Nutzungszahlen, vergleicht zwei Fassungen |
+| `backend/app/beschaffung/` | eigene Schriften: Dateien prüfen, GitHub, Klon der Sammlung und seine Updates, Festgehaltenes, Ablage |
 | `backend/app/symbole/` | Symbolpaket holen und einlesen, Bestand und Suche der Symbole (`symbole.toml`: Gruppen, deutsche Wörter) |
 | `backend/app/werkstatt/` | Umrisse, Bearbeiten, Icon-Font, Mischen von Schriften, Pakete, Prüfung der Lizenzen |
 | `backend/app/modell/` | Begriffe, Lizenzen (`lizenzen.toml`) und ihre Texte |

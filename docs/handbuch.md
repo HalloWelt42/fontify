@@ -3,18 +3,20 @@ zweck: "Durchsucht eine große Schriftensammlung und Symbolsets, liefert Schrift
 geraet: [pi5b]
 abhaengigkeiten: [appkern, vorbau]
 daten:
-  - "Netzlaufwerk: Klon der Schriftensammlung, der Ort steht als `SAMMLUNG_ORT` in der `.env`; der Container liest ihn nur"
+  - "Netzlaufwerk: Klon der Schriftensammlung, der Ort steht als `SAMMLUNG_ORT` in der `.env`; geschrieben wird dort nur mit Git, wenn jemand ein Update übernimmt"
   - "pi5b: `{{wurzel}}/daten/fontify.sqlite` (Favoriten, Themen, eigene Farben, Ausgeblendetes, eigene Einordnungen, Einstellungen, Protokoll, eigene Icon-Fonts samt hochgeladener SVG, Pläne eigener Schriften)"
   - "pi5b: `{{wurzel}}/daten/eigene/` (hochgeladene Schriften, solche aus GitHub-Projekten und in der Werkstatt gebaute)"
+  - "pi5b: `{{wurzel}}/daten/festgehalten/` (Schriften, die trotz Update bleiben, wie sie sind; entfallene gibt es nur noch hier)"
+  - "pi5b: `{{wurzel}}/daten/neuerungen/` (Ergebnis des letzten Nachsehens nach Updates), jederzeit löschbar, solange kein Update läuft"
   - "pi5b: `{{wurzel}}/daten/katalog.sqlite` und `{{wurzel}}/daten/symbole.sqlite` (Suchindex und Symbole), aus Sammlung und Symbolpaket neu aufbaubar"
   - "pi5b: `{{wurzel}}/daten/zwischenspeicher/` und `{{wurzel}}/daten/handlager/` (fertige Web-Schriften, benutzte Schriften der Sammlung), jederzeit löschbar"
 sicherung:
-  - "nach der Regel des Appkerns eine Kopie von `fontify.sqlite` nach `{{wurzel}}/sicherungen`, wöchentlich und vor dem Ausrollen (nur, wenn die jüngste älter als 24 Stunden ist), höchstens drei Stände; `daten/eigene` ist darin nicht enthalten"
+  - "nach der Regel des Appkerns eine Kopie von `fontify.sqlite` nach `{{wurzel}}/sicherungen`, wöchentlich und vor dem Ausrollen (nur, wenn die jüngste älter als 24 Stunden ist), höchstens drei Stände; `daten/eigene` und `daten/festgehalten` sind darin nicht enthalten"
 schluessel_orte:
   - "pi5b: `{{wurzel}}/zertifikate/`: Blattzertifikat mit Schlüssel aus der Hausstelle (vom Ausrollen)"
   - "Zugang zum Netzlaufwerk: gehört dem Gerät, siehe Grundlage NAS im Handbuch des Hauses"
 einrichten: einrichten.sh
-stand: 394a697
+stand: 2934b31
 ---
 
 # Fontify
@@ -24,6 +26,9 @@ stand: 394a697
 Fontify macht Schriften und Symbole auffindbar: Volltextsuche auf Deutsch und Englisch, Filter nach Art, Stimmung, Einsatz,
 Zeichen und Sprachen, eigene Probetexte. In der Werkstatt entstehen aus Symbolen verschiedener Sets und eigenen SVG eigene
 Icon-Fonts und aus vorhandenen Schriften eigene; Lizenzen und Urheber kommen mit. Schriftdateien und CSS liefert Fontify unter fester Adresse aus.
+
+Einmal in der Woche sieht Fontify bei der Quelle der Sammlung nach und meldet Neues als Zahl am Zahnrad. Übernommen wird erst auf der
+Seite Updates: Git bringt den Klon auf den neuen Stand, danach liest Fontify neu ein. Bricht das ab, setzt "Update übernehmen" es fort.
 
 ## Was sie braucht
 
@@ -69,12 +74,16 @@ Probe: `https://fontify.pi5b.lan` zeigt den Katalog.
 Die Datenbank sichert die Regel des Appkerns nach `{{wurzel}}/sicherungen`. Zurückspielen: Datei nach
 `{{wurzel}}/daten/fontify.sqlite` legen und neu starten. Eigene Schriften liegen als Dateien in `{{wurzel}}/daten/eigene`;
 den Ordner von Hand mitnehmen oder die Schriften neu hinzufügen. In der Werkstatt gebaute lassen sich dort aus ihrem Plan neu bauen,
-ihre Adressen ändern sich dann. Suchindex und Symbole entstehen neu.
+ihre Adressen ändern sich dann. Behaltene Schriften liegen in `{{wurzel}}/daten/festgehalten`; ohne den Ordner folgen sie
+wieder der Sammlung. Suchindex und Symbole entstehen neu.
 
 Probe: Ausgeblendete Schriften und eigene Icon-Fonts sind wieder da.
 
 ## Wenn etwas klemmt
 
+- "Der Ordner der Sammlung ist kein Git-Klon": Schritt 2 neu ausführen, sonst sind keine Updates möglich.
+- Ein Update meldet geänderte Dateien: Im Klon hat jemand von Hand etwas geändert. Fontify überschreibt das nicht; die Datei
+  zurücksetzen und noch einmal übernehmen.
 - Der Katalog ist leer oder Schriftdateien fehlen: Ist das Netzlaufwerk eingebunden? Danach den Container neu starten,
   damit er den Ordner neu sieht.
 - Symbole fehlen: Unter Einstellungen, Bestand das Symbolpaket holen; der Auftrag zeigt Fortschritt und Fehler.
