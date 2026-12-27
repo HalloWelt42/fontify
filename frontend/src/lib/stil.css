@@ -388,6 +388,8 @@ aside > .werkstattwahl { margin-bottom: 10px; }
 :is(.misch, .zeichentafel) [class^="teil-"] { color: var(--teil); }
 :is(.misch, .zeichentafel).wartet { visibility: hidden; }
 :is(.misch, .zeichentafel).rechnet > * { opacity: .45; }
+main:has(> .mischwartet) { position: relative; }
+.mischwartet { position: absolute; inset: 40% 0 auto; text-align: center; font-size: calc(26 * var(--e)); color: var(--f-leise); pointer-events: none; }
 .mischfehler { margin: 10px 14px 0; }
 .misch .fehlt { opacity: .35; }
 .zeichentafel { flex: none; max-height: 38%; overflow-y: auto; scrollbar-width: thin; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(38 * var(--e)), 1fr)); gap: 1px; padding: 10px 14px; background: var(--f-flaeche); color: var(--f-probe); font-size: calc(23 * var(--e)); line-height: calc(42 * var(--e)); text-align: center; }

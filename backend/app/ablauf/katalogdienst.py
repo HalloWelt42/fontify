@@ -16,6 +16,7 @@ from appkern.auftraege import Art, Auftrag, AuftragAbgebrochen, Kontext, Phase
 
 from app.beschaffung import klon
 from app.beschaffung.ablage import EIGEN, Eigenablage, NichtDa
+from app.beschaffung.handlager import Handlager
 from app.einordnung import stufen
 from app.einordnung.ordner import Regelwerk, regelwerk
 from app.einstellungen import AppEinstellungen
@@ -64,6 +65,7 @@ class Katalogdienst(Begleiter):
         self.bestand = Bestand(geruest.daten / "katalog.sqlite")
         self.eigenes = Eigenes(geruest.db)
         self.ablage = Eigenablage(geruest.daten)
+        self.handlager = Handlager(geruest.daten / "handlager", lambda: geruest.einstellungen.stand.zwischenspeicher_mb)
         self.suche = Suche(self.bestand, self.werk, suchregeln())
         geruest.einstellungen.bei_aenderung(self._einstellungen_geaendert)
         self._schreiben = asyncio.Lock()     # Einlesen, Zahlen und Hand ändern die Einordnung nie zugleich
@@ -93,6 +95,7 @@ class Katalogdienst(Begleiter):
         self.suche.ausgeblendet, self.suche.favoriten = await self.eigenes.ausgeblendete(), await self.eigenes.favoriten()
         await asyncio.to_thread(self.ablage.eingang_leeren)
         await self.suche.laden()
+        await self._handlager_erneuern()
         await self._eigene_nachtragen()
         self.suche.raenge = stufen.raenge(await self._zahlen(self.suche.familien.values()))
 
@@ -156,9 +159,13 @@ class Katalogdienst(Begleiter):
                 e.einordnung = zusammenfuehren(e.einordnung, stufen.einordnen(self.werk, raenge[kennung]), von_hand.get(kennung, {}))
             await self.bestand.ersetzen(fund.neubau)
             await self.suche.laden()
+            await self._handlager_erneuern()
             self.suche.raenge = raenge
         return {"familien": len(fund.neubau.eintraege), "gemessen": fund.gemessen, "fehler": fund.fehler,
                 "dauer_s": round(fund.dauer_s, 1)}
+
+    async def _handlager_erneuern(self) -> None:
+        self.handlager.stand = (await self.bestand.stand()).get("eingelesen", "")
 
     async def _im_faden(self, k: Kontext, wurzel: Path) -> Fund:
         schleife, halt = asyncio.get_running_loop(), threading.Event()
@@ -278,6 +285,13 @@ class Katalogdienst(Begleiter):
         if self.wurzel is None:
             raise SchriftUnbekannt("Der Ordner der Sammlung ist noch nicht eingestellt.")
         return self.wurzel / kennung / name
+
+    def griffbereit(self, kennung: str, name: str) -> Path:
+        """Wie `datei`, aber von der eigenen Platte; aus der Sammlung wird sie dafür einmal geholt."""
+        datei = self.datei(kennung, name)
+        if kennung.startswith(f"{EIGEN}/"):
+            return datei
+        return self.handlager.holen(datei, next(s.groesse for s in self.familie(kennung).schnitte if s.datei == name))
 
     def nach_name(self, name: str) -> Familie | None:
         """Wie Webseiten Schriften nennen. Bei gleichem Namen geht die Sammlung vor, damit eingebundene Seiten bleiben, wie sie sind."""

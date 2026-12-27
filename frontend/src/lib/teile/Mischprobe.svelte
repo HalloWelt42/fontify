@@ -71,6 +71,7 @@
   <div class="misch"><div class="nichts"><i class="fa-solid fa-font"></i><p>{fehler || m.hindernis || "Noch kein Zeichen gewählt"}</p></div></div>
 {:else}
   {#if fehler}<div class="hinweis mischfehler"><i class="fa-solid fa-triangle-exclamation"></i><span>{fehler}</span></div>{/if}
+  {#if !familie}<div class="mischwartet" role="status" aria-label="Vorschau wird gebaut"><i class="fa-solid fa-spinner fa-spin"></i></div>{/if}
   <div class={["misch", { wartet: !familie, rechnet }]} aria-busy={rechnet} style:font-family={`"${familie}"`} style:--m="calc({ansicht.mischgroesse} * var(--e))">
     {#each STELLEN as stelle (stelle)}
       <div class="textstelle m-{stelle}" contenteditable="plaintext-only" role="textbox" tabindex="0" aria-label="Text ändern" title="Text anklicken & ändern" spellcheck="false" {@attach inhalt(stelle)} onblur={(e) => fertig(stelle, e.currentTarget)}

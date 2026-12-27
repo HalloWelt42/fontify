@@ -23,6 +23,7 @@ class AppEinstellungen(Grundeinstellungen):
                                               "gewählt werden. Fontify überträgt dabei nichts über dich oder deine Auswahl.")
     zwischenspeicher_mb: int = Field(2000, ge=100, le=100_000, title="Zwischenspeicher",
                                      json_schema_extra={**SCHRIFTEN, "einheit": "MB", "schritt": 100},
-                                     description="So viel Platz belegen fertige Web-Schriften und Vorschauen höchstens. Wird "
+                                     description="So viel Platz belegen fertige Web-Schriften und Vorschauen höchstens, ebenso "
+                                                 "die in der Werkstatt benutzten Schriften der Sammlung. Wird "
                                                  "es mehr, gehen die am längsten nicht genutzten zuerst; sie entstehen bei "
                                                  "Bedarf neu.")

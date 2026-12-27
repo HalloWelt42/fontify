@@ -158,9 +158,10 @@ class Mischdienst:
 
     def _quelle(self, t: Teil, staerke: int, kursiv: bool) -> Quelle:
         f = self.katalog.familie(t.familie)
-        datei = self.katalog.datei(f.kennung, f.schnitt_zu(staerke, kursiv or t.kursiv).datei)
-        if not datei.is_file():
-            raise MischFehler(f"Die Datei von {f.name} ist gerade nicht erreichbar.")
+        try:
+            datei = self.katalog.griffbereit(f.kennung, f.schnitt_zu(staerke, kursiv or t.kursiv).datei)
+        except OSError as e:
+            raise MischFehler(f"Die Datei von {f.name} ist gerade nicht erreichbar.") from e
         return Quelle(datei, achsen={**t.achsen, STAERKE: float(staerke)}, groesse=t.groesse / 100 if t.groesse else None)
 
     def _quellen(self, plan: Plan, staerke: int, kursiv: bool) -> list[Quelle]:
@@ -248,7 +249,7 @@ class Mischdienst:
 
     def _reserviert(self, f: Familie) -> set[str]:
         """Aus dem Vermerk in der Datei und dem Lizenztext daneben. Die Ubuntu-Lizenz schützt den Namen immer."""
-        datei = self.katalog.datei(f.kennung, f.grundschnitt.datei)
+        datei = self.katalog.griffbereit(f.kennung, f.grundschnitt.datei)
         texte = [schriftmischer.befund(datei).urheber] + [d.read_text(encoding="utf-8", errors="replace").split("-----")[0]
                                                           for n in ("OFL.txt", "LIZENZ.txt") if (d := datei.with_name(n)).is_file()]
         return {n for t in texte for n in beilagen.reservierte_namen(t)} | ({f.name} if f.lizenz == "ufl" else set())

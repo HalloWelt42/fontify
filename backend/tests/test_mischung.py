@@ -1,6 +1,7 @@
 """Eigene Schriften aus der Werkstatt: mischen, zuschneiden, umbenennen, feste Schnitte, Lizenzen, Einzug in den Katalog."""
 
 import io
+import os
 import zipfile
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import pytest
 from fontTools.ttLib import TTFont
 from hilfe import LATEIN, quellen, sammlung, schrift, warten
 
+from app.beschaffung.handlager import Handlager
 from app.main import app_bauen
 from app.modell.lizenz import lizenzen
 from app.werkstatt import beilagen, lizenzpruefung, schriftmischer
@@ -145,6 +147,27 @@ async def test_zuschnitt_gilt_auch_fuer_gruppen(client, tmp_path):
     m = await aendern(client, await anlegen(client), teile=[{"familie": GROTESK}, {"familie": k, "gruppen": ["gross", "griechisch"]}], zeichen=["deutsch"])
     assert m["teile"][1]["anzahl"] == 29 + 2         # A bis Z, Umlaute und Alpha, Beta, aber weder É noch Ł
     assert (await aendern(client, m, zeichen=[]))["teile"][1]["anzahl"] == 29 + 2 + 2
+
+
+async def test_arbeitet_ohne_sammlung_weiter(client, tmp_path):
+    """Quellen liegen nach dem ersten Mal im Handlager: Ein schlafendes Netzlaufwerk hält dann nichts mehr auf."""
+    m = await anlegen(client)
+    (tmp_path / "sammlung").rename(tmp_path / "weg")
+    assert not (await ok(client.get(f"{API}/mischungen/{m['id']}"))).json()["teile"][0]["fehler"]
+    await ok(client.get(f"{API}/mischungen/{m['id']}/probe.woff2", params={"text": "Ab"}))
+
+
+def test_handlager(tmp_path):
+    quelle = tmp_path / "s" / "a.ttf"
+    quelle.parent.mkdir()
+    quelle.write_bytes(b"x" * 10)
+    lager = Handlager(tmp_path / "h", lambda: 0)
+    alt = lager.holen(quelle, 10)
+    alt.write_bytes(b"halb")
+    assert lager.holen(quelle, 10).read_bytes() == b"x" * 10        # unvollständig: neu geholt
+    lager.stand = "neu"
+    os.utime(alt.parent, (0, 0))
+    assert lager.holen(quelle, 10) != alt and not alt.exists()      # neuer Stand, und der alte überschreitet die Grenze
 
 
 async def test_fehlende_ergaenzen(client):

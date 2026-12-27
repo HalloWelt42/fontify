@@ -35,7 +35,7 @@
   let kursiv = $state(false);
 
   onMount(() => {
-    void versuchen(mischerLaden);
+    void versuchen(mischerLaden).then((gut) => { if (!gut) mischer.geladen = true; });
     return beiAuftrag((a) => {
       if (a.art !== "schrift_bauen") return;
       const mischung = String(a.eingabe.mischung);
@@ -105,6 +105,8 @@
     <label class="feld"><input name="schriftname" placeholder="Name der Schrift" maxlength="40" bind:value={name} /></label>
     <h3>Grundschrift</h3><Schriftsuche onwahl={anfangen} />
     {#if m}<button class="kn" onclick={() => (neu = false)}>Abbrechen</button>{/if}</div></main>
+{:else if !mischer.geladen && !m}
+  <main class="leer"><div class="nichts"><i class="fa-solid fa-spinner fa-spin" role="status" aria-label="Lädt"></i></div></main>
 {:else if m && t}
   <div class="leib breit" style:--links={breite("satz")} style:--rechts={breite("angaben")}>
     <aside class="satz mischung">

@@ -7,6 +7,7 @@ daten:
   - "pi5b: `{{wurzel}}/daten/fontify.sqlite` (Favoriten, Themen, eigene Farben, Ausgeblendetes, eigene Einordnungen, Einstellungen, Protokoll, eigene Icon-Fonts samt hochgeladener SVG, Pläne eigener Schriften)"
   - "pi5b: `{{wurzel}}/daten/eigene/` (hochgeladene Schriften, solche aus GitHub-Projekten und in der Werkstatt gebaute)"
   - "pi5b: `{{wurzel}}/daten/katalog.sqlite` und `{{wurzel}}/daten/symbole.sqlite` (Suchindex und Symbole), aus Sammlung und Symbolpaket neu aufbaubar"
+  - "pi5b: `{{wurzel}}/daten/zwischenspeicher/` und `{{wurzel}}/daten/handlager/` (fertige Web-Schriften, benutzte Schriften der Sammlung), jederzeit löschbar"
 sicherung:
   - "nach der Regel des Appkerns eine Kopie von `fontify.sqlite` nach `{{wurzel}}/sicherungen`, wöchentlich und vor dem Ausrollen (nur, wenn die jüngste älter als 24 Stunden ist), höchstens drei Stände; `daten/eigene` ist darin nicht enthalten"
 schluessel_orte:
