@@ -78,7 +78,12 @@ class Familie(BaseModel):
     @property
     def grundschnitt(self) -> Schnitt:
         """Der Schnitt, der die Familie vertritt: aufrecht und so nah wie möglich an 400."""
-        return min(self.schnitte, key=lambda s: (s.stil != "normal", abs(s.staerke - 400)))
+        return self.schnitt_zu(400, False)
+
+    def schnitt_zu(self, staerke: int, kursiv: bool) -> Schnitt:
+        """Der Schnitt, der dem Wunsch am nächsten kommt; die Richtung geht vor der Stärke."""
+        stil = "italic" if kursiv else "normal"
+        return min(self.schnitte, key=lambda s: (s.stil != stil, abs(s.staerke - staerke)))
 
 
 class Sprache(BaseModel):

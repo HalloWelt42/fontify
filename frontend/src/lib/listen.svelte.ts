@@ -1,0 +1,40 @@
+// Die beiden großen Listen und was nur einmal geladen wird.
+import { hole } from "appkern-oberflaeche";
+import { Liste } from "./liste.svelte";
+import type { Einordnung, Ergebnis, Gruppe, Lizenz, Schrift, Setliste, Symbol, Symbolergebnis, Symbolset, Treffer } from "./typen";
+
+export const schriften = new Liste<Treffer, Ergebnis>("/schriften", 60);
+export const symbole = new Liste<Symbol, Symbolergebnis>("/symbole", 120);
+
+export const stamm = $state<{ gruppen: Gruppe[]; lizenzen: Lizenz[]; setliste: Setliste }>({ gruppen: [], lizenzen: [], setliste: { gruppen: {}, sets: [] } });
+const kategorien = $derived(new Map(stamm.gruppen.flatMap((g) => g.kategorien.map((k) => [k.id, k.de]))));
+const sets = $derived(new Map<string, Symbolset>(stamm.setliste.sets.map((s) => [s.kennung, s])));
+/** Die ersten Kategorien zum Anzeigen; Rang und Verbreitung sagen nichts über den Stil und stehen gesondert. */
+export function stilbegriffe(einordnung: Einordnung[], anzahl: number): string[] {
+  const rang = new Set(stamm.gruppen.filter((g) => g.id === "beliebtheit" || g.id === "verbreitung").flatMap((g) => g.kategorien.map((k) => k.id)));
+  return einordnung.filter((k) => !rang.has(k.kategorie)).slice(0, anzahl).map((k) => kategorieName(k.kategorie));
+}
+export const kategorieName = (id: string) => kategorien.get(id) ?? id;
+export const satzVon = (kennung: string) => sets.get(kennung);
+export const lizenzName = (id: string) => stamm.lizenzen.find((l) => l.id === id)?.name ?? id;
+
+export async function lizenzenLaden(): Promise<void> {
+  if (!stamm.lizenzen.length) stamm.lizenzen = await hole<Lizenz[]>("/lizenzen");
+}
+export async function gruppenLaden(): Promise<void> { stamm.gruppen = await hole<Gruppe[]>("/kategorien"); }
+export async function setsLaden(): Promise<void> { stamm.setliste = await hole<Setliste>("/symbolsets"); }
+
+const gemerkt = new Map<string, Schrift>();
+export async function schrift(kennung: string, frisch = false): Promise<Schrift> {
+  const da = gemerkt.get(kennung);
+  if (da && !frisch) return da;
+  const s = await hole<Schrift>(`/schriften/${kennung}`);
+  gemerkt.set(kennung, s);
+  return s;
+}
+
+/** Aus dem Katalog nehmen oder zurückholen; eingebundene Seiten merken davon nichts. */
+export async function ausblenden(kennung: string, weg: boolean): Promise<void> {
+  await hole(`/schriften/${kennung}/ausgeblendet`, { method: weg ? "PUT" : "DELETE" });
+  gemerkt.delete(kennung);
+}

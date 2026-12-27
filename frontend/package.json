@@ -4,16 +4,21 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite dev",
     "build": "vite build && node node_modules/appkern-oberflaeche/oberflaeche/werkzeuge/symbol-einbetten.mjs dist",
-    "check": "svelte-check --tsconfig ./tsconfig.json"
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "prepare": "svelte-kit sync || true"
   },
   "dependencies": {
+    "@fontsource/barlow": "^5.2.8",
+    "@fortawesome/fontawesome-free": "^6.6.0",
     "appkern-oberflaeche": "github:HalloWelt42/appkern"
   },
   "devDependencies": {
+    "@sveltejs/adapter-static": "^3.0.11",
+    "@sveltejs/kit": "^2.70.4",
     "@sveltejs/vite-plugin-svelte": "^4.0.0",
-    "@tsconfig/svelte": "^5.0.4",
+    "@types/node": "^26.6.12",
     "svelte": "^5.1.0",
     "svelte-check": "^4.0.0",
     "typescript": "^5.6.0",

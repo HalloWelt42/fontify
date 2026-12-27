@@ -4,4 +4,5 @@ pytest>=8
 pytest-asyncio>=0.24
 fonttools>=4.55
 brotli>=1.1
+skia-pathops>=0.8
 babel>=2.16

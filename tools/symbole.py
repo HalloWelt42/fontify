@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Leitet aus frontend/public/symbol.svg den Symbolsatz für Browser-Tabs, Startbildschirm und PWA ab.
+"""Leitet aus frontend/static/symbol.svg den Symbolsatz für Browser-Tabs, Startbildschirm und PWA ab.
 
 Einzige Quelle ist symbol.svg: ein Rechteck über die ganze Fläche als Grund, danach das Motiv. Die Hintergrundfarbe
 der App kommt aus site.webmanifest (background_color). Fehlt der Grund, ist das Symbol freigestellt: dann bleiben alle
 Bilder durchsichtig, auch die des Startbildschirms (iOS füllt sie dann selbst; im Ausrollen `symbole = "durchsichtig"`
-in deploy/ausrollen.toml). Erzeugt in frontend/public:
+in deploy/ausrollen.toml). Erzeugt in frontend/static:
   favicon.svg                                   Kopie der Quelle für moderne Browser
   favicon.ico                                   16, 32 und 48 in einer Datei
   favicon-32.png                                wie die Quelle, mit durchsichtigen Ecken (Tab im Browser)
@@ -34,7 +34,7 @@ from pathlib import Path
 import cairosvg
 from PIL import Image
 
-OEFFENTLICH = Path(__file__).resolve().parent.parent / "frontend" / "public"
+OEFFENTLICH = Path(__file__).resolve().parent.parent / "frontend" / "static"
 QUELLE = OEFFENTLICH / "symbol.svg"
 KLEIN = OEFFENTLICH / "symbol-klein.svg"
 MASKIERBAR = OEFFENTLICH / "symbol-maskierbar.svg"

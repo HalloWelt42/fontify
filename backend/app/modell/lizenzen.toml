@@ -1,8 +1,16 @@
-# Die Lizenzen der Schriften, kurz erklärt. Es gilt immer der Originaltext; die Kurzfassung ersetzt ihn nicht.
+# Die Lizenzen der Schriften und Symbole, kurz erklärt. Es gilt immer der Originaltext; die Kurzfassung ersetzt ihn nicht.
+#
+# Für die Werkstatt: `gleiche_weitergabe` heißt, dass ein gemischtes Werk unter dieser Lizenz stehen muss; `vertraegt` nennt
+# die Lizenzen, deren Symbole darin mit aufgehen dürfen. Treffen zwei aufeinander, gilt die mit dem höheren `vorrang`.
+# `spdx_auch`: weitere Schreibweisen derselben Lizenz in fremden Angaben. `text`: Datei in lizenztexte/.
 
 [ofl]
 name = "SIL Open Font License 1.1"
 spdx = "OFL-1.1"
+text = "ofl"
+gleiche_weitergabe = true
+vorrang = 40
+vertraegt = ["mit", "isc", "bsd3", "cc0", "unlicense", "eigen", "apache", "cc-by-4", "cc-by-3"]
 adresse = "https://openfontlicense.org"
 kommerziell = true
 de = { erlaubt = ["Privat und kommerziell nutzen", "In Webseiten, Dokumente und Programme einbetten", "Verändern und weitergeben"], bedingungen = ["Lizenztext und Urheber beim Weitergeben der Schrift beilegen", "Verändertes bleibt unter derselben Lizenz", "Reservierte Namen nicht für veränderte Fassungen verwenden"], verboten = ["Die Schrift einzeln verkaufen"] }
@@ -11,6 +19,7 @@ en = { erlaubt = ["Use privately and commercially", "Embed in websites, document
 [apache]
 name = "Apache License 2.0"
 spdx = "Apache-2.0"
+text = "apache"
 adresse = "https://www.apache.org/licenses/LICENSE-2.0"
 kommerziell = true
 de = { erlaubt = ["Privat und kommerziell nutzen", "In Webseiten, Dokumente und Programme einbetten", "Verändern und weitergeben"], bedingungen = ["Lizenztext und Urheber beim Weitergeben beilegen", "Änderungen kenntlich machen"], verboten = ["Namen und Zeichen der Urheber als eigene Marke verwenden"] }
@@ -19,7 +28,164 @@ en = { erlaubt = ["Use privately and commercially", "Embed in websites, document
 [ufl]
 name = "Ubuntu Font Licence 1.0"
 spdx = "LicenseRef-UFL-1.0"
+gleiche_weitergabe = true
+vorrang = 5
 adresse = "https://ubuntu.com/legal/font-licence"
 kommerziell = true
 de = { erlaubt = ["Privat und kommerziell nutzen", "In Webseiten, Dokumente und Programme einbetten", "Verändern und weitergeben"], bedingungen = ["Lizenztext und Urheber beim Weitergeben der Schrift beilegen", "Verändertes bleibt unter derselben Lizenz", "Stark veränderte Fassungen brauchen einen neuen Namen"], verboten = [] }
 en = { erlaubt = ["Use privately and commercially", "Embed in websites, documents and software", "Modify and redistribute"], bedingungen = ["Include licence text and copyright notice when redistributing the font", "Modified versions stay under the same licence", "Substantially changed versions need a new name"], verboten = [] }
+
+[mit]
+name = "MIT License"
+spdx = "MIT"
+adresse = "https://opensource.org/license/mit"
+kommerziell = true
+text = "mit"
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber und Lizenztext beim Weitergeben beilegen"], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Include copyright notice and licence text when redistributing"], verboten = [] }
+
+[isc]
+name = "ISC License"
+spdx = "ISC"
+adresse = "https://opensource.org/license/isc-license-txt"
+kommerziell = true
+text = "isc"
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber und Lizenztext beim Weitergeben beilegen"], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Include copyright notice and licence text when redistributing"], verboten = [] }
+
+[bsd3]
+name = "BSD 3-Clause License"
+spdx = "BSD-3-Clause"
+adresse = "https://opensource.org/license/bsd-3-clause"
+kommerziell = true
+text = "bsd3"
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber und Lizenztext beim Weitergeben beilegen"], verboten = ["Namen der Urheber ohne Erlaubnis zur Werbung verwenden"] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Include copyright notice and licence text when redistributing"], verboten = ["Use the authors' names for promotion without permission"] }
+
+[cc0]
+name = "CC0 1.0"
+spdx = "CC0-1.0"
+adresse = "https://creativecommons.org/publicdomain/zero/1.0/"
+kommerziell = true
+text = "cc0"
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = [], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = [], verboten = [] }
+
+[unlicense]
+name = "The Unlicense"
+spdx = "Unlicense"
+adresse = "https://unlicense.org"
+kommerziell = true
+text = "unlicense"
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = [], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = [], verboten = [] }
+
+[cc-by-4]
+name = "CC BY 4.0"
+spdx = "CC-BY-4.0"
+adresse = "https://creativecommons.org/licenses/by/4.0/"
+kommerziell = true
+text = "cc-by-4"
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber, Lizenz und Änderungen nennen"], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Credit the author, name the licence and state changes"], verboten = [] }
+
+[cc-by-3]
+name = "CC BY 3.0"
+spdx = "CC-BY-3.0"
+adresse = "https://creativecommons.org/licenses/by/3.0/"
+kommerziell = true
+text = "cc-by-3"
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber, Lizenz und Änderungen nennen"], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Credit the author, name the licence and state changes"], verboten = [] }
+
+[cc-by-sa-4]
+name = "CC BY-SA 4.0"
+spdx = "CC-BY-SA-4.0"
+adresse = "https://creativecommons.org/licenses/by-sa/4.0/"
+kommerziell = true
+text = "cc-by-sa-4"
+gleiche_weitergabe = true
+vorrang = 30
+vertraegt = ["mit", "isc", "bsd3", "cc0", "unlicense", "eigen", "apache", "cc-by-4", "cc-by-3", "cc-by-sa-3"]
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber, Lizenz und Änderungen nennen", "Das ganze Werk steht unter derselben Lizenz"], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Credit the author, name the licence and state changes", "The whole work stays under the same licence"], verboten = [] }
+
+[cc-by-sa-3]
+name = "CC BY-SA 3.0"
+spdx = "CC-BY-SA-3.0"
+adresse = "https://creativecommons.org/licenses/by-sa/3.0/"
+kommerziell = true
+text = "cc-by-sa-3"
+gleiche_weitergabe = true
+vorrang = 20
+vertraegt = ["mit", "isc", "bsd3", "cc0", "unlicense", "eigen", "apache", "cc-by-3"]
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber, Lizenz und Änderungen nennen", "Das ganze Werk steht unter derselben Lizenz"], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Credit the author, name the licence and state changes", "The whole work stays under the same licence"], verboten = [] }
+
+[gpl3]
+name = "GNU GPL 3.0"
+spdx = "GPL-3.0-only"
+adresse = "https://www.gnu.org/licenses/gpl-3.0.html"
+kommerziell = true
+text = "gpl3"
+spdx_auch = ["GPL-3.0", "GPL-3.0-or-later"]
+gleiche_weitergabe = true
+vorrang = 50
+vertraegt = ["mit", "isc", "bsd3", "cc0", "unlicense", "eigen", "apache", "cc-by-4", "cc-by-sa-4", "mpl2", "gpl2plus"]
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber und Lizenztext beim Weitergeben beilegen", "Das ganze Werk steht unter derselben Lizenz", "Quellen mitliefern oder anbieten"], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Include copyright notice and licence text when redistributing", "The whole work stays under the same licence", "Provide or offer the sources"], verboten = [] }
+
+[gpl2plus]
+name = "GNU GPL 2.0 oder neuer"
+spdx = "GPL-2.0-or-later"
+adresse = "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"
+kommerziell = true
+text = "gpl2"
+spdx_auch = ["GPL-2.0+"]
+gleiche_weitergabe = true
+vorrang = 15
+vertraegt = ["mit", "isc", "bsd3", "cc0", "unlicense", "eigen", "cc-by-4", "mpl2"]
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber und Lizenztext beim Weitergeben beilegen", "Das ganze Werk steht unter derselben Lizenz", "Quellen mitliefern oder anbieten"], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Include copyright notice and licence text when redistributing", "The whole work stays under the same licence", "Provide or offer the sources"], verboten = [] }
+
+[gpl2]
+name = "GNU GPL 2.0"
+spdx = "GPL-2.0-only"
+adresse = "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"
+kommerziell = true
+text = "gpl2"
+spdx_auch = ["GPL-2.0"]
+gleiche_weitergabe = true
+vorrang = 45
+vertraegt = ["mit", "isc", "bsd3", "cc0", "unlicense", "eigen", "cc-by-4", "mpl2", "gpl2plus"]
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber und Lizenztext beim Weitergeben beilegen", "Das ganze Werk steht unter derselben Lizenz", "Quellen mitliefern oder anbieten"], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Include copyright notice and licence text when redistributing", "The whole work stays under the same licence", "Provide or offer the sources"], verboten = [] }
+
+[mpl2]
+name = "Mozilla Public License 2.0"
+spdx = "MPL-2.0"
+adresse = "https://www.mozilla.org/MPL/2.0/"
+kommerziell = true
+text = "mpl2"
+gleiche_weitergabe = true
+vorrang = 10
+vertraegt = ["mit", "isc", "bsd3", "cc0", "unlicense", "eigen", "apache", "cc-by-4", "cc-by-3"]
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber und Lizenztext beim Weitergeben beilegen", "Veränderte Dateien bleiben unter derselben Lizenz"], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Include copyright notice and licence text when redistributing", "Modified files stay under the same licence"], verboten = [] }
+
+[cc-by-nc-4]
+name = "CC BY-NC 4.0"
+spdx = "CC-BY-NC-4.0"
+adresse = "https://creativecommons.org/licenses/by-nc/4.0/"
+kommerziell = false
+text = "cc-by-nc-4"
+de = { erlaubt = ["Privat nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber, Lizenz und Änderungen nennen"], verboten = ["Kommerziell nutzen"] }
+en = { erlaubt = ["Use privately", "Modify and redistribute"], bedingungen = ["Credit the author, name the licence and state changes"], verboten = ["Use commercially"] }
+
+[eigen]
+name = "Eigenes Werk"
+spdx = "LicenseRef-Eigenes-Werk"
+adresse = ""
+kommerziell = true
+de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Rechte und Lizenz bestimmst du selbst"], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["You decide on rights and licence"], verboten = [] }

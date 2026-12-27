@@ -1,0 +1,92 @@
+<script lang="ts">
+  // Eine Schrift ganz: großer Schriftzug, alle Schnitte, alle Zeichen, Dateien, Einbinden, Lizenz.
+  import { page } from "$app/state";
+  import { Nachladen, seitenFehler } from "appkern-oberflaeche";
+  import { ansicht, telefon } from "$lib/ansicht.svelte";
+  import { kopiert, versuchen } from "$lib/aktionen";
+  import { groesse, zahl } from "$lib/format";
+  import { ausblenden, gruppenLaden, schrift, stamm, stilbegriffe } from "$lib/listen.svelte";
+  import Einbinden from "$lib/teile/Einbinden.svelte";
+  import Lizenzangabe from "$lib/teile/Lizenzangabe.svelte";
+  import type { Schrift } from "$lib/typen";
+
+  const JE_LADEN = 260;
+  const kennung = $derived(`${page.params.quelle}/${page.params.ordner}`);
+  let s = $state<Schrift | null>(null);
+  let fehler = $state("");
+  let css = $state("");
+  let bis = $state(JE_LADEN);
+  const JE_TELEFON = 42;                     // am Telefon folgen Einbinden und Lizenz weiter unten, der Rest kommt auf Wunsch
+  let alle = $state(false);
+  if (!stamm.gruppen.length) void versuchen(gruppenLaden);
+
+  $effect(() => {
+    let gilt = true;
+    schrift(kennung).then(async (neu) => {
+      if (!gilt) return;
+      [s, fehler, bis, css, alle] = [neu, "", JE_LADEN, "", false];
+      const text = await (await fetch(neu.adressen.css)).text();
+      if (gilt) css = text.replaceAll('url("/', `url("${location.origin}/`);
+    }).catch((f) => { if (gilt) fehler = seitenFehler(f); });
+    return () => { gilt = false; };
+  });
+
+  const familie = $derived(s ? `"${s.familie.name.replaceAll('"', '\\"')}"` : "");
+  const staerke = $derived(s?.familie.achsen.find((a) => a.name === "wght"));
+  const reihen = $derived.by(() => {
+    if (!s) return [];
+    const kursiv = s.familie.schnitte.some((x) => x.stil === "italic"), aufrecht = s.familie.schnitte.some((x) => x.stil === "normal");
+    const stile = [aufrecht && "normal", kursiv && "italic"].filter(Boolean) as string[];
+    if (staerke) {
+      const werte = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000].filter((w) => w >= staerke.von && w <= staerke.bis);
+      return stile.flatMap((stil) => (werte.length ? werte : [staerke.von]).map((w) => ({ staerke: w, stil })));
+    }
+    const da = new Map(s.familie.schnitte.map((x) => [`${x.stil}${x.staerke}`, { staerke: x.staerke, stil: x.stil as string }]));
+    return [...da.values()].sort((a, b) => b.stil.localeCompare(a.stil) || a.staerke - b.staerke);
+  });
+  const anzahl = $derived(s?.zeichen.reduce((n, [von, ende]) => n + ende - von + 1, 0) ?? 0);
+  const zeichen = $derived.by(() => {
+    const liste: string[] = [];
+    for (const [von, ende] of s?.zeichen ?? [])
+      for (let c = von; c <= ende && liste.length < bis; c++) if (c > 32 && !(c >= 127 && c <= 160) && !/\p{C}|\p{Z}/u.test(String.fromCodePoint(c))) liste.push(String.fromCodePoint(c));
+    return liste;
+  });
+  const link = $derived(s ? `<link rel="stylesheet" href="${location.origin}${s.adressen.css}">` : "");
+</script>
+
+<svelte:head>{#if s}<link rel="stylesheet" href={s.adressen.css} />{/if}</svelte:head>
+
+{#if s}
+  {const f = $derived(s.familie)}
+  <div class="leib zwei">
+    <main>
+      <div class="skopf"><a class="kn nur" href="/schriften" title="Zurück" aria-label="Zurück" onclick={(e) => { if (history.length > 1) { e.preventDefault(); history.back(); } }}><i class="fa-solid fa-arrow-left"></i></a><h1>{f.name}</h1><span class="unter">{f.gestalter}</span>
+        <span class="ks">{#each stilbegriffe(s.einordnung, 5) as k (k)}<span>{k}</span>{/each}</span></div>
+      <div class="rollen seite">
+      <div class="gross" style:font-family={familie}>{telefon.current ? "Herbstfest" : ansicht.probetext.length > 22 ? "Herbstfest im Garten" : ansicht.probetext || f.name}</div>
+      <div class="ks nur-telefon">{#each stilbegriffe(s.einordnung, 5) as k (k)}<span>{k}</span>{/each}</div>
+      {#each reihen as r (r.stil + r.staerke)}
+        <div class="schnitt"><em>{r.staerke}{#if r.stil === "italic"} <i class="fa-solid fa-italic" title="kursiv"></i>{/if}</em><p style:font-family={familie} style:font-weight={r.staerke} style:font-style={r.stil}>{ansicht.probetext || f.name}</p></div>
+      {/each}
+      <h3>Zeichen</h3>
+      <div class="gl breit" style:font-family={familie}>{#each telefon.current && !alle ? zeichen.slice(0, JE_TELEFON) : zeichen as z (z)}<button title="U+{z.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}, Klick kopiert" onclick={() => kopiert(z, z)}>{z}</button>{/each}</div>
+      {#if telefon.current && !alle}{#if anzahl > JE_TELEFON}<button class="kn" onclick={() => (alle = true)}>Alle {zahl(anzahl)} Zeichen</button>{/if}
+      {:else}<Nachladen geladen={Math.min(bis, anzahl)} gesamt={anzahl} onmehr={() => (bis += JE_LADEN)} einheit="Zeichen" />{/if}
+    </div></main>
+    <div class="telefonleiste nur-telefon"><a class="kn" href={s.adressen.dateien[f.schnitte[0].datei]} download><i class="fa-solid fa-download"></i>Datei</a><button class="kn" onclick={() => kopiert(link, "CSS")}><i class="fa-solid fa-code"></i>CSS</button></div>
+    <aside class="insp rechts">
+      <div class="tz"><button class="kn" onclick={() => kopiert(f.name, "Name")}><i class="fa-solid fa-copy"></i>Name</button>
+        <button class="kn" onclick={async () => { if (await versuchen(() => ausblenden(kennung, !s!.ausgeblendet))) s = await schrift(kennung); }}><i class="fa-solid {s.ausgeblendet ? 'fa-eye' : 'fa-eye-slash'}"></i>{s.ausgeblendet ? "Einblenden" : "Ausblenden"}</button></div>
+      <Einbinden wege={[{ titel: "CSS", code: `${link}\n\nfont-family: ${familie};` }, { titel: "@font-face", code: css }, { titel: "API", code: `${location.origin}/api/v1/schriften/${kennung}` }]} />
+      <dl><dt>Zeichen</dt><dd>{zahl(anzahl)}</dd><dt>Sprachen</dt><dd title={s.sprachen.map((x) => x.name_de).join(", ")}>{zahl(s.sprachen.length)}</dd>
+        {#if staerke}<dt>Stärke</dt><dd>{staerke.von} bis {staerke.bis}, stufenlos</dd>{/if}
+        {#if s.rang.beliebtheit}<dt>Beliebtheit</dt><dd>Platz {zahl(s.rang.beliebtheit)}</dd>{/if}{#if s.rang.verbreitung}<dt>Verbreitung</dt><dd>Platz {zahl(s.rang.verbreitung)}</dd>{/if}
+        {#if f.hinzugefuegt}<dt>Datum</dt><dd>{new Date(f.hinzugefuegt).toLocaleDateString("de-DE")}</dd>{/if}</dl>
+      <h3>Dateien</h3>
+      <ul>{#each f.schnitte as x (x.datei)}<li><a class="li" href={s.adressen.dateien[x.datei]} download title="{x.datei} herunterladen"><span>{x.datei}</span><em>{groesse(x.groesse)}</em></a></li>{/each}</ul>
+      <Lizenzangabe lizenz={s.lizenz} text={s.adressen.lizenztext} />
+    </aside>
+  </div>
+{:else if fehler}
+  <div class="nichts"><i class="fa-solid fa-font"></i><p>{fehler}</p><a class="kn" href="/schriften">Zum Katalog</a></div>
+{/if}

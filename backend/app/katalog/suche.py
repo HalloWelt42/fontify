@@ -17,7 +17,7 @@ from app.modell.schrift import Einordnung, Familie, Rang
 from .bestand import BESCHREIBUNG, GESTALTER, Bestand
 from .wortschatz import Begriff, Suchregeln, Wortschatz, worte
 
-Sortierung = Literal["passend", "name", "neu", "beliebt", "verbreitet"]
+Sortierung = Literal["passend", "name", "neu", "groesse", "beliebt", "verbreitet"]
 Ausgeblendete = Literal["ohne", "auch", "nur"]
 HOECHSTENS = 200                             # Treffer je Abruf; die Oberfläche lädt beim Scrollen nach
 
@@ -31,6 +31,7 @@ class Anfrage(BaseModel):
     variabel: bool | None = None
     ausgeblendet: Ausgeblendete = "ohne"     # was der Nutzer ausgeblendet hat: weglassen, mitzeigen oder nur das
     sortierung: Sortierung = "passend"
+    umgekehrt: bool = False
     ab: int = Field(0, ge=0)
     anzahl: int = Field(60, ge=1, le=HOECHSTENS)
 
@@ -50,6 +51,7 @@ class Treffer(BaseModel):
     lizenz: str
     variabel: bool
     schnitte: int
+    kursiv: bool
     kategorien: list[Einordnung]
     rang: Rang
     ausgeblendet: bool
@@ -62,6 +64,7 @@ class Ergebnis(BaseModel):
     verstanden: list[Verstanden] = []
     je_kategorie: dict[str, int] = {}        # Zahl der Treffer je Kategorie, über alle Treffer
     vorschlaege: list[str] = []
+    sprung: dict[str, int] = {}              # nach Namen sortiert: je Anfangsbuchstabe die Stelle des ersten Treffers
 
 
 class UnbekannterFilter(ValueError):
@@ -112,9 +115,12 @@ class Suche:
             punkte = {n: p + je_familie[n] for n, p in punkte.items() if n in je_familie}
         self._ganze_eingabe(anfrage.q, punkte)
         folge = self._sortiert(punkte, anfrage.sortierung)
+        if anfrage.umgekehrt:
+            folge.reverse()
         return Ergebnis(
             gesamt=len(folge), verstanden=verstanden,
             treffer=[self._treffer(n, punkte[n]) for n in folge[anfrage.ab:anfrage.ab + anfrage.anzahl]],
+            sprung=self._sprung(folge) if anfrage.sortierung == "name" else {},
             je_kategorie=Counter(e.kategorie for n in folge for e in self.einordnungen.get(n, [])),
             vorschlaege=[] if folge or not begriffe else
             self._wortschatz.aehnliche(anfrage.q, (f.name for f in self.familien.values())))
@@ -180,6 +186,8 @@ class Suche:
         nach_name = sorted(punkte, key=lambda n: (self.familien[n].name.casefold(), n))
         if sortierung == "neu":
             return sorted(nach_name, key=lambda n: self.familien[n].hinzugefuegt, reverse=True)
+        if sortierung == "groesse":
+            return sorted(nach_name, key=lambda n: sum(s.groesse for s in self.familien[n].schnitte), reverse=True)
         if sortierung == "name":
             return nach_name
 
@@ -191,11 +199,19 @@ class Suche:
             return sorted(nach_name, key=lambda n: (-punkte[n], platz(n)))
         return sorted(nach_name, key=platz)
 
+    def _sprung(self, folge: list[int]) -> dict[str, int]:
+        ergebnis: dict[str, int] = {}
+        for i, n in enumerate(folge):
+            zeichen = self.familien[n].name[:1].upper()
+            ergebnis.setdefault(zeichen if "A" <= zeichen <= "Z" else "#", i)
+        return ergebnis
+
     def _rang(self, nummer: int) -> Rang:
         return self.raenge.get(self.familien[nummer].kennung) or Rang()
 
     def _treffer(self, nummer: int, punkte: int) -> Treffer:
         f = self.familien[nummer]
         return Treffer(kennung=f.kennung, name=f.name, gestalter=f.gestalter, lizenz=f.lizenz, variabel=bool(f.achsen),
-                       schnitte=len(f.schnitte), kategorien=self.einordnungen.get(nummer, []), rang=self._rang(nummer),
+                       schnitte=len(f.schnitte), kursiv=any(s.stil == "italic" for s in f.schnitte),
+                       kategorien=self.einordnungen.get(nummer, []), rang=self._rang(nummer),
                        ausgeblendet=f.kennung in self.ausgeblendet, punkte=punkte)

@@ -1,5 +1,6 @@
-"""Was dem Nutzer gehört und nie neu erzeugt werden kann: Einordnungen von Hand und ausgeblendete Schriften. Liegt in der Datenbank der App, getrennt
-vom Suchindex, und wird deshalb mitgesichert."""
+"""Was dem Nutzer gehört und nie neu erzeugt werden kann: Einordnungen von Hand, ausgeblendete
+Schriften und ausgeschaltete Symbolsets. Liegt in der Datenbank der App, getrennt vom Suchindex, und wird mitgesichert.
+Die Schriftsätze der Werkstatt haben ihre eigene Ablage (schriftsaetze.py)."""
 
 from __future__ import annotations
 
@@ -9,6 +10,8 @@ SCHEMA = ["""
 CREATE TABLE einordnung_eigen (familie TEXT NOT NULL, kategorie TEXT NOT NULL, wert INTEGER,
   PRIMARY KEY (familie, kategorie)) WITHOUT ROWID;
 CREATE TABLE ausgeblendet (familie TEXT PRIMARY KEY) WITHOUT ROWID;
+""", """
+CREATE TABLE symbolset_aus (satz TEXT PRIMARY KEY) WITHOUT ROWID;
 """]
 
 
@@ -38,3 +41,12 @@ class Eigenes:
 
     async def einblenden(self, familie: str) -> None:
         await self.db.ausfuehren("DELETE FROM ausgeblendet WHERE familie=?", (familie,))
+
+    async def ausgeschaltete_sets(self) -> set[str]:
+        return {z["satz"] for z in await self.db.zeilen("SELECT satz FROM symbolset_aus")}
+
+    async def set_schalten(self, satz: str, an: bool) -> None:
+        if an:
+            await self.db.ausfuehren("DELETE FROM symbolset_aus WHERE satz=?", (satz,))
+        else:
+            await self.db.ausfuehren("INSERT INTO symbolset_aus (satz) VALUES (?) ON CONFLICT DO NOTHING", (satz,))

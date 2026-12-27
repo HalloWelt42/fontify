@@ -8,5 +8,6 @@ __pycache__/
 /sicherungen/
 frontend/node_modules
 frontend/dist/
+frontend/.svelte-kit/
 .DS_Store
 .env

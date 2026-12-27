@@ -1,11 +1,15 @@
 # Fontify
 
-Fontify sammelt Schriften, macht sie durchsuchbar und liefert sie an Webseiten im eigenen Netz aus. Symbole folgen.
+Fontify sammelt Schriften und Symbole, macht sie durchsuchbar und liefert sie an Webseiten im eigenen Netz aus. In der
+Werkstatt entstehen daraus eigene Icon-Fonts.
 
 - Liest einen unveränderten Klon einer Schriftensammlung ein und verändert dort nichts.
 - Ordnet jede Schrift mehrfach ein: Art, Form, Stimmung, Einsatz, Anlass, Beliebtheit, Verbreitung.
 - Findet Schriften auf Deutsch und Englisch: "verspielte Schriften für Kinderbücher", "kyrillische Handschrift".
 - Liefert Originaldateien, fertiges CSS mit Web-Schriften, kleine Vorschauen und den Lizenztext.
+- Durchsucht über 600.000 Symbole aus rund 300 Sets gemeinsam oder je Set, auf Deutsch und Englisch.
+- Baut Icon-Fonts aus beliebigen Sets und eigenen SVG: Linie, Größe, Drehung und Farbe je Symbol, als WOFF2, SVG oder Sprite.
+- Prüft, ob sich die Lizenzen einer Icon-Font vertragen, schlägt Ersatz vor und legt Urheber und Lizenztexte bei.
 
 Eine App auf dem [Appkern](https://github.com/HalloWelt42/appkern). Eine Kellerwolke und eine Leitstelle sind wahlweise.
 
@@ -33,12 +37,21 @@ Unter `/api/v1`, bei eingeschalteter Anmeldung geschützt:
 
 | Adresse | Wirkung |
 |---|---|
-| `GET /schriften` | suchen und filtern: `q`, `kategorie`, `sprache`, `zeichen`, `lizenz`, `variabel`, `ausgeblendet`, `sortierung` |
+| `GET /schriften` | suchen und filtern: `q`, `kategorie`, `sprache`, `zeichen`, `lizenz`, `variabel`, `ausgeblendet`, `sortierung`, `umgekehrt` |
 | `GET /schriften/ofl/caveat` | alles über eine Schrift, mit Sprachen, Lizenz, Nutzungszahlen und Adressen |
 | `PUT`, `DELETE /schriften/ofl/caveat/kategorien/notiz` | von Hand einordnen, geht den Regeln vor |
 | `PUT`, `DELETE /schriften/ofl/caveat/ausgeblendet` | aus Katalog und Suche nehmen, wieder zeigen |
 | `GET /kategorien`, `/sprachen`, `/lizenzen`, `/bestand` | Listen und Stand |
 | `POST /bestand/einlesen`, `/bestand/nutzung` | Sammlung neu einlesen, Nutzungszahlen neu holen |
+| `GET /symbole` | Symbole suchen: `q`, `satz`, `gruppe`, `lizenz`, `stil` |
+| `GET /symbole/lucide/house`, `/symbolsets` | ein Symbol mit Lizenz, alle Sets |
+| `PUT`, `DELETE /symbolsets/lucide/aus` | ein Set aus- und einschalten |
+| `GET`, `POST /symbolpaket` | Stand des Symbolpakets, neueste Version holen (rund 170 MB) |
+| `GET`, `POST /schriftsaetze`, `GET`, `PATCH`, `DELETE /schriftsaetze/{id}` | Icon-Fonts anlegen, ansehen, umbenennen, löschen |
+| `POST /schriftsaetze/{id}/zeichen`, `/svg` | Symbole aufnehmen, eigenes SVG hochladen |
+| `PATCH`, `DELETE /schriftsaetze/{id}/zeichen/{zeichen}` | Symbol bearbeiten, entfernen |
+| `GET /schriftsaetze/{id}/ersatz` | Ersatz für Symbole, deren Lizenz nicht passt |
+| `GET /schriftsaetze/{id}/paket?art=schrift` | ZIP, auch `svg` und `sprite` |
 
 Ohne Anmeldung, nur lesend, für jede Seite im Netz:
 
@@ -48,6 +61,9 @@ Ohne Anmeldung, nur lesend, für jede Seite im Netz:
 | `/datei/ofl/caveat/...` | Originaldatei |
 | `/vorschau/ofl/caveat.woff2?text=...` | kleine Schrift für eine Probezeile |
 | `/lizenz/ofl/caveat` | Lizenztext |
+| `/symbol/lucide/house.svg?farbe=2f7df6&groesse=48` | ein Symbol |
+| `/iconfont/{id}/{name}.css` | eigene Icon-Font zum Einbinden |
+| `/lizenztext/mit` | Text einer Lizenz |
 
 Innerhalb einer Gruppe gilt eine von mehreren Kategorien, zwischen den Gruppen müssen alle zutreffen.
 
@@ -65,7 +81,7 @@ Zahl bekommen weder Rang noch Kategorie.
 | Oberfläche | `cd frontend && npm run dev` (Port 9767, leitet `/api` ans Backend) |
 | Tests | `cd backend && .venv/bin/python -m pytest` |
 | Tests gegen die echte Sammlung | dasselbe mit `FONTIFY_TEST_SAMMLUNG=/weg/zur/sammlung` davor |
-| Symbole | `python3 tools/symbole.py` nach einer Änderung an `frontend/public/symbol.svg` |
+| Symbole | `python3 tools/symbole.py` nach einer Änderung an `frontend/static/symbol.svg` |
 | Fassung | `tools/version.sh minor` für eine neue Fähigkeit; jeder Commit zählt sonst selbst hoch |
 | Appkern | `tools/appkern.sh` hebt Oberfläche und Backend auf denselben neuesten Commit |
 | Ausrollen | `tools/ausrollen.sh` (Angaben in `deploy/ausrollen.toml`) |
@@ -86,12 +102,14 @@ gleicher Appkern in Oberfläche und Backend, Fassungen, HTTP/2, deckende Symbole
 
 | Ort | Inhalt |
 |---|---|
-| `backend/app/main.py`, `api.py`, `offen.py` | App, geschützte Schnittstelle, offene Auslieferung |
-| `backend/app/ablauf/` | Einlesen, Nutzungszahlen, eigene Einordnung und Ausblenden |
+| `backend/app/main.py`, `api.py`, `symbol_api.py`, `offen.py` | App, geschützte Schnittstelle, offene Auslieferung |
+| `backend/app/ablauf/` | Einlesen, Nutzungszahlen, Eigenes, Symbole, Werkstatt |
 | `backend/app/katalog/` | Suchindex (einziger Ort mit seinem SQL) und Suche |
 | `backend/app/einordnung/` | Regeln der Kategorien (`regeln.toml`), eigener Nachtrag (`nachtrag.toml`) |
 | `backend/app/ausgabe/` | Web-Schriften, Aufteilung großer Schriften, CSS |
 | `backend/app/sammlung/` | liest Sammlung, Sprachen, Schriftdateien und Nutzungszahlen |
-| `backend/app/modell/` | Begriffe und Lizenzen |
+| `backend/app/symbole/` | Symbolpaket holen und einlesen, Bestand und Suche der Symbole (`symbole.toml`: Gruppen, deutsche Wörter) |
+| `backend/app/werkstatt/` | Umrisse, Bearbeiten, Icon-Font, Pakete, Prüfung der Lizenzen |
+| `backend/app/modell/` | Begriffe, Lizenzen (`lizenzen.toml`) und ihre Texte |
 | `architektur/regeln.toml` | geprüfte Schichten |
-| `frontend/` | Oberfläche, bisher mit dem Stand der Sammlung (Katalog kommt mit Stufe 2) |
+| `frontend/` | Oberfläche mit SvelteKit: Seiten unter `src/routes`, Bausteine, Farben und Stil unter `src/lib` |

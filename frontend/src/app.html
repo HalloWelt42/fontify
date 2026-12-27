@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // Vor dem ersten Bild: in Safari selbst nicht unter die Statusleiste zeichnen (rahmen-vorab.ts des Appkerns), und
+      // die gemerkte Darstellung setzen, damit nichts aufblitzt (Schlüssel wie in anzeige.svelte.ts des Appkerns).
+      if (!matchMedia("(display-mode: standalone)").matches && navigator.standalone !== true) {
+        const meta = document.querySelector('meta[name="viewport"]');
+        meta.content = meta.content.replace(/,\s*viewport-fit=cover/, "");
+      }
+      try {
+        const a = JSON.parse(localStorage.getItem("appkern_anzeige") || "{}");
+        const dunkel = a.thema === "dunkel" || (a.thema !== "hell" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dunkel ? "dunkel" : "hell";
+        document.documentElement.dataset.schrift = a.schrift || "mittel";
+      } catch {}
+    </script>
+    <title>Fontify</title>
+    <!-- Symbole für alle Geräte: ico für ältere Browser, SVG für moderne, PNG für Startbildschirm und Web-App -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#e9e9ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#262629" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Fontify" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="app-fassung" content="%sveltekit.version%" />
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

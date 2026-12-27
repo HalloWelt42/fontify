@@ -1,8 +1,14 @@
 {
   "seiten": [
-    { "name": "start", "pfad": "/start" },
-    { "name": "auftraege", "pfad": "/auftraege" },
-    { "name": "protokoll", "pfad": "/protokoll" },
-    { "name": "einstellungen", "pfad": "/einstellungen" }
+    { "name": "schriften", "pfad": "/schriften" },
+    { "name": "schriften-name", "pfad": "/schriften?sortierung=name&q=verspielt" },
+    { "name": "schrift", "pfad": "/schriften/ofl/caveat" },
+    { "name": "symbole", "pfad": "/symbole?q=haus" },
+    { "name": "symbol", "pfad": "/symbole?q=haus&wahl=lucide:house" },
+    { "name": "werkstatt", "pfad": "/werkstatt" },
+    { "name": "bestand", "pfad": "/einstellungen" },
+    { "name": "auftraege", "pfad": "/einstellungen?gruppe=auftraege" },
+    { "name": "protokoll", "pfad": "/einstellungen?gruppe=protokoll" },
+    { "name": "hilfe", "pfad": "/einstellungen?gruppe=hilfe" }
   ]
 }

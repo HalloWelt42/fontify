@@ -1,4 +1,5 @@
-"""Die offene Auslieferung im eigenen Netz: Schriftdateien, CSS, Vorschau und Lizenztext, ohne Anmeldung, nur lesend.
+"""Die offene Auslieferung im eigenen Netz: Schriften, Symbole, eigene Icon-Fonts, CSS und Lizenztexte, ohne Anmeldung,
+nur lesend.
 
 Jede Seite darf diese Adressen einbinden, deshalb erlauben sie fremde Herkunft."""
 
@@ -9,10 +10,13 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import APIRouter, HTTPException, Query
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 from pydantic import BaseModel
 
 from app.ablauf.katalogdienst import Katalogdienst, SchriftUnbekannt
+from app.ablauf.schriftsaetze import SatzFehler, SatzUnbekannt
+from app.ablauf.symboldienst import Symboldienst, SymbolUnbekannt
+from app.ablauf.werkstattdienst import Werkstatt
 from app.ausgabe import css, webschrift
 from app.modell.lizenz import lizenzen
 from app.modell.schrift import Familie
@@ -23,6 +27,7 @@ NACHFRAGEN = {**FREMDE_HERKUNFT, "Cache-Control": "no-cache"}
 LIZENZDATEIEN = ("OFL.txt", "UFL.txt", "LICENSE.txt", "LICENCE.txt")
 TEXT_HOECHSTENS = 300
 WOFF2 = "font/woff2"
+NUR_BILD = {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'"}   # ein SVG darf nie etwas ausführen
 DATEITYPEN = {".ttf": "font/ttf", ".otf": "font/otf"}
 
 
@@ -86,10 +91,12 @@ def router(dienst: Katalogdienst, webschriften: webschrift.Webschriften) -> APIR
         return FileResponse(fertig, media_type=WOFF2, headers=FUER_IMMER if abdruck == webschrift.abdruck(weg) else NACHFRAGEN)
 
     @r.get("/vorschau/{quelle}/{ordner}.woff2")
-    async def vorschau(quelle: str, ordner: str, text: str = Query("", max_length=TEXT_HOECHSTENS)) -> FileResponse:
-        """Kleine Schrift für eine Probezeile: Grundzeichen und die Zeichen von `text`, Achsen bleiben verstellbar."""
-        grund = familie(quelle, ordner).grundschnitt
-        fertig = await webschriften.vorschau(datei(quelle, ordner, grund.datei), text)
+    async def vorschau(quelle: str, ordner: str, text: str = Query("", max_length=TEXT_HOECHSTENS),
+                       staerke: int = Query(400, ge=1, le=1000), kursiv: bool = False) -> FileResponse:
+        """Kleine Schrift für eine Probezeile: Grundzeichen und die Zeichen von `text`, Achsen bleiben verstellbar. Ohne
+        verstellbare Stärke kommt der Schnitt, der `staerke` und `kursiv` am nächsten ist."""
+        schnitt = familie(quelle, ordner).schnitt_zu(staerke, kursiv)
+        fertig = await webschriften.vorschau(datei(quelle, ordner, schnitt.datei), text)
         return FileResponse(fertig, media_type=WOFF2, headers=NACHFRAGEN)
 
     @r.get("/lizenz/{quelle}/{ordner}")
@@ -102,5 +109,46 @@ def router(dienst: Katalogdienst, webschriften: webschrift.Webschriften) -> APIR
                 return FileResponse(weg / name, media_type="text/plain; charset=utf-8", headers=NACHFRAGEN)
         lizenz = alle_lizenzen[f.lizenz]
         raise HTTPException(404, f"Bei {f.name} liegt kein Lizenztext. Es gilt {lizenz.name}: {lizenz.adresse}")
+
+    return r
+
+
+def symbolrouter(symbole: Symboldienst, werkstatt: Werkstatt) -> APIRouter:
+    r = APIRouter(tags=["Auslieferung"])
+
+    @r.get("/symbol/{satz}/{name}.svg")
+    async def symbol(satz: str, name: str, farbe: str = Query("", pattern=r"^([0-9a-fA-F]{6})?$"),
+                     groesse: int = Query(0, ge=0, le=4096)) -> Response:
+        """Ein Symbol als SVG. `farbe` (sechs Stellen, ohne #) färbt einfarbige Symbole, `groesse` setzt die Kantenlänge."""
+        try:
+            svg = (await symbole.symbol(satz, name)).svg
+        except SymbolUnbekannt as f:
+            raise HTTPException(404, str(f)) from f
+        zusatz = (f' color="#{farbe}"' if farbe else "") + (f' width="{groesse}" height="{groesse}"' if groesse else "")
+        return Response(svg.replace("<svg", "<svg" + zusatz, 1), media_type="image/svg+xml", headers={**NACHFRAGEN, **NUR_BILD})
+
+    @r.get("/iconfont/{satz}/{name}.css")
+    async def iconfont_css(satz: str, name: str) -> Response:
+        """Das CSS eines eigenen Schriftsatzes; ändert er sich, bekommen eingebundene Seiten beim nächsten Laden den neuen Stand."""
+        try:
+            return Response(await werkstatt.css(satz), media_type="text/css", headers=NACHFRAGEN)
+        except (SatzUnbekannt, SatzFehler) as f:
+            raise HTTPException(404, str(f)) from f
+
+    @r.get("/iconfont/{satz}/{abdruck}/{name}.woff2")
+    async def iconfont(satz: str, abdruck: str, name: str) -> Response:
+        try:
+            heute, schrift = await werkstatt.webschrift(satz)
+        except (SatzUnbekannt, SatzFehler) as f:
+            raise HTTPException(404, str(f)) from f
+        return Response(schrift, media_type=WOFF2, headers=FUER_IMMER if abdruck == heute else NACHFRAGEN)
+
+    @r.get("/lizenztext/{lizenz}")
+    async def lizenztext(lizenz: str) -> PlainTextResponse:
+        """Der Originaltext einer Lizenz."""
+        text = lizenzen()[lizenz].volltext() if lizenz in lizenzen() else ""
+        if not text:
+            raise HTTPException(404, "Zu dieser Lizenz liegt kein Text bei.")
+        return PlainTextResponse(text, headers=NACHFRAGEN)
 
     return r

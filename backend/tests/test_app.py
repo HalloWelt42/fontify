@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx
 import pytest
 from fontTools.ttLib import TTFont
-from hilfe import familie, quellen, sammlung, warten
+from hilfe import familie, quellen, sammlung, schrift, warten
 
 from app.main import app_bauen
 from app.sammlung import nutzung
@@ -50,6 +50,28 @@ async def test_filter(client):
     assert await namen(client, kategorie=["handschrift", "ruhig"]) == []
     for falsch in ({"kategorie": "gibtsnicht"}, {"sortierung": "quer"}):
         assert (await client.get("/api/v1/schriften", params=falsch)).status_code == 422
+
+
+async def test_sortieren_umkehren_und_springen(client):
+    assert await namen(client, sortierung="groesse") == ["Test Gross", "Test Grotesk", "Test Hand"]
+    assert await namen(client, sortierung="name", umgekehrt=True) == ["Test Hand", "Test Grotesk", "Test Gross"]
+    assert (await client.get("/api/v1/schriften", params={"sortierung": "name"})).json()["sprung"] == {"T": 0}
+    assert (await client.get("/api/v1/schriften")).json()["sprung"] == {}
+
+
+async def test_vorschau_waehlt_den_naechsten_schnitt(client, tmp_path):
+    ordner = tmp_path / "sammlung" / "ofl" / "testhand"
+    schrift(ordner / "testhand-fett.ttf", "Test Hand Fett", "AB")
+    angaben = (ordner / "METADATA.pb").read_text()
+    (ordner / "METADATA.pb").write_text(angaben + 'fonts {\n  name: "Test Hand"\n  style: "italic"\n  weight: 700\n  filename: "testhand-fett.ttf"\n}\n')
+    await client.post("/api/v1/bestand/einlesen")
+    await warten(client)
+
+    async def zeichen(**wunsch) -> int:
+        antwort = await client.get("/vorschau/ofl/testhand.woff2", params=wunsch)
+        return len(TTFont(io.BytesIO(antwort.content)).getBestCmap())
+    assert await zeichen(staerke=400) > 60
+    assert await zeichen(staerke=700, kursiv=True) == 2
 
 
 async def test_tippfehler_bekommt_vorschlag(client):
