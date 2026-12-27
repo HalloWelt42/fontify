@@ -16,6 +16,7 @@
   import Regler from "$lib/teile/Regler.svelte";
   import Satzraster from "$lib/teile/Satzraster.svelte";
   import Satzwahl from "$lib/teile/Satzwahl.svelte";
+  import Werkstattwahl from "$lib/teile/Werkstattwahl.svelte";
   import type { Bearbeitung } from "$lib/typen";
   import { aendern, anlegen, entfernen, hochladen, loeschen, umbenennen, werkstatt, werkstattLaden } from "$lib/werkstatt.svelte";
 
@@ -79,12 +80,13 @@
 </script>
 
 {#if werkstatt.geladen && !satz}
-  <main class="leer"><div class="nichts"><i class="fa-solid fa-screwdriver-wrench"></i><p>Eine Icon-Font sammelt Symbole aus allen Sets und deine eigenen SVG.</p>
+  <main class="leer"><div class="nichts"><Werkstattwahl /><i class="fa-solid fa-screwdriver-wrench"></i><p>Eine Icon-Font sammelt Symbole aus allen Sets und deine eigenen SVG.</p>
     <form class="feld" style="background: var(--f-taste); flex: none" onsubmit={(e) => { e.preventDefault(); void versuchen(() => anlegen(neu.trim())); }}><input name="icon-font" placeholder="Name der Icon-Font" maxlength="60" bind:value={neu} /><button title="Anlegen" aria-label="Anlegen" disabled={!neu.trim()}><i class="fa-solid fa-plus"></i></button></form></div></main>
 {:else if satz}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class={["leib breit", { ablegen: ueber }]} style:--links={breite("satz")} style:--rechts={breite("angaben")} ondragover={(e) => { e.preventDefault(); ueber = true; }} ondragleave={(e) => { if (e.target === e.currentTarget) ueber = false; }} ondrop={(e) => { e.preventDefault(); void dateien(e.dataTransfer?.files); }}>
     <aside class="satz">
+      <Werkstattwahl />
       <div class="tz" style="grid-template-columns: minmax(0, 1fr) auto; margin-bottom: 8px"><label class="feld" style="background: var(--f-code); height: calc(36 * var(--e))"><input name="name" aria-label="Name der Icon-Font" maxlength="60" value={satz.name} onchange={(e) => versuchen(() => umbenennen(e.currentTarget.value, satz.vorsilbe))} /></label><Satzwahl ongewaehlt={() => setzen({ zeichen: null })} /></div>
       <Satzraster {satz} gewaehlt={z?.id} onwahl={(id) => setzen({ zeichen: id })} />
       <div class="tz"><a class="kn" href="/symbole"><i class="fa-solid fa-icons"></i>Symbol</a><button class="kn" title="Eigenes SVG hochladen oder hineinziehen" onclick={() => datei?.click()}><i class="fa-solid fa-upload"></i>SVG</button></div>

@@ -52,8 +52,33 @@ class Eigenablage:
             raise dateien.LieferungFehler("Darin steckt keine lesbare Schrift. Fontify liest TTF, OTF, WOFF, WOFF2 und ZIP mit solchen Dateien.")
         return [self._ablegen(g, arbeit, herkunft, lizenz) for g in gefunden], fehler
 
+    def einsetzen(self, lieferung: Iterable[Path], arbeit: Path, herkunft: Eigenangaben, lizenz: str, vorbild: Familie, kennung: str = "") -> Familie:
+        """Eine selbst gebaute Schrift kommt ohne Umweg in den Bestand, der Art nach wie ihr `vorbild`. Mit `kennung` ersetzt sie ihre frühere Fassung, damit
+        eingebundene Seiten ihre Adresse behalten."""
+        ausgepackt = arbeit / "ausgepackt"
+        dateien.auspacken(lieferung, ausgepackt)
+        gefunden, fehler = dateien.familien(ausgepackt)
+        if len(gefunden) != 1 or fehler:
+            raise dateien.LieferungFehler("Die gebaute Schrift lässt sich nicht lesen.")
+        nummer = self._ordner(self.eigene, kennung).name if kennung else str(uuid.uuid4())
+        familie = self._bauen(gefunden[0], arbeit, herkunft, lizenz, nummer).model_copy(
+            update={"arten": vorbild.arten, "klassen": vorbild.klassen, "strich": vorbild.strich})
+        _schreiben(arbeit / nummer, familie)
+        self.eigene.mkdir(parents=True, exist_ok=True)
+        if kennung:
+            (self.eigene / nummer).rename(arbeit / "frueher")
+        (arbeit / nummer).rename(self.eigene / nummer)
+        return familie
+
     def _ablegen(self, g: dateien.Lieferung, arbeit: Path, herkunft: Eigenangaben, lizenz: str) -> Familie:
         kennung = str(uuid.uuid4())
+        familie = self._bauen(g, arbeit, herkunft, lizenz, kennung)
+        self.bereit.mkdir(parents=True, exist_ok=True)
+        (arbeit / kennung).rename(self.bereit / kennung)
+        return familie
+
+    @staticmethod
+    def _bauen(g: dateien.Lieferung, arbeit: Path, herkunft: Eigenangaben, lizenz: str, kennung: str) -> Familie:
         ordner, vergeben = arbeit / kennung, set[str]()
         ordner.mkdir()
         schnitte = [dateien.ablegen(f, ordner, vergeben) for f in g.funde]
@@ -67,8 +92,6 @@ class Eigenablage:
             eigen=herkunft.model_copy(update={"seit": datetime.now(UTC).isoformat(timespec="seconds"),
                                               "lizenz_aus": "datei" if g.lizenz else "github" if lizenz else ""}))
         _schreiben(ordner, familie)
-        self.bereit.mkdir(parents=True, exist_ok=True)
-        ordner.rename(self.bereit / kennung)
         return familie
 
     def bereite(self) -> list[Familie]:

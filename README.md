@@ -3,7 +3,7 @@
 # Fontify
 
 Fontify sammelt Schriften und Symbole, macht sie durchsuchbar und liefert sie an Webseiten im eigenen Netz aus. In der
-Werkstatt entstehen daraus eigene Icon-Fonts.
+Werkstatt entstehen daraus eigene Icon-Fonts und eigene Schriften.
 
 - Liest einen unveränderten Klon einer Schriftensammlung ein und verändert dort nichts.
 - Ordnet jede Schrift mehrfach ein: Art, Form, Stimmung, Einsatz, Anlass, Beliebtheit, Verbreitung.
@@ -11,10 +11,11 @@ Werkstatt entstehen daraus eigene Icon-Fonts.
 - Liefert Originaldateien, fertiges CSS mit Web-Schriften, kleine Vorschauen und den Lizenztext.
 - Durchsucht über 600.000 Symbole aus rund 300 Sets gemeinsam oder je Set, auf Deutsch und Englisch.
 - Baut Icon-Fonts aus beliebigen Sets und eigenen SVG: Linie, Größe, Drehung und Farbe je Symbol, als WOFF2, SVG oder Sprite.
+- Baut eigene Schriften aus vorhandenen: mischen, zuschneiden, umbenennen, feste Schnitte aus variablen, Umrisse als UFO.
 - Merkt Favoriten und Themen: Schriften mit ihren Rollen, gezeigt auf fünf Musterseiten, eingebunden mit einer CSS-Zeile.
 - Nimmt eigene Schriften auf, hochgeladen oder aus einem GitHub-Projekt, und liest deren Lizenz aus der Datei.
 - Packt Schriften für Web und Desktop, auf Wunsch nur mit den Stärken und Zeichen, die gebraucht werden.
-- Prüft, ob sich die Lizenzen einer Icon-Font vertragen, schlägt Ersatz vor und legt Urheber und Lizenztexte bei.
+- Prüft, ob sich die Lizenzen einer Icon-Font oder gemischten Schrift vertragen, schlägt Ersatz vor und legt Urheber und Lizenztexte bei.
 
 ![Schriften: Probezeilen mit Filtern und Einzelheiten zur gewählten Schrift](docs/bilder/schriften.webp)
 
@@ -75,6 +76,9 @@ Unter `/api/v1`, bei eingeschalteter Anmeldung geschützt:
 | `PATCH`, `DELETE /schriftsaetze/{id}/zeichen/{zeichen}` | Symbol bearbeiten, entfernen |
 | `GET /schriftsaetze/{id}/ersatz` | Ersatz für Symbole, deren Lizenz nicht passt |
 | `GET /schriftsaetze/{id}/paket?art=schrift` | ZIP, auch `svg` und `sprite` |
+| `GET`, `POST /mischungen`, `GET`, `PATCH`, `DELETE /mischungen/{id}` | eigene Schriften planen: Teile, Stärken, Zeichen |
+| `GET /mischungen/{id}/probe.woff2?text=...`, `/ersatz` | Vorschau nach heutigem Plan, Ersatz bei unpassender Lizenz |
+| `POST /mischungen/{id}/bauen`, `GET /mischungen/{id}/umrisse` | Schrift bauen und in den Katalog stellen, Umrisse als UFO |
 
 Ohne Anmeldung, nur lesend, für jede Seite im Netz:
 
@@ -128,7 +132,7 @@ gleicher Appkern in Oberfläche und Backend, Fassungen, HTTP/2, deckende Symbole
 
 | Ort | Inhalt |
 |---|---|
-| `backend/app/main.py`, `api.py`, `eigenes_api.py`, `symbol_api.py`, `offen.py` | App, geschützte Schnittstelle, offene Auslieferung |
+| `backend/app/main.py`, `api.py`, `eigenes_api.py`, `symbol_api.py`, `misch_api.py`, `offen.py` | App, geschützte Schnittstelle, offene Auslieferung |
 | `backend/app/ablauf/` | Einlesen, Nutzungszahlen, Eigenes, Symbole, Werkstatt |
 | `backend/app/katalog/` | Suchindex (einziger Ort mit seinem SQL) und Suche |
 | `backend/app/einordnung/` | Regeln der Kategorien (`regeln.toml`), eigener Nachtrag (`nachtrag.toml`) |
@@ -136,7 +140,7 @@ gleicher Appkern in Oberfläche und Backend, Fassungen, HTTP/2, deckende Symbole
 | `backend/app/sammlung/` | liest Sammlung, Sprachen, Schriftdateien und Nutzungszahlen |
 | `backend/app/beschaffung/` | eigene Schriften: Dateien prüfen, GitHub, Klon der Sammlung, Ablage |
 | `backend/app/symbole/` | Symbolpaket holen und einlesen, Bestand und Suche der Symbole (`symbole.toml`: Gruppen, deutsche Wörter) |
-| `backend/app/werkstatt/` | Umrisse, Bearbeiten, Icon-Font, Pakete, Prüfung der Lizenzen |
+| `backend/app/werkstatt/` | Umrisse, Bearbeiten, Icon-Font, Mischen von Schriften, Pakete, Prüfung der Lizenzen |
 | `backend/app/modell/` | Begriffe, Lizenzen (`lizenzen.toml`) und ihre Texte |
 | `architektur/regeln.toml` | geprüfte Schichten |
 | `frontend/` | Oberfläche mit SvelteKit: Seiten unter `src/routes`, Bausteine, Farben und Stil unter `src/lib` |

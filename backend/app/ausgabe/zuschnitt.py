@@ -8,24 +8,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from app.modell.schrift import Achse, Familie, Schnitt
-
-SATZZEICHEN = "\u00a0\u00ad§©«»°·\u2013\u2014\u2018\u2019\u201a\u201c\u201d\u201e\u2020\u2022\u2026\u2030\u2039\u203a\u20ac\u2122\u2212"
-ASCII = "".join(map(chr, range(0x20, 0x7F)))
-
-
-def _bereich(*paare: tuple[int, int]) -> str:
-    return "".join(chr(c) for von, bis in paare for c in range(von, bis + 1))
-
-
-# Kennung zu Name und Zeichen; "alle" lässt die Schrift ganz
-ZEICHENSAETZE: dict[str, tuple[str, str]] = {
-    "deutsch": ("Deutsch", ASCII + "ÄÖÜäöüßẞ" + SATZZEICHEN),
-    "englisch": ("Englisch", ASCII + SATZZEICHEN),
-    "europa": ("Europa", ASCII + _bereich((0xA0, 0x17F), (0x218, 0x21B), (0x1E80, 0x1E85), (0x1E9E, 0x1E9E), (0x1EF2, 0x1EF3)) + SATZZEICHEN),
-    "griechisch": ("Griechisch", _bereich((0x370, 0x3FF), (0x1F00, 0x1FFF))),
-    "kyrillisch": ("Kyrillisch", _bereich((0x400, 0x52F))),
-}
-ALLE = "alle"
+from app.modell.zeichensaetze import ALLE, ZEICHENSAETZE
 
 
 class Zuschnitt(BaseModel):

@@ -14,10 +14,11 @@ from fastapi import FastAPI
 
 from appkern.app import Geruest
 
-from . import api, eigenes_api, offen, symbol_api
+from . import api, eigenes_api, misch_api, offen, symbol_api
 from .ablauf.eigenschriften import Eigenschriften
 from .ablauf.katalogdienst import Katalogdienst
-from .ablauf.schriftsaetze import Schriftsaetze
+from .ablauf.mischdienst import Mischdienst
+from .ablauf.schriftsaetze import Mischungen, Schriftsaetze
 from .ablauf.symboldienst import Symboldienst
 from .ablauf.werkstattdienst import Werkstatt
 from .ausgabe.webschrift import Webschriften
@@ -38,7 +39,8 @@ def app_bauen(daten: Path, transport: httpx.AsyncBaseTransport | None = None) ->
     symbole = Symboldienst(geruest, transport)
     schriftsaetze = Schriftsaetze(geruest.db)
     werkstatt = Werkstatt(schriftsaetze, symbole)
-    for art in (*dienst.arten(), *eigenschriften.arten(), *symbole.arten()):
+    mischer = Mischdienst(geruest, dienst, Mischungen(geruest.db))
+    for art in (*dienst.arten(), *eigenschriften.arten(), *symbole.arten(), *mischer.arten()):
         geruest.auftraege.anmelden(art)
     geruest.begleiter_anmelden(dienst)
     geruest.begleiter_anmelden(symbole)
@@ -58,6 +60,7 @@ def app_bauen(daten: Path, transport: httpx.AsyncBaseTransport | None = None) ->
     app.include_router(api.router(geruest, dienst))
     app.include_router(eigenes_api.router(geruest, dienst, eigenschriften, webschriften))
     app.include_router(symbol_api.router(geruest, symbole, werkstatt))
+    app.include_router(misch_api.router(geruest, mischer))
     app.include_router(offen.router(dienst, webschriften))
     app.include_router(offen.symbolrouter(symbole, werkstatt))
     geruest.oberflaeche_ausliefern(app)

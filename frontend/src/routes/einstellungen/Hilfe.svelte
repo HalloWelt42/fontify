@@ -5,7 +5,7 @@
     ["Lizenztext einer Schrift", "/lizenz/ofl/caveat"], ["Symbol als SVG", "/symbol/lucide/house.svg?farbe=2f7df6&groesse=48"], ["Lizenztext", "/lizenztext/mit"]];
   const API = [
     ["Schriften suchen", "/api/v1/schriften?q=verspielt&sprache=de"], ["Eine Schrift", "/api/v1/schriften/ofl/caveat"], ["Paket einer Schrift", "/api/v1/schriften/ofl/caveat/paket?art=web&zeichen=deutsch"], ["Paket aller Favoriten", "/api/v1/favoriten/paket?art=web"], ["Themen", "/api/v1/themen"], ["Kategorien", "/api/v1/kategorien"], ["Sprachen", "/api/v1/sprachen"], ["Lizenzen", "/api/v1/lizenzen"],
-    ["Symbole suchen", "/api/v1/symbole?q=haus&stil=linie"], ["Ein Symbol", "/api/v1/symbole/lucide/house"], ["Sets", "/api/v1/symbolsets"], ["Icon-Fonts", "/api/v1/schriftsaetze"], ["Bestand", "/api/v1/bestand"]];
+    ["Symbole suchen", "/api/v1/symbole?q=haus&stil=linie"], ["Ein Symbol", "/api/v1/symbole/lucide/house"], ["Sets", "/api/v1/symbolsets"], ["Icon-Fonts", "/api/v1/schriftsaetze"], ["Eigene Mischungen", "/api/v1/mischungen"], ["Bestand", "/api/v1/bestand"]];
 </script>
 
 <div class="rollen verw">
@@ -24,12 +24,17 @@
   <h2>Symbole</h2>
   <p>Gesucht wird auf Deutsch und Englisch über alle Sets. Ein Klick auf ein Set schränkt ein, das Auge daneben schaltet es ganz ab. Beim Überfahren eines Symbols kopierst du sein SVG oder nimmst es mit Plus in deine Icon-Font.</p>
   <p>Die Taste / springt in die Suche, Escape leert sie.</p>
-  <h2>Werkstatt</h2>
+  <h2>Werkstatt: Icon-Font</h2>
   <p>Hier passt du jedes Symbol an: Linie, Größe, Drehung, Farbe. Eigene Farben merkst du dir in der Palette, sie gelten auch bei den Symbolen. Das Original bleibt erhalten. Eigene SVG ziehst du einfach ins Fenster.</p>
   <p>Jedes Symbol behält für immer seine Nummer. Entfernst du eines, zeigen eingebundene Seiten nie ein falsches.</p>
   <p>Bei Symbolen mit eigenen Farben werden Farbverläufe zu einer Fläche in der mittleren Farbe.</p>
+  <h2>Werkstatt: Schrift</h2>
+  <p>Eine eigene Schrift beginnt mit einer Grundschrift. Aus bis zu fünf weiteren nimmst du einzelne Zeichen oder ganze Gruppen dazu, etwa die Ziffern. Liefern zwei dasselbe Zeichen, gilt die untere in der Liste.</p>
+  <p>"Angleichen" macht die Zeichen so hoch wie in der Grundschrift. Bei "Stärken" wählst du feste Schnitte, oder du lässt die Schrift variabel. Das geht nur mit einer einzigen variablen Schrift, ohne Zeichen aus anderen.</p>
+  <p>Nach dem Bauen steht sie bei deinen eigenen Schriften im Katalog. Baust du sie später neu, bleiben ihre Adressen gleich. Löschst du den Plan, bleibt die gebaute Schrift.</p>
+  <p>Die Umrisse gibt es als UFO, ein offenes Format, das Programme zum Zeichnen von Schriften lesen.</p>
   <h2>Lizenzen</h2>
-  <p>Fontify prüft, ob sich die Lizenzen einer Icon-Font vertragen, und schlägt sonst Ersatz vor. Jedes Paket enthält die Liste der Urheber und die Lizenztexte. Das ist eine Hilfe, keine Rechtsberatung.</p>
+  <p>Fontify prüft, ob sich die Lizenzen einer Icon-Font oder einer gemischten Schrift vertragen, und schlägt sonst Ersatz vor. Jedes Paket enthält die Liste der Urheber und die Lizenztexte. Das ist eine Hilfe, keine Rechtsberatung.</p>
   <h2>Offene Adressen</h2>
   <p class="unter">Ohne Anmeldung, nur lesend, von jeder Seite aus einbindbar</p>
   {@render tabelle(OFFEN)}

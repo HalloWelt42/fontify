@@ -1,4 +1,4 @@
-"""Ablage der eigenen Schriftsätze. Sie gehören dem Nutzer, liegen in der Datenbank der App und werden mitgesichert.
+"""Ablage der eigenen Schriftsätze (Icon-Fonts) und der gemischten Schriften. Sie gehören dem Nutzer, liegen in der Datenbank der App und werden mitgesichert.
 
 Jedes Zeichen trägt sein Original samt Urheber und Lizenz bei sich. So bleibt ein Schriftsatz vollständig, auch wenn das
 Symbolpaket sich ändert oder fehlt."""
@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from appkern.datenbank import Datenbank
 
+from app.modell.mischung import Mischung, Plan
 from app.modell.symbol import Schriftsatz, Zeichen
 
 SCHEMA = ["""
@@ -19,6 +20,8 @@ CREATE TABLE schriftsatz (id TEXT PRIMARY KEY, name TEXT NOT NULL, vorsilbe TEXT
   naechstes INTEGER NOT NULL) WITHOUT ROWID;
 CREATE TABLE zeichen (id TEXT PRIMARY KEY, schriftsatz TEXT NOT NULL REFERENCES schriftsatz (id) ON DELETE CASCADE,
   stelle INTEGER NOT NULL, daten TEXT NOT NULL, UNIQUE (schriftsatz, stelle)) WITHOUT ROWID;
+""", """
+CREATE TABLE mischung (id TEXT PRIMARY KEY, geaendert TEXT NOT NULL, daten TEXT NOT NULL) WITHOUT ROWID;
 """]
 ERSTES, LETZTES = 0xE001, 0xF8FF             # privater Bereich von Unicode
 
@@ -121,6 +124,47 @@ class Schriftsaetze:
         def arbeit(v: sqlite3.Connection) -> None:
             v.execute("DELETE FROM zeichen WHERE id=? AND schriftsatz=?", (zeichen, kennung))
             v.execute("UPDATE schriftsatz SET geaendert=? WHERE id=?", (_jetzt(), kennung))
+        await self.db.transaktion(arbeit)
+
+
+class Mischungen:
+    """Die Pläne der gemischten Schriften. Die gebaute Schrift selbst liegt bei den eigenen Schriften im Katalog."""
+
+    def __init__(self, db: Datenbank) -> None:
+        self.db = db
+
+    async def alle(self) -> list[Mischung]:
+        """Die zuletzt geänderte zuerst."""
+        return [Mischung.model_validate_json(z["daten"]) for z in await self.db.zeilen("SELECT daten FROM mischung ORDER BY geaendert DESC")]
+
+    async def eine(self, kennung: str) -> Mischung:
+        zeile = await self.db.zeile("SELECT daten FROM mischung WHERE id=?", (kennung,))
+        if zeile is None:
+            raise SatzUnbekannt("Diese Schrift gibt es in der Werkstatt nicht.")
+        return Mischung.model_validate_json(zeile["daten"])
+
+    async def anlegen(self, plan: Plan) -> Mischung:
+        neu = Mischung(**plan.model_dump(), id=str(uuid4()), geaendert=_jetzt())
+
+        def arbeit(v: sqlite3.Connection) -> None:
+            v.execute("INSERT INTO mischung VALUES (?, ?, ?)", (neu.id, neu.geaendert, neu.model_dump_json()))
+        await self.db.transaktion(arbeit)
+        return neu
+
+    async def aendern(self, kennung: str, aenderung: dict[str, object]) -> Mischung:
+        """Ändert nur die genannten Felder, damit Bau und Bedienung sich nicht überschreiben."""
+        def arbeit(v: sqlite3.Connection) -> Mischung:
+            zeile = v.execute("SELECT daten FROM mischung WHERE id=?", (kennung,)).fetchone()
+            if zeile is None:
+                raise SatzUnbekannt("Diese Schrift gibt es in der Werkstatt nicht.")
+            neu = Mischung.model_validate_json(zeile[0]).model_copy(update={**aenderung, "geaendert": _jetzt()})
+            v.execute("UPDATE mischung SET geaendert=?, daten=? WHERE id=?", (neu.geaendert, neu.model_dump_json(), kennung))
+            return neu
+        return await self.db.transaktion(arbeit)
+
+    async def loeschen(self, kennung: str) -> None:
+        def arbeit(v: sqlite3.Connection) -> None:
+            v.execute("DELETE FROM mischung WHERE id=?", (kennung,))
         await self.db.transaktion(arbeit)
 
 

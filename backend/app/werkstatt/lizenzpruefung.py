@@ -1,4 +1,5 @@
-"""Prüft, ob sich die Lizenzen der Symbole eines Schriftsatzes vertragen, und unter welcher er steht.
+"""Prüft, ob sich die Lizenzen der Teile eines Werks vertragen, und unter welcher es steht: die Symbole einer Icon-Font oder
+die Schriften einer gemischten Schrift.
 
 Die Regeln stehen in lizenzen.toml. Das Ergebnis hilft beim Auswählen und ersetzt keine Rechtsberatung."""
 
@@ -6,11 +7,18 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Iterable
+from typing import Protocol
 
 from pydantic import BaseModel
 
 from app.modell.lizenz import lizenzen
-from app.modell.symbol import Zeichen
+
+
+class Teilwerk(Protocol):
+    @property
+    def id(self) -> str: ...
+    @property
+    def lizenz(self) -> str: ...
 
 
 class Lizenzanteil(BaseModel):
@@ -20,13 +28,13 @@ class Lizenzanteil(BaseModel):
 
 
 class Konflikt(BaseModel):
-    zeichen: list[str]                       # Kennungen der Zeichen, die nicht passen
+    zeichen: list[str]                       # Kennungen der Teile, die nicht passen
     lizenz: str
     grund: str
 
 
 class Pruefung(BaseModel):
-    lizenz: str = ""                         # unter dieser Lizenz steht das Ganze; leer: jedes Symbol behält seine eigene
+    lizenz: str = ""                         # unter dieser Lizenz steht das Ganze; leer: jeder Teil behält seine eigene
     name: str = ""
     anteile: list[Lizenzanteil] = []
     kommerziell: bool = True
@@ -34,7 +42,7 @@ class Pruefung(BaseModel):
     konflikte: list[Konflikt] = []
 
 
-def pruefen(zeichen: Iterable[Zeichen]) -> Pruefung:
+def pruefen(zeichen: Iterable[Teilwerk]) -> Pruefung:
     zeichen, alle = list(zeichen), lizenzen()
     zahl = Counter(z.lizenz for z in zeichen)
     ergebnis = Pruefung(
@@ -48,7 +56,7 @@ def pruefen(zeichen: Iterable[Zeichen]) -> Pruefung:
     def passt(k: str, ganzes: str) -> bool:
         return k == ganzes or k in alle[ganzes].vertraegt
 
-    # die Lizenz, zu der die meisten Symbole passen; bei Gleichstand die mit dem höheren Vorrang
+    # die Lizenz, zu der die meisten Teile passen; bei Gleichstand die mit dem höheren Vorrang
     ganzes = max(gleiche, key=lambda g: (sum(n for k, n in zahl.items() if passt(k, g)), alle[g].vorrang))
     ergebnis.lizenz, ergebnis.name = ganzes, alle[ganzes].name
     ergebnis.konflikte = [Konflikt(lizenz=k, zeichen=[z.id for z in zeichen if z.lizenz == k], grund=_grund(k, ganzes))
@@ -56,8 +64,13 @@ def pruefen(zeichen: Iterable[Zeichen]) -> Pruefung:
     return ergebnis
 
 
+def fuer_ein_werk(p: Pruefung) -> str:
+    """Eine Schriftdatei trägt genau eine Lizenz. Verlangt keine, dass das Ganze unter ihr steht, gilt die mit den meisten Pflichten."""
+    return p.lizenz or max((a.lizenz for a in p.anteile), key=lambda k: lizenzen()[k].vorrang, default="")
+
+
 def vertraeglich(ganzes: str) -> set[str]:
-    """Lizenzen, deren Symbole statt eines unpassenden infrage kommen."""
+    """Lizenzen, deren Werke statt eines unpassenden infrage kommen."""
     return {ganzes, *lizenzen()[ganzes].vertraegt}
 
 
@@ -65,7 +78,7 @@ def _grund(k: str, ganzes: str) -> str:
     alle = lizenzen()
     eine, andere = alle[k], alle[ganzes]
     if k == "unbekannt":
-        return "Bei Symbolen ohne bekannte Lizenz ist offen, was erlaubt ist."
+        return "Ohne bekannte Lizenz ist offen, was erlaubt ist."
     if not eine.kommerziell:
         return f"{eine.name} verbietet kommerzielle Nutzung, {andere.name} muss sie erlauben."
     if eine.gleiche_weitergabe:

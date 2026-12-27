@@ -12,7 +12,7 @@ art = "schichten"
 warum = "Sammlung, Einordnung, Katalog und Ausgabe kennen den Ablauf und die Schnittstelle nicht. So lässt sich jede Quelle austauschen und jede Schicht für sich prüfen."
 dateien = ["backend/app/**"]
 schichten = [
-  { name = "schnittstelle", dateien = ["backend/app/main.py", "backend/app/api.py", "backend/app/eigenes_api.py", "backend/app/symbol_api.py", "backend/app/offen.py"] },
+  { name = "schnittstelle", dateien = ["backend/app/main.py", "backend/app/api.py", "backend/app/eigenes_api.py", "backend/app/symbol_api.py", "backend/app/misch_api.py", "backend/app/offen.py"] },
   { name = "ablauf", dateien = ["backend/app/ablauf/**"] },
   { name = "katalog", dateien = ["backend/app/katalog/**"] },
   { name = "ausgabe", dateien = ["backend/app/ausgabe/**"] },

@@ -24,11 +24,12 @@ from app.ablauf.eigenschriften import Bereit, Eigenschriften, Uebernahme
 from app.ablauf.katalogdienst import Katalogdienst, SchriftUnbekannt
 from app.ausgabe import css, pakete
 from app.ausgabe.webschrift import Webschriften
-from app.ausgabe.zuschnitt import ALLE, ZEICHENSAETZE, Zuschnitt, stuecke
+from app.ausgabe.zuschnitt import Zuschnitt, stuecke
 from app.beschaffung.ablage import NichtDa
 from app.beschaffung.dateien import LieferungFehler
 from app.beschaffung.github import Angebot
 from app.modell.schrift import Familie, Rolle, Thema
+from app.modell.zeichensaetze import ALLE, ZEICHENSAETZE
 
 HOCHLADEN_HOECHSTENS = 1_000_000_000
 STUECK = 1 << 20

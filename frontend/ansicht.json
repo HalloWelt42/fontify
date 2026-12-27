@@ -12,6 +12,7 @@
     { "name": "symbole", "pfad": "/symbole?q=haus" },
     { "name": "symbol", "pfad": "/symbole?q=haus&wahl=lucide:house" },
     { "name": "werkstatt", "pfad": "/werkstatt" },
+    { "name": "werkstatt-schrift", "pfad": "/werkstatt/schrift?teil=1" },
     { "name": "bestand", "pfad": "/einstellungen" },
     { "name": "auftraege", "pfad": "/einstellungen?gruppe=auftraege" },
     { "name": "protokoll", "pfad": "/einstellungen?gruppe=protokoll" },

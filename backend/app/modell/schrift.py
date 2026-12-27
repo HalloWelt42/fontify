@@ -61,7 +61,7 @@ class Messung(BaseModel):
 
 class Eigenangaben(BaseModel):
     """Woher eine eigene Schrift stammt."""
-    art: Literal["datei", "github"] = "datei"
+    art: Literal["datei", "github", "werkstatt"] = "datei"
     projekt: str = ""                        # bei GitHub etwa JetBrains/JetBrainsMono
     version: str = ""
     seit: str = ""

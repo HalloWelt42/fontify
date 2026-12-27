@@ -1,7 +1,7 @@
 # Die Lizenzen der Schriften und Symbole, kurz erklärt. Es gilt immer der Originaltext; die Kurzfassung ersetzt ihn nicht.
 #
 # Für die Werkstatt: `gleiche_weitergabe` heißt, dass ein gemischtes Werk unter dieser Lizenz stehen muss; `vertraegt` nennt
-# die Lizenzen, deren Symbole darin mit aufgehen dürfen. Treffen zwei aufeinander, gilt die mit dem höheren `vorrang`.
+# die Lizenzen, deren Werke darin mit aufgehen dürfen. Treffen zwei aufeinander, gilt die mit dem höheren `vorrang`.
 # `spdx_auch`: weitere Schreibweisen derselben Lizenz in fremden Angaben. `text`: Datei in lizenztexte/.
 
 [ofl]
@@ -22,6 +22,7 @@ spdx = "Apache-2.0"
 text = "apache"
 adresse = "https://www.apache.org/licenses/LICENSE-2.0"
 kommerziell = true
+vorrang = 4
 de = { erlaubt = ["Privat und kommerziell nutzen", "In Webseiten, Dokumente und Programme einbetten", "Verändern und weitergeben"], bedingungen = ["Lizenztext und Urheber beim Weitergeben beilegen", "Änderungen kenntlich machen"], verboten = ["Namen und Zeichen der Urheber als eigene Marke verwenden"] }
 en = { erlaubt = ["Use privately and commercially", "Embed in websites, documents and software", "Modify and redistribute"], bedingungen = ["Include licence text and copyright notice when redistributing", "State your changes"], verboten = ["Use names and marks of the authors as your own"] }
 
@@ -40,6 +41,7 @@ name = "MIT License"
 spdx = "MIT"
 adresse = "https://opensource.org/license/mit"
 kommerziell = true
+vorrang = 1
 text = "mit"
 de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber und Lizenztext beim Weitergeben beilegen"], verboten = [] }
 en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Include copyright notice and licence text when redistributing"], verboten = [] }
@@ -49,6 +51,7 @@ name = "ISC License"
 spdx = "ISC"
 adresse = "https://opensource.org/license/isc-license-txt"
 kommerziell = true
+vorrang = 1
 text = "isc"
 de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber und Lizenztext beim Weitergeben beilegen"], verboten = [] }
 en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Include copyright notice and licence text when redistributing"], verboten = [] }
@@ -58,6 +61,7 @@ name = "BSD 3-Clause License"
 spdx = "BSD-3-Clause"
 adresse = "https://opensource.org/license/bsd-3-clause"
 kommerziell = true
+vorrang = 2
 text = "bsd3"
 de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber und Lizenztext beim Weitergeben beilegen"], verboten = ["Namen der Urheber ohne Erlaubnis zur Werbung verwenden"] }
 en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Include copyright notice and licence text when redistributing"], verboten = ["Use the authors' names for promotion without permission"] }
@@ -85,6 +89,7 @@ name = "CC BY 4.0"
 spdx = "CC-BY-4.0"
 adresse = "https://creativecommons.org/licenses/by/4.0/"
 kommerziell = true
+vorrang = 3
 text = "cc-by-4"
 de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber, Lizenz und Änderungen nennen"], verboten = [] }
 en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Credit the author, name the licence and state changes"], verboten = [] }
@@ -94,6 +99,7 @@ name = "CC BY 3.0"
 spdx = "CC-BY-3.0"
 adresse = "https://creativecommons.org/licenses/by/3.0/"
 kommerziell = true
+vorrang = 3
 text = "cc-by-3"
 de = { erlaubt = ["Privat und kommerziell nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber, Lizenz und Änderungen nennen"], verboten = [] }
 en = { erlaubt = ["Use privately and commercially", "Modify and redistribute"], bedingungen = ["Credit the author, name the licence and state changes"], verboten = [] }
@@ -178,6 +184,7 @@ name = "CC BY-NC 4.0"
 spdx = "CC-BY-NC-4.0"
 adresse = "https://creativecommons.org/licenses/by-nc/4.0/"
 kommerziell = false
+vorrang = 6
 text = "cc-by-nc-4"
 de = { erlaubt = ["Privat nutzen", "Verändern und weitergeben"], bedingungen = ["Urheber, Lizenz und Änderungen nennen"], verboten = ["Kommerziell nutzen"] }
 en = { erlaubt = ["Use privately", "Modify and redistribute"], bedingungen = ["Credit the author, name the licence and state changes"], verboten = ["Use commercially"] }

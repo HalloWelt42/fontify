@@ -25,9 +25,10 @@ export type Hintergrund = "" | "hell" | "dunkel";
 
 const vorgabe = {
   probetext: matchMedia(SCHMAL).matches ? "Franz jagt im Taxi" : PROBETEXTE[0][0], schriftgroesse: 30, staerke: 400, kursiv: false, unterstrichen: false,
-  symbolgroesse: 50, linie: 2, farbe: "", hintergrund: "" as Hintergrund, dicht: false, satz: "",
+  symbolgroesse: 50, linie: 2, farbe: "", hintergrund: "" as Hintergrund, dicht: false, satz: "", mischung: "",
   breiten: {} as Record<string, number>,   // gezogene Seitenleisten in Bildpunkten des Entwurfs
   mustertexte: {} as Record<string, string>, mustergroesse: 100,
+  mischtexte: {} as Record<string, string>, mischgroesse: 52, herkunft: true,
 };
 function gemerkt(): Partial<typeof vorgabe> {
   try { return JSON.parse(localStorage.getItem(SCHLUESSEL) ?? "{}"); } catch { return {}; }

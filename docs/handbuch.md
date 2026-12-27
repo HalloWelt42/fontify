@@ -1,11 +1,11 @@
 ---
-zweck: "Durchsucht eine große Schriftensammlung und Symbolsets, liefert Schriften für Webseiten aus und baut eigene Icon-Fonts samt Lizenzliste."
+zweck: "Durchsucht eine große Schriftensammlung und Symbolsets, liefert Schriften für Webseiten aus und baut eigene Icon-Fonts und Schriften samt Lizenzliste."
 geraet: [pi5b]
 abhaengigkeiten: [appkern, vorbau]
 daten:
   - "Netzlaufwerk: Klon der Schriftensammlung, der Ort steht als `SAMMLUNG_ORT` in der `.env`; der Container liest ihn nur"
-  - "pi5b: `{{wurzel}}/daten/fontify.sqlite` (Favoriten, Themen, eigene Farben, Ausgeblendetes, eigene Einordnungen, Einstellungen, Protokoll, eigene Icon-Fonts samt hochgeladener SVG)"
-  - "pi5b: `{{wurzel}}/daten/eigene/` (hochgeladene Schriften und solche aus GitHub-Projekten)"
+  - "pi5b: `{{wurzel}}/daten/fontify.sqlite` (Favoriten, Themen, eigene Farben, Ausgeblendetes, eigene Einordnungen, Einstellungen, Protokoll, eigene Icon-Fonts samt hochgeladener SVG, Pläne eigener Schriften)"
+  - "pi5b: `{{wurzel}}/daten/eigene/` (hochgeladene Schriften, solche aus GitHub-Projekten und in der Werkstatt gebaute)"
   - "pi5b: `{{wurzel}}/daten/katalog.sqlite` und `{{wurzel}}/daten/symbole.sqlite` (Suchindex und Symbole), aus Sammlung und Symbolpaket neu aufbaubar"
 sicherung:
   - "nach der Regel des Appkerns eine Kopie von `fontify.sqlite` nach `{{wurzel}}/sicherungen`, wöchentlich und vor dem Ausrollen (nur, wenn die jüngste älter als 24 Stunden ist), höchstens drei Stände; `daten/eigene` ist darin nicht enthalten"
@@ -22,7 +22,7 @@ stand: 394a697
 
 Fontify macht Schriften und Symbole auffindbar: Volltextsuche auf Deutsch und Englisch, Filter nach Art, Stimmung, Einsatz,
 Zeichen und Sprachen, eigene Probetexte. In der Werkstatt entstehen aus Symbolen verschiedener Sets und eigenen SVG eigene
-Icon-Fonts; Lizenzen und Urheber kommen mit. Schriftdateien und CSS liefert Fontify unter fester Adresse aus.
+Icon-Fonts und aus vorhandenen Schriften eigene; Lizenzen und Urheber kommen mit. Schriftdateien und CSS liefert Fontify unter fester Adresse aus.
 
 ## Was sie braucht
 
@@ -67,7 +67,8 @@ Probe: `https://fontify.pi5b.lan` zeigt den Katalog.
 
 Die Datenbank sichert die Regel des Appkerns nach `{{wurzel}}/sicherungen`. Zurückspielen: Datei nach
 `{{wurzel}}/daten/fontify.sqlite` legen und neu starten. Eigene Schriften liegen als Dateien in `{{wurzel}}/daten/eigene`;
-den Ordner von Hand mitnehmen oder die Schriften neu hinzufügen. Suchindex und Symbole entstehen neu.
+den Ordner von Hand mitnehmen oder die Schriften neu hinzufügen. In der Werkstatt gebaute lassen sich dort aus ihrem Plan neu bauen,
+ihre Adressen ändern sich dann. Suchindex und Symbole entstehen neu.
 
 Probe: Ausgeblendete Schriften und eigene Icon-Fonts sind wieder da.
 

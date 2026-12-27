@@ -7,7 +7,7 @@
   let feld: HTMLInputElement;
   let text = $state("");
   let takt: ReturnType<typeof setTimeout> | undefined;
-  const ziel = $derived(/^\/(symbole|werkstatt)/.test(page.url.pathname) ? "/symbole" : "/schriften");
+  const ziel = $derived(/^\/(symbole|werkstatt$)/.test(page.url.pathname) ? "/symbole" : "/schriften");
 
   $effect(() => {
     const q = page.url.searchParams.get("q") ?? "";

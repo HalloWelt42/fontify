@@ -1,4 +1,4 @@
-// Antworten der Schnittstelle, wie sie das Backend beschreibt (backend/app/api.py, eigenes_api.py, symbol_api.py).
+// Antworten der Schnittstelle, wie sie das Backend beschreibt (backend/app/api.py, eigenes_api.py, symbol_api.py, misch_api.py).
 export interface Einordnung { kategorie: string; wert: number; herkunft: string }
 export interface Rang { beliebtheit: number | null; verbreitung: number | null }
 export interface Treffer {
@@ -14,7 +14,7 @@ export interface Gruppe { id: string; de: string; en: string; kategorien: Katego
 export interface Erklaerung { erlaubt: string[]; bedingungen: string[]; verboten: string[] }
 export interface Lizenz { id: string; name: string; spdx: string; adresse: string; kommerziell: boolean; text: string; de: Erklaerung }
 export interface Schnitt { datei: string; stil: "normal" | "italic"; staerke: number; voller_name: string; urheber: string; groesse: number }
-export interface Eigenangaben { art: "datei" | "github"; projekt: string; version: string; seit: string; lizenz_aus: "" | "datei" | "github" | "hand" }
+export interface Eigenangaben { art: "datei" | "github" | "werkstatt"; projekt: string; version: string; seit: string; lizenz_aus: "" | "datei" | "github" | "hand" }
 export interface Schrift {
   familie: { kennung: string; name: string; gestalter: string; hinzugefuegt: string; schnitte: Schnitt[];
              achsen: { name: string; von: number; bis: number }[]; beschreibung: string; lizenz: string; eigen: Eigenangaben | null };
@@ -44,6 +44,19 @@ export interface Pruefung {
 }
 export interface Satz { id: string; name: string; vorsilbe: string; geaendert: string; zeichen: Zeichen[]; pruefung: Pruefung; css: string }
 export interface SatzKurz { id: string; name: string; vorsilbe: string; geaendert: string; anzahl: number; quellen: string[] }
+
+export interface Teil { familie: string; gruppen: string[]; einzeln: string; groesse: number | null; kursiv: boolean; achsen: Record<string, number> }
+export interface TeilSicht extends Teil {
+  schriftname: string; gestalter: string; lizenz: string; lizenz_name: string; achsenwahl: { name: string; titel: string; von: number; bis: number; wert: number }[];
+  hat_kursiv: boolean; zeichen: [number, number][]; anzahl: number; wirkt: number; fehler: string;
+}
+export interface Mischung {
+  id: string; name: string; geaendert: string; teile: TeilSicht[]; staerken: number[]; kursiv: boolean; zeichen: string[]; moegliche_staerken: number[];
+  kann_variabel: boolean; kann_kursiv: boolean; pruefung: Pruefung; hindernis: string; ergebnis: string; aktuell: boolean; abdruck: string;
+}
+export interface MischungKurz { id: string; name: string; geaendert: string; anzahl: number }
+export interface Ersatzschriften { familie: string; vorschlaege: { kennung: string; name: string; lizenz_name: string }[] }
+export interface Wahl { id: string; name: string }
 
 export interface Rolle { name: string; familie: string; staerke: number }
 export interface RolleSicht extends Rolle { schriftname: string; variabel: boolean; kursiv: boolean; lizenz: string; marke: string }

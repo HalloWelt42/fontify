@@ -187,7 +187,7 @@ code { font: calc(15 * var(--e)) / 1.5 var(--schrift-code); background: var(--f-
 .seg button.an { background: var(--f-taste); color: var(--f-text); }
 .insp .seg + * { margin-top: 8px; }
 .insp code + .kn { margin-top: 6px; }
-dl { display: grid; grid-template-columns: calc(92 * var(--e)) minmax(0, 1fr); gap: 5px 8px; font-size: calc(16 * var(--e)); margin-top: 12px; align-items: center; }
+dl { display: grid; grid-template-columns: calc(92 * var(--e)) minmax(0, 1fr); gap: 5px 8px; font-size: calc(16 * var(--e)); margin-top: 12px; align-items: baseline; }
 dt { color: var(--f-leise); }
 dd { overflow-wrap: anywhere; min-width: 0; }
 dd input { width: 100%; height: calc(30 * var(--e)); padding: 0 8px; background: var(--f-code); border-radius: 4px; }
@@ -363,6 +363,47 @@ dd input { width: 100%; height: calc(30 * var(--e)); padding: 0 8px; background:
 .ersatz button { width: 38px; height: 38px; background: var(--f-taste); border-radius: 4px; display: grid; place-items: center; }
 .ersatz button:hover { background: var(--f-wahl); }
 .ersatz img { width: 24px; height: 24px; }
+.seg a { flex: 1; height: calc(31 * var(--e)); display: grid; place-items: center; border-radius: 4px; color: var(--f-leise); white-space: nowrap; }
+.seg a:hover { color: var(--f-text); }
+.seg a.an { background: var(--f-taste); color: var(--f-text); }
+aside > .werkstattwahl { margin-bottom: 10px; }
+.nichts > .werkstattwahl { width: min(calc(460 * var(--e)), 100%); background: var(--f-flaeche); }
+.wz > .seg button { min-width: calc(52 * var(--e)); }
+/* Eigene Schrift: jeder Teil trägt seine Farbe in Liste, Probe und Tafel */
+.teil-1 { --teil: var(--f-teil-1); } .teil-2 { --teil: var(--f-teil-2); } .teil-3 { --teil: var(--f-teil-3); } .teil-4 { --teil: var(--f-teil-4); } .teil-5 { --teil: var(--f-teil-5); }
+.li > i.punkt:first-child { width: 12px; height: 12px; flex: none; border-radius: 3px; background: var(--teil, var(--f-probe)); }
+.li > i.punkt + span { flex: 0 0 auto; max-width: 70%; }
+.li > i.punkt ~ em { flex: 0 1 auto; min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mischung .tz { grid-template-columns: minmax(0, 1fr) auto; margin-bottom: 8px; }
+.mischung .tz .feld { height: calc(36 * var(--e)); margin: 0; background: var(--f-code); }
+.mischung > .kn { width: 100%; margin-top: 8px; }
+.kn.an { background: var(--f-wahl); }
+.misch { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 28px clamp(16px, 6%, 90px); color: var(--f-probe); display: flex; flex-direction: column; gap: calc(var(--m, 52px) * .45); }
+.misch > :first-child { margin-top: auto; }
+.misch > :last-child { margin-bottom: auto; }
+.misch > .textstelle { font-size: var(--m); line-height: 1.25; overflow-wrap: anywhere; }
+.misch > .m-zeile { font-size: calc(var(--m) * .7); }
+.misch > .m-absatz { font-size: calc(var(--m) * .4); line-height: 1.5; }
+:is(.misch, .zeichentafel) [class^="teil-"] { color: var(--teil); }
+:is(.misch, .zeichentafel).wartet { visibility: hidden; }
+:is(.misch, .zeichentafel).rechnet > * { opacity: .45; }
+.mischfehler { margin: 10px 14px 0; }
+.misch .fehlt { opacity: .35; }
+.zeichentafel { flex: none; max-height: 38%; overflow-y: auto; scrollbar-width: thin; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(38 * var(--e)), 1fr)); gap: 1px; padding: 10px 14px; background: var(--f-flaeche); color: var(--f-probe); font-size: calc(23 * var(--e)); line-height: calc(42 * var(--e)); text-align: center; }
+.zeichentafel span { height: calc(42 * var(--e)); background: var(--f-grund); }
+.angaben > .rollenschrift { margin: 12px 0 0; }
+.rollenschrift > .probe { overflow: hidden; }
+.angaben > .kn + .kn { margin-top: 6px; }
+.angaben > .raus { margin-top: 18px; }
+.achsen { display: grid; gap: 4px; }
+.achsen .rg, .angaben > .rg { display: grid; grid-template-columns: calc(92 * var(--e)) minmax(0, 1fr) calc(44 * var(--e)); }
+.angaben .rg input { width: 100%; }
+.nichts.beginn { max-width: calc(460 * var(--e)); margin: 0 auto; justify-items: stretch; }
+.beginn > i { justify-self: center; }
+.beginn .feld { flex: none; background: var(--f-taste); }
+.beginn .schriftsuche { margin: 0; text-align: left; background: var(--f-flaeche); }
+.beginn .schriftsuche .feld { background: var(--f-code); }
+.beginn > h3 { margin: 6px 0 -8px; text-align: left; }
 .ablegen { outline: 2px dashed var(--f-marke); outline-offset: -8px; }
 
 /* Verwaltung */
@@ -402,6 +443,7 @@ dd input { width: 100%; height: calc(30 * var(--e)); padding: 0 8px; background:
   .leib:not(.links, .breit, .themen) > .griff.links { display: none; }
   .satz .mein { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .satz .tz { grid-template-columns: minmax(0, 1fr); }
+  .satz.mischung .tz { grid-template-columns: minmax(0, 1fr) auto; }
   aside.satz > .halten { padding: 0 6px; }
   .schleier { display: block; position: absolute; z-index: 19; inset: 0; background: var(--schleier); }
   aside > .nur-schmal { margin-bottom: 14px; }
@@ -455,13 +497,18 @@ dd input { width: 100%; height: calc(30 * var(--e)); padding: 0 8px; background:
   .leib.breit > * { flex: none; }
   .leib.breit > .satz { display: contents; }
   .leib.breit > .satz > * { order: 4; flex: none; margin-inline: 12px; }
-  .leib.breit > .satz > .tz:first-child { order: 0; margin-top: 12px; }
+  .leib.breit > .satz > .werkstattwahl { order: 0; margin-top: 12px; }
+  .leib.breit > .satz > .werkstattwahl + .tz { order: 0; margin-block: 8px; }
+  .misch { padding: 20px 12px; }
+  .zeichentafel { max-height: none; }
+  .leib.breit > .satz.mischung > .kn { width: auto; }
   .leib.breit > .satz > .mein { order: 1; }
   .leib.breit > .satz > .halten { width: auto; margin-bottom: 14px; }
   .leib.breit > main { order: 2; }
   .leib.breit > .angaben { order: 3; }
   .satz .mein { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .satz .tz { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .satz.mischung .tz { grid-template-columns: minmax(0, 1fr) auto; }
   .buehne { height: 100vw; min-height: 0; max-height: 390px; }
   .leib:not(.links, .zwei, .themen) > aside.rechts { position: absolute; z-index: 20; inset: 0; }
   .leib:not(.links, .zwei, .themen) > aside.rechts:not(.offen) { display: none; }

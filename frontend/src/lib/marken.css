@@ -13,6 +13,7 @@
   --f-code: #fdfaf3; --f-codetext: #1c4438; --f-gut: #126b43; --f-warn: #855000; --f-schlecht: #ad2f1b;
   --f-probe: #0f2a22; --f-fokus: #1c4438; --f-fokustext: #fbf3e2; --f-fokusleise: #b7cdc3; --f-fokusstern: #f4ae6c;
   --f-papier: #fff; --f-tinte: #0f2a22;
+  --f-teil-1: #1768a8; --f-teil-2: #a03a86; --f-teil-3: #8a5a00; --f-teil-4: #5b4bb5; --f-teil-5: #b03a2e;
 }
 /* Ausnahme: eigene Farben nach dem abgenommenen Entwurf 07, Richtung E "Flaschengrün", dunkel */
 [data-theme="dunkel"] {
@@ -21,6 +22,7 @@
   --f-code: #10201c; --f-codetext: #bcd6cb; --f-gut: #5bc98d; --f-warn: #f4c152; --f-schlecht: #ff9685;
   --f-probe: #fbf3e2; --f-fokus: #f7eedb; --f-fokustext: #10201c; --f-fokusleise: #55645a; --f-fokusstern: #a65210;
   --f-papier: #f7eedb; --f-tinte: #10201c;
+  --f-teil-1: #7cc4ff; --f-teil-2: #f0a3d8; --f-teil-3: #ffd166; --f-teil-4: #b9a7ff; --f-teil-5: #ff9f8f;
 }
 
 :root, [data-theme] {

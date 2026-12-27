@@ -114,9 +114,9 @@
       <Lizenzangabe lizenz={s.lizenz} text={s.adressen.lizenztext} />
       {#if f.eigen}
         <h3>Eigene Schrift</h3>
-        <span class="unter">{f.eigen.projekt ? `${f.eigen.projekt} ${f.eigen.version}` : "Hochgeladen"}, {new Date(f.eigen.seit).toLocaleDateString("de-DE")}</span>
-        <h3>Lizenz ändern</h3>
-        <Auswahl titel="Lizenz" wert={s.lizenz.id} onwahl={lizenzSetzen} optionen={stamm.lizenzen.map((l) => ({ wert: l.id, titel: l.name }))} />
+        <span class="unter">{f.eigen.projekt ? `${f.eigen.projekt} ${f.eigen.version}` : f.eigen.art === "werkstatt" ? "Aus der Werkstatt" : "Hochgeladen"}, {new Date(f.eigen.seit).toLocaleDateString("de-DE")}</span>
+        {#if f.eigen.art !== "werkstatt"}<h3>Lizenz ändern</h3>
+        <Auswahl titel="Lizenz" wert={s.lizenz.id} onwahl={lizenzSetzen} optionen={stamm.lizenzen.map((l) => ({ wert: l.id, titel: l.name }))} />{/if}
         <span class="weg-damit"><HaltenTaste klasse="kn" titel="{f.name} mit {f.schnitte.length} Dateien ({groesse(f.schnitte.reduce((n, x) => n + x.groesse, 0))}) löschen: eine Sekunde halten. Eingebundene Seiten verlieren die Schrift." onausgeloest={loeschen}><i class="fa-solid fa-trash"></i><span>Schrift löschen</span></HaltenTaste></span>
       {/if}
     </aside>
