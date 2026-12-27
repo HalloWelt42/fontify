@@ -17,6 +17,18 @@ def packen(vektoren: Sequence[Sequence[float]]) -> list[bytes]:
     return [z.tobytes() for z in np.clip(np.rint(_normiert(vektoren) * STUFEN), -127, 127).astype(np.int8)]
 
 
+def gross_geschrieben(text: str) -> str:
+    """Jedes Wort mit großem Anfang. Klein getippt hält das Modell deutsche Hauptwörter für fremde Wörter und findet zu
+    "haustier" Heizungen; mit beiden Schreibweisen passen von den ersten zehn Treffern zwei Drittel statt gut der Hälfte
+    (gemessen am 27.12.2026 an 30 Wörtern)."""
+    return " ".join(w[:1].upper() + w[1:] for w in text.split())
+
+
+def paarweise_gemittelt(vektoren: Sequence[Sequence[float]]) -> np.ndarray:
+    v = _normiert(vektoren)
+    return (v[::2] + v[1::2]) / 2
+
+
 def _normiert(vektoren: Sequence[Sequence[float]] | np.ndarray) -> np.ndarray:
     v = np.asarray(vektoren, dtype=np.float32)
     laenge = np.linalg.norm(v, axis=1, keepdims=True)

@@ -25,7 +25,7 @@ from appkern.leitstelle.modelle import Nachricht
 from app.einstellungen import AppEinstellungen
 from app.katalog.suche import Anfrage, Ergebnis, aus_adresse
 from app.sinn.ablage import Sinnablage
-from app.sinn.naehe import Raum, packen
+from app.sinn.naehe import Raum, gross_geschrieben, packen, paarweise_gemittelt
 from app.sinn.regeln import sinnregeln
 from app.symbole.begriffe import sammeln
 from app.symbole.suche import Aehnliche, Symbolanfrage, Symbolergebnis
@@ -310,12 +310,13 @@ class Semantikdienst(Begleiter):
         return [s for s, _ in await asyncio.to_thread(self._raeume[raum].naechste, vektoren, schwelle, hoechstens)]
 
     async def _fragen(self, texte: Iterable[str]) -> list[bytes]:
-        fragen = [" ".join(t.split()).casefold() for t in texte]
+        fragen = [" ".join(t.split()) for t in texte]
         da = {f: await self.ablage.gemerkt(FRAGE, f) for f in fragen}
         if fehlend := [f for f, v in da.items() if v is None]:
+            schreibweisen = [f for frage in fehlend for f in (frage, gross_geschrieben(frage))]
             with halten(MODELL_HALTEN_S):
-                antwort = await asyncio.wait_for(self._zugang().einbetten(fehlend, modell=self._modell, titel="Suche"), WARTEN_FRAGE_S)
-            for f, v in zip(fehlend, packen(antwort.vektoren), strict=True):
+                antwort = await asyncio.wait_for(self._zugang().einbetten(schreibweisen, modell=self._modell, titel="Suche"), WARTEN_FRAGE_S)
+            for f, v in zip(fehlend, packen(paarweise_gemittelt(antwort.vektoren)), strict=True):
                 da[f] = v
                 await self.ablage.merken(FRAGE, f, v)
         return [v for f in fragen if (v := da[f]) is not None]

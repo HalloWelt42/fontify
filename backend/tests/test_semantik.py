@@ -97,6 +97,15 @@ async def test_findet_nach_dem_sinn_erst_wenn_gefragt(client):
     assert (r["namen"], r["woertlich"], r["gesamt"], r["je_satz"]) == (["lucide:piggy-bank"], 0, 1, {"lucide": 1})
 
 
+async def test_fragt_wie_getippt_und_gross_geschrieben(client, ls):
+    await rechnen(client)
+    ls.eingebettet.clear()
+    assert (await symbole(client, q="unser  notgroschen", bedeutung="aehnlich"))["namen"] == ["lucide:piggy-bank"]
+    assert ls.eingebettet == ["unser notgroschen", "Unser Notgroschen"]
+    await symbole(client, q="unser notgroschen", bedeutung="aehnlich")
+    assert len(ls.eingebettet) == 2          # gemerkt
+
+
 async def test_aehnliches_folgt_den_woertlichen_treffern_ohne_doppelte(client):
     await rechnen(client)
     woertlich = (await symbole(client, q="piggy"))["namen"]
