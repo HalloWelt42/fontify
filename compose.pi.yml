@@ -1,0 +1,41 @@
+# Fontify auf dem Pi, Port 8767. Vorne Caddy mit dem Zertifikat der Hausstelle (tools/ausrollen.sh stellt es aus),
+# dahinter die App ohne TLS, nur im eigenen Netz erreichbar. Daten in ./daten.
+services:
+  fontify:
+    build: .
+    image: fontify:aktuell
+    container_name: fontify
+    restart: unless-stopped
+    user: "1000:1000"
+    expose:
+      - "8000"
+    # Einstellungen, die nicht ins Repo gehören (etwa Adresse und Schlüssel der Leitstelle), stehen nur auf dem Pi
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      FONTIFY_DATEN: /app/daten
+      FONTIFY_CA_DATEI: /zertifikate/rootCA.pem
+      # erste Einrichtung von anderswo (Lehre 34): der Code liegt im eingebundenen Datenordner, gefunden auf dem Pi
+      FONTIFY_EINRICHTUNGSCODE_DATEI: /app/daten/einrichtungscode
+      # wo der Code für den Menschen zu finden ist; das Ausrollen setzt rechner:ordner aus der privaten Wahrheit
+      FONTIFY_EINRICHTUNGSCODE_ORT: ${EINRICHTUNGSCODE_ORT:-daten/einrichtungscode im Ordner der App}
+    volumes:
+      - ./daten:/app/daten
+      # Sicherungen der Datenbank nach der Regel des Appkerns: wöchentlich von der App, vor dem Neustart vom Ausrollen
+      - ./sicherungen:/app/sicherungen
+      - ./zertifikate:/zertifikate:ro
+      # Ortszeit des Pi (sonst UTC)
+      - /etc/localtime:/etc/localtime:ro
+
+  vorne:
+    image: caddy:2.11.7-alpine
+    container_name: fontify-vorne
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [fontify]
+    ports:
+      - "8767:8767"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./zertifikate:/zertifikate:ro

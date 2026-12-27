@@ -1,0 +1,201 @@
+"""Die Suche. Jeder Begriff muss treffen: im Namen, als Kategorie, als Sprache, beim Gestalter oder in der Beschreibung.
+Die Punkte je Treffer bestimmen die Reihenfolge (suche.toml).
+
+Filter: Innerhalb einer Gruppe gilt eine von mehreren Kategorien, zwischen den Gruppen müssen alle zutreffen."""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Iterable
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from app.einordnung.ordner import Regelwerk
+from app.modell.schrift import Einordnung, Familie, Rang
+
+from .bestand import BESCHREIBUNG, GESTALTER, Bestand
+from .wortschatz import Begriff, Suchregeln, Wortschatz, worte
+
+Sortierung = Literal["passend", "name", "neu", "beliebt", "verbreitet"]
+Ausgeblendete = Literal["ohne", "auch", "nur"]
+HOECHSTENS = 200                             # Treffer je Abruf; die Oberfläche lädt beim Scrollen nach
+
+
+class Anfrage(BaseModel):
+    q: str = Field("", max_length=200)
+    kategorie: list[str] = []
+    sprache: list[str] = []                  # Kennung (de_Latn) oder Code (de)
+    zeichen: str = Field("", max_length=100)
+    lizenz: list[str] = []
+    variabel: bool | None = None
+    ausgeblendet: Ausgeblendete = "ohne"     # was der Nutzer ausgeblendet hat: weglassen, mitzeigen oder nur das
+    sortierung: Sortierung = "passend"
+    ab: int = Field(0, ge=0)
+    anzahl: int = Field(60, ge=1, le=HOECHSTENS)
+
+
+class Verstanden(BaseModel):
+    """Wie ein Suchbegriff gelesen wurde, damit die Oberfläche es zeigen kann."""
+    text: str
+    kategorien: list[str] = []
+    sprachen: int = 0
+    treffer: int = 0
+
+
+class Treffer(BaseModel):
+    kennung: str
+    name: str
+    gestalter: str
+    lizenz: str
+    variabel: bool
+    schnitte: int
+    kategorien: list[Einordnung]
+    rang: Rang
+    ausgeblendet: bool
+    punkte: int = 0
+
+
+class Ergebnis(BaseModel):
+    gesamt: int
+    treffer: list[Treffer]
+    verstanden: list[Verstanden] = []
+    je_kategorie: dict[str, int] = {}        # Zahl der Treffer je Kategorie, über alle Treffer
+    vorschlaege: list[str] = []
+
+
+class UnbekannterFilter(ValueError):
+    pass
+
+
+class Suche:
+    """Hält Namen und Einordnungen im Speicher (rund 2.000 Familien); Sprachen, Zeichen und Text fragt sie ab."""
+
+    def __init__(self, bestand: Bestand, werk: Regelwerk, regeln: Suchregeln) -> None:
+        self.bestand, self.werk, self.regeln = bestand, werk, regeln
+        self.familien: dict[int, Familie] = {}
+        self.einordnungen: dict[int, list[Einordnung]] = {}
+        self.nummern: dict[str, int] = {}
+        self.raenge: dict[str, Rang] = {}        # je Kennung, setzt der Ablauf
+        self.ausgeblendet: set[str] = set()      # Kennungen, setzt der Ablauf
+        self._namen: dict[int, list[str]] = {}
+        self._wortschatz = Wortschatz(werk, [], {}, regeln)
+        self._sprachkennungen: dict[str, set[str]] = {}
+
+    async def laden(self) -> None:
+        """Nach dem Start und nach jedem Einlesen."""
+        familien, einordnungen = await self.bestand.familien(), await self.bestand.einordnungen()
+        sprachen = [s for s, _ in await self.bestand.sprachen()]
+        self._wortschatz = Wortschatz(self.werk, sprachen, await self.bestand.systeme(), self.regeln)
+        self._sprachkennungen = {}
+        for s in sprachen:
+            for schluessel in (s.kennung, s.code):
+                self._sprachkennungen.setdefault(schluessel.casefold(), set()).add(s.kennung)
+        self.familien, self.einordnungen = familien, einordnungen
+        self.nummern = {f.kennung: n for n, f in familien.items()}
+        self._namen = {n: worte(f.name) for n, f in familien.items()}
+
+    async def einordnung_neu_laden(self) -> None:
+        self.einordnungen = await self.bestand.einordnungen()
+
+    # --- Suchen -------------------------------------------------------------------------------------------------------
+
+    async def suchen(self, anfrage: Anfrage) -> Ergebnis:
+        erlaubt = await self._gefiltert(anfrage)
+        begriffe = self._wortschatz.verstehen(anfrage.q)
+        punkte = dict.fromkeys(erlaubt, 0)
+        verstanden = []
+        for b in begriffe:
+            je_familie = await self._punkte(b)
+            verstanden.append(Verstanden(text=b.text, kategorien=sorted(b.bedeutung.kategorien),
+                                         sprachen=len(b.bedeutung.sprachen), treffer=len(je_familie)))
+            punkte = {n: p + je_familie[n] for n, p in punkte.items() if n in je_familie}
+        self._ganze_eingabe(anfrage.q, punkte)
+        folge = self._sortiert(punkte, anfrage.sortierung)
+        return Ergebnis(
+            gesamt=len(folge), verstanden=verstanden,
+            treffer=[self._treffer(n, punkte[n]) for n in folge[anfrage.ab:anfrage.ab + anfrage.anzahl]],
+            je_kategorie=Counter(e.kategorie for n in folge for e in self.einordnungen.get(n, [])),
+            vorschlaege=[] if folge or not begriffe else
+            self._wortschatz.aehnliche(anfrage.q, (f.name for f in self.familien.values())))
+
+    async def _punkte(self, begriff: Begriff) -> dict[int, int]:
+        p = self.regeln.punkte
+        ergebnis: dict[int, int] = {}
+
+        def werten(nummern: Iterable[int], punkte: int) -> None:
+            for n in nummern:
+                ergebnis[n] = max(punkte, ergebnis.get(n, 0))
+
+        text = begriff.text
+        for spalte, wert in ((BESCHREIBUNG, p.beschreibung), (GESTALTER, p.gestalter)):
+            werten(await self.bestand.im_text(text, spalte), wert)
+        if begriff.bedeutung.sprachen:
+            werten(await self.bestand.mit_sprachen(sorted(begriff.bedeutung.sprachen)), p.sprache)
+        for n, einordnung in self.einordnungen.items():
+            if passend := [e.wert for e in einordnung if e.kategorie in begriff.bedeutung.kategorien]:
+                werten([n], p.kategorie + max(passend))
+        teile = text.split()
+        for n, name in self._namen.items():
+            if all(any(w.startswith(t) for w in name) for t in teile) or "".join(name).startswith("".join(teile)):
+                werten([n], p.wort_im_namen)
+        return ergebnis
+
+    def _ganze_eingabe(self, eingabe: str, punkte: dict[int, int]) -> None:
+        gesucht = "".join(worte(eingabe))
+        if not gesucht:
+            return
+        for n in punkte:
+            name = "".join(self._namen[n])
+            if name == gesucht:
+                punkte[n] += self.regeln.punkte.ganzer_name
+            elif name.startswith(gesucht):
+                punkte[n] += self.regeln.punkte.name_beginnt
+
+    async def _gefiltert(self, a: Anfrage) -> set[int]:
+        nummern = set(self.familien)
+        je_gruppe: dict[str, set[str]] = {}
+        for k in a.kategorie:
+            if k not in self.werk.nach_id:
+                raise UnbekannterFilter(f"Die Kategorie {k} gibt es nicht.")
+            je_gruppe.setdefault(self.werk.nach_id[k].gruppe, set()).add(k)
+        for gesucht in je_gruppe.values():
+            nummern &= {n for n, es in self.einordnungen.items() if any(e.kategorie in gesucht for e in es)}
+        for s in a.sprache:
+            kennungen = self._sprachkennungen.get(s.casefold())
+            if not kennungen:
+                raise UnbekannterFilter(f"Die Sprache {s} gibt es nicht.")
+            nummern &= await self.bestand.mit_sprachen(sorted(kennungen))
+        for z in dict.fromkeys(c for c in a.zeichen if not c.isspace()):
+            nummern &= await self.bestand.mit_zeichen(ord(z))
+        if a.lizenz:
+            nummern = {n for n in nummern if self.familien[n].lizenz in a.lizenz}
+        if a.variabel is not None:
+            nummern = {n for n in nummern if bool(self.familien[n].achsen) == a.variabel}
+        if a.ausgeblendet != "auch":
+            nummern = {n for n in nummern if (self.familien[n].kennung in self.ausgeblendet) == (a.ausgeblendet == "nur")}
+        return nummern
+
+    def _sortiert(self, punkte: dict[int, int], sortierung: Sortierung) -> list[int]:
+        nach_name = sorted(punkte, key=lambda n: (self.familien[n].name.casefold(), n))
+        if sortierung == "neu":
+            return sorted(nach_name, key=lambda n: self.familien[n].hinzugefuegt, reverse=True)
+        if sortierung == "name":
+            return nach_name
+
+        def platz(n: int) -> float:
+            rang = self._rang(n)
+            wert = rang.verbreitung if sortierung == "verbreitet" else rang.beliebtheit
+            return wert if wert is not None else float("inf")          # ohne Zahl ans Ende
+        if sortierung == "passend":                                    # bei gleichen Punkten Beliebtes zuerst
+            return sorted(nach_name, key=lambda n: (-punkte[n], platz(n)))
+        return sorted(nach_name, key=platz)
+
+    def _rang(self, nummer: int) -> Rang:
+        return self.raenge.get(self.familien[nummer].kennung) or Rang()
+
+    def _treffer(self, nummer: int, punkte: int) -> Treffer:
+        f = self.familien[nummer]
+        return Treffer(kennung=f.kennung, name=f.name, gestalter=f.gestalter, lizenz=f.lizenz, variabel=bool(f.achsen),
+                       schnitte=len(f.schnitte), kategorien=self.einordnungen.get(nummer, []), rang=self._rang(nummer),
+                       ausgeblendet=f.kennung in self.ausgeblendet, punkte=punkte)

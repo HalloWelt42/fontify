@@ -1,0 +1,796 @@
+# Einordnung aller Schriften. Eine Schrift bekommt jede Kategorie, bei der mindestens ein Eintrag unter "wenn" zutrifft;
+# innerhalb eines Eintrags müssen alle Angaben stimmen. Was der Nutzer von Hand ändert, geht vor.
+#
+#   stichwort, ab    bewertetes Stichwort der Sammlung mit mindestens diesem Wert (0 bis 100); der Wert wird übernommen
+#   art              Angabe der Sammlung: SANS_SERIF, SERIF, DISPLAY, HANDWRITING, MONOSPACE; nicht_art schließt aus
+#   klasse, strich   weitere Angaben der Sammlung
+#   name             Muster auf den Namen der Familie
+#   breite_bis, breite_ab     gemessene mittlere Buchstabenbreite im Verhältnis zur x-Höhe
+#   staerke_bis, staerke_ab   die dünnste oder die fetteste Stärke erreicht diesen Wert
+#   einzige_ab       auch die dünnste Stärke ist mindestens so fett
+#   schnitte_ab      so viele Stärken gibt es mindestens (variable Schriften zählen als alle)
+#   wert             Stärke der Einordnung ohne Stichwort (Vorgabe 80)
+#
+# Statt "wenn" geht auch ein Platz in der Rangliste: rang_ab, rang_bis, rang_wert. Die Gruppe heißt dann wie die Zahl
+# (beliebtheit oder verbreitung). Schriften ohne Zahl bleiben ohne Kategorie.
+
+[[gruppe]]
+id = "art"
+de = "Art"
+en = "Type"
+[[gruppe]]
+id = "form"
+de = "Form"
+en = "Shape"
+[[gruppe]]
+id = "stimmung"
+de = "Stimmung"
+en = "Mood"
+auffangen_ab = 15                            # trifft hier keine Regel zu, gilt das stärkste Stichwort ab diesem Wert
+[[gruppe]]
+id = "einsatz"
+de = "Einsatz"
+en = "Use"
+[[gruppe]]
+id = "anlass"
+de = "Anlass"
+en = "Occasion"
+
+# --- Art ---------------------------------------------------------------------------------------------------------------
+
+[[kategorie]]
+id = "serifenlos"
+gruppe = "art"
+de = "Serifenlos"
+en = "Sans serif"
+worte = ["grotesk", "sans", "sans-serif", "ohne serifen", "groteskschrift"]
+wenn = [{ art = "SANS_SERIF", wert = 100 }, { strich = "SANS_SERIF", wert = 100 }]
+
+[[kategorie]]
+id = "serifen"
+gruppe = "art"
+de = "Serifen"
+en = "Serif"
+worte = ["antiqua", "serifenschrift", "mit serifen", "roman"]
+wenn = [{ art = "SERIF", wert = 100 }, { strich = "SERIF", wert = 100 }]
+
+[[kategorie]]
+id = "slab"
+gruppe = "art"
+de = "Slab Serif"
+en = "Slab serif"
+worte = ["egyptienne", "slab", "serifenbetont", "egyptian"]
+wenn = [{ strich = "SLAB_SERIF", wert = 100 }, { stichwort = "/Slab/Humanist", ab = 50 }, { stichwort = "/Slab/Geometric", ab = 50 }, { stichwort = "/Slab/Clarendon", ab = 50 }, { name = '\bSlab\b' }]
+
+[[kategorie]]
+id = "display"
+gruppe = "art"
+de = "Display"
+en = "Display"
+worte = ["schmuckschrift", "zierschrift", "auszeichnungsschrift", "dekorativ", "decorative"]
+wenn = [{ art = "DISPLAY", wert = 100 }, { klasse = "DISPLAY", wert = 90 }]
+
+[[kategorie]]
+id = "handschrift"
+gruppe = "art"
+de = "Handschrift"
+en = "Handwriting"
+worte = ["schreibschrift", "script", "handgeschrieben", "handwritten", "kalligrafie", "kalligraphie", "calligraphy", "cursive"]
+wenn = [{ art = "HANDWRITING", wert = 100 }, { klasse = "HANDWRITING", wert = 90 }, { stichwort = "/Script/Handwritten", ab = 60 }]
+
+[[kategorie]]
+id = "feste-breite"
+gruppe = "art"
+de = "Feste Breite"
+en = "Monospace"
+worte = ["mono", "monospaced", "festbreite", "dicktengleich", "schreibmaschine", "typewriter"]
+wenn = [{ art = "MONOSPACE", wert = 100 }, { klasse = "MONOSPACE", wert = 100 }, { stichwort = "/Monospace/Monospace", ab = 50 }, { name = '\bMono\b', wert = 90 }]
+
+[[kategorie]]
+id = "symbolschrift"
+gruppe = "art"
+de = "Symbolschrift"
+en = "Symbol font"
+worte = ["icons", "icon", "emoji", "symbole", "zeichen", "symbols", "piktogramme", "dingbats"]
+wenn = [{ klasse = "SYMBOLS", wert = 100 }, { stichwort = "/Special use/Symbols", ab = 50 }, { stichwort = "/Special use/Barcode", ab = 50 }, { name = '(?i)\b(emoji|symbols?|icons|barcode)\b', wert = 100 }]
+
+# --- Form --------------------------------------------------------------------------------------------------------------
+
+[[kategorie]]
+id = "rund"
+gruppe = "form"
+de = "Rund"
+en = "Rounded"
+worte = ["abgerundet", "weich", "soft", "round"]
+wenn = [{ stichwort = "/Sans/Rounded", ab = 50 }, { name = '\b(Rounded|Round)\b' }]
+
+[[kategorie]]
+id = "geometrisch"
+gruppe = "form"
+de = "Geometrisch"
+en = "Geometric"
+worte = ["konstruiert", "kreisrund", "futura", "bauhaus"]
+wenn = [{ stichwort = "/Sans/Geometric", ab = 50 }, { stichwort = "/Slab/Geometric", ab = 50 }]
+
+[[kategorie]]
+id = "humanistisch"
+gruppe = "form"
+de = "Humanistisch"
+en = "Humanist"
+worte = ["organisch", "organic"]
+wenn = [{ stichwort = "/Sans/Humanist", ab = 50 }, { stichwort = "/Slab/Humanist", ab = 50 }, { stichwort = "/Serif/Humanist Venetian", ab = 50 }]
+
+[[kategorie]]
+id = "klassische-grotesk"
+gruppe = "form"
+de = "Klassische Grotesk"
+en = "Grotesque"
+worte = ["grotesque"]
+wenn = [{ stichwort = "/Sans/Grotesque", ab = 50 }]
+
+[[kategorie]]
+id = "neue-grotesk"
+gruppe = "form"
+de = "Neue Grotesk"
+en = "Neo-grotesque"
+worte = ["helvetica", "neutral", "schweizer", "swiss"]
+wenn = [{ stichwort = "/Sans/Neo Grotesque", ab = 50 }]
+
+[[kategorie]]
+id = "superellipse"
+gruppe = "form"
+de = "Eckig-rund"
+en = "Superellipse"
+worte = ["quadratisch", "squarish"]
+wenn = [{ stichwort = "/Sans/Superellipse", ab = 50 }]
+
+[[kategorie]]
+id = "gemeisselt"
+gruppe = "form"
+de = "Gemeißelt"
+en = "Glyphic"
+worte = ["inschrift", "lapidar", "stein", "incised"]
+wenn = [{ stichwort = "/Sans/Glyphic", ab = 50 }]
+
+[[kategorie]]
+id = "renaissance"
+gruppe = "form"
+de = "Renaissance-Antiqua"
+en = "Old style"
+worte = ["garamond", "garalde", "mediäval", "oldstyle"]
+wenn = [{ stichwort = "/Serif/Old Style Garalde", ab = 50 }]
+
+[[kategorie]]
+id = "barock"
+gruppe = "form"
+de = "Barock-Antiqua"
+en = "Transitional"
+worte = ["times", "baskerville", "übergangsantiqua"]
+wenn = [{ stichwort = "/Serif/Transitional", ab = 50 }, { stichwort = "/Serif/Scotch", ab = 50 }]
+
+[[kategorie]]
+id = "klassizistisch"
+gruppe = "form"
+de = "Klassizistische Antiqua"
+en = "Didone"
+worte = ["bodoni", "didot", "modern serif", "kontrastreich", "high contrast"]
+wenn = [{ stichwort = "/Serif/Didone", ab = 50 }, { stichwort = "/Serif/Modern", ab = 50 }, { stichwort = "/Serif/Fat Face", ab = 50 }]
+
+[[kategorie]]
+id = "clarendon"
+gruppe = "form"
+de = "Clarendon"
+en = "Clarendon"
+wenn = [{ stichwort = "/Slab/Clarendon", ab = 50 }]
+
+[[kategorie]]
+id = "formelle-schreibschrift"
+gruppe = "form"
+de = "Schönschrift"
+en = "Formal script"
+worte = ["anglaise", "englische schreibschrift", "copperplate", "geschwungen", "verschnörkelt", "schnörkel", "swash"]
+wenn = [{ stichwort = "/Script/Formal", ab = 50 }]
+
+[[kategorie]]
+id = "lockere-schreibschrift"
+gruppe = "form"
+de = "Lockere Schreibschrift"
+en = "Informal script"
+worte = ["notiz", "note", "locker", "casual"]
+wenn = [{ stichwort = "/Script/Informal", ab = 50 }]
+
+[[kategorie]]
+id = "druckbuchstaben"
+gruppe = "form"
+de = "Druckbuchstaben von Hand"
+en = "Upright script"
+worte = ["handdruck", "handprinted"]
+wenn = [{ stichwort = "/Script/Upright Script", ab = 50 }]
+
+[[kategorie]]
+id = "schmal"
+gruppe = "form"
+de = "Schmal"
+en = "Condensed"
+worte = ["eng", "narrow", "compressed", "platzsparend"]
+wenn = [{ name = '\b(Condensed|SemiCondensed|ExtraCondensed|Narrow|Compressed)\b', wert = 100 }, { breite_bis = 0.8, nicht_art = "HANDWRITING" }]
+
+[[kategorie]]
+id = "breit"
+gruppe = "form"
+de = "Breit"
+en = "Wide"
+worte = ["weit", "extended", "expanded"]
+wenn = [{ name = '\b(Expanded|SemiExpanded|Extended|Wide|Giga|Mega|Peta|Tera|Zetta)\b', wert = 100 }, { breite_ab = 1.45, nicht_art = "HANDWRITING" }]
+
+[[kategorie]]
+id = "sehr-fett"
+gruppe = "form"
+de = "Sehr fett"
+en = "Heavy"
+worte = ["fett", "dick", "bold", "black", "ultra", "wuchtig"]
+wenn = [{ staerke_ab = 900 }, { einzige_ab = 800, wert = 100 }, { name = '\b(Black|Ultra|Fat|Heavy)\b', wert = 100 }, { stichwort = "/Serif/Fat Face", ab = 50 }]
+
+[[kategorie]]
+id = "sehr-duenn"
+gruppe = "form"
+de = "Sehr dünn"
+en = "Thin"
+worte = ["dünn", "fein", "hairline", "light", "leicht", "zart"]
+wenn = [{ staerke_bis = 100 }, { name = '\b(Thin|Hairline)\b', wert = 100 }]
+
+[[kategorie]]
+id = "pinsel"
+gruppe = "form"
+de = "Pinsel"
+en = "Brush"
+worte = ["gemalt", "pinselschrift", "painted", "tusche"]
+wenn = [{ stichwort = "/Theme/Brush", ab = 50 }, { name = '\bBrush\b' }]
+
+[[kategorie]]
+id = "pixel"
+gruppe = "form"
+de = "Pixel"
+en = "Pixel"
+worte = ["bitmap", "8bit", "8-bit", "raster", "punktmatrix", "dot matrix"]
+wenn = [{ stichwort = "/Theme/Pixel", ab = 50 }, { name = '\b(Pixel|Pixelify|Bitcount|Dotted|DotGothic16)\b' }]
+
+[[kategorie]]
+id = "schablone"
+gruppe = "form"
+de = "Schablone"
+en = "Stencil"
+worte = ["militär", "military", "kiste"]
+wenn = [{ stichwort = "/Theme/Stencil", ab = 50 }, { name = '\bStencil\b', wert = 100 }]
+
+[[kategorie]]
+id = "kontur"
+gruppe = "form"
+de = "Kontur"
+en = "Outline"
+worte = ["umriss", "hohl", "inline", "outline", "ausmalen", "coloring"]
+wenn = [{ stichwort = "/Theme/Inline", ab = 50 }, { name = '\b(Outline|Inline|Hollow)\b', wert = 100 }]
+
+[[kategorie]]
+id = "schattiert"
+gruppe = "form"
+de = "Schattiert"
+en = "Shaded"
+worte = ["schatten", "shadow", "3d", "plastisch"]
+wenn = [{ stichwort = "/Theme/Shaded", ab = 50 }, { name = '\b(Shadow|Shade|3D|Isometric)\b' }]
+
+[[kategorie]]
+id = "blasig"
+gruppe = "form"
+de = "Blasig"
+en = "Blobby"
+worte = ["bubble", "blase", "tropfen", "wolke"]
+wenn = [{ stichwort = "/Theme/Blobby", ab = 50 }, { name = '\bBubbles?\b' }]
+
+[[kategorie]]
+id = "verwittert"
+gruppe = "form"
+de = "Verwittert"
+en = "Distressed"
+worte = ["abgenutzt", "alt", "grunge", "kaputt", "schmutzig"]
+wenn = [{ stichwort = "/Theme/Distressed", ab = 50 }]
+
+[[kategorie]]
+id = "fraktur"
+gruppe = "form"
+de = "Fraktur"
+en = "Blackletter"
+worte = ["gebrochene schrift", "altdeutsch", "gotisch", "gothic", "textura", "sütterlin"]
+wenn = [{ stichwort = "/Theme/Blackletter", ab = 50 }, { name = '\b(Fraktur|UnifrakturCook|UnifrakturMaguntia)\b', wert = 100 }]
+
+[[kategorie]]
+id = "farbig"
+gruppe = "form"
+de = "Mehrfarbig"
+en = "Color font"
+worte = ["bunt", "farbe", "farbschrift", "colour", "colorful"]
+wenn = [{ name = '\b(Color|Spice)\b', wert = 100 }]
+
+# --- Stimmung ----------------------------------------------------------------------------------------------------------
+
+[[kategorie]]
+id = "ruhig"
+gruppe = "stimmung"
+de = "Ruhig"
+en = "Calm"
+worte = ["gelassen", "entspannt", "still", "sanft", "relaxed", "quiet"]
+wenn = [{ stichwort = "/Expressive/Calm", ab = 60 }]
+
+[[kategorie]]
+id = "sachlich"
+gruppe = "stimmung"
+de = "Sachlich"
+en = "Business"
+worte = ["seriös", "geschäftlich", "nüchtern", "büro", "firma", "professionell", "professional", "corporate"]
+wenn = [{ stichwort = "/Expressive/Business", ab = 60 }]
+
+[[kategorie]]
+id = "kompetent"
+gruppe = "stimmung"
+de = "Kompetent"
+en = "Competent"
+worte = ["zuverlässig", "klar", "reliable", "vertrauenswürdig"]
+wenn = [{ stichwort = "/Expressive/Competent", ab = 70 }]
+
+[[kategorie]]
+id = "ehrlich"
+gruppe = "stimmung"
+de = "Ehrlich"
+en = "Sincere"
+worte = ["aufrichtig", "bodenständig", "warm", "herzlich", "honest"]
+wenn = [{ stichwort = "/Expressive/Sincere", ab = 70 }]
+
+[[kategorie]]
+id = "elegant"
+gruppe = "stimmung"
+de = "Elegant"
+en = "Sophisticated"
+worte = ["edel", "vornehm", "fein", "luxus", "luxury", "stilvoll", "mode", "fashion"]
+wenn = [{ stichwort = "/Expressive/Sophisticated", ab = 60 }]
+
+[[kategorie]]
+id = "verziert"
+gruppe = "stimmung"
+de = "Verziert"
+en = "Fancy"
+worte = ["festlich", "prunkvoll", "ornament", "romantisch", "romantic"]
+wenn = [{ stichwort = "/Expressive/Fancy", ab = 60 }]
+
+[[kategorie]]
+id = "verspielt"
+gruppe = "stimmung"
+de = "Verspielt"
+en = "Playful"
+worte = ["spielerisch", "spiel", "fun", "spaß", "lustig"]
+wenn = [{ stichwort = "/Expressive/Playful", ab = 60 }]
+
+[[kategorie]]
+id = "froehlich"
+gruppe = "stimmung"
+de = "Fröhlich"
+en = "Happy"
+worte = ["heiter", "glücklich", "freundlich", "cheerful", "friendly"]
+wenn = [{ stichwort = "/Expressive/Happy", ab = 60 }]
+
+[[kategorie]]
+id = "niedlich"
+gruppe = "stimmung"
+de = "Niedlich"
+en = "Cute"
+worte = ["süß", "putzig", "knuffig", "kawaii"]
+wenn = [{ stichwort = "/Expressive/Cute", ab = 60 }]
+
+[[kategorie]]
+id = "kindlich"
+gruppe = "stimmung"
+de = "Kindlich"
+en = "Childlike"
+worte = ["kind", "kinder", "kids", "children"]
+wenn = [{ stichwort = "/Expressive/Childlike", ab = 60 }]
+
+[[kategorie]]
+id = "aufgeregt"
+gruppe = "stimmung"
+de = "Aufgeregt"
+en = "Excited"
+worte = ["begeistert", "wild", "energisch"]
+wenn = [{ stichwort = "/Expressive/Excited", ab = 60 }]
+
+[[kategorie]]
+id = "dynamisch"
+gruppe = "stimmung"
+de = "Dynamisch"
+en = "Active"
+worte = ["sportlich", "sport", "schnell", "bewegt", "energie", "speed"]
+wenn = [{ stichwort = "/Expressive/Active", ab = 60 }]
+
+[[kategorie]]
+id = "laut"
+gruppe = "stimmung"
+de = "Laut"
+en = "Loud"
+worte = ["auffällig", "kräftig", "knallig", "schreiend", "strong"]
+wenn = [{ stichwort = "/Expressive/Loud", ab = 70 }]
+
+[[kategorie]]
+id = "rau"
+gruppe = "stimmung"
+de = "Rau"
+en = "Rugged"
+worte = ["robust", "kantig", "derb", "rough", "abenteuer", "outdoor"]
+wenn = [{ stichwort = "/Expressive/Rugged", ab = 70 }]
+
+[[kategorie]]
+id = "streng"
+gruppe = "stimmung"
+de = "Streng"
+en = "Stiff"
+worte = ["steif", "formal", "starr", "rigid"]
+wenn = [{ stichwort = "/Expressive/Stiff", ab = 70 }]
+
+[[kategorie]]
+id = "eigenwillig"
+gruppe = "stimmung"
+de = "Eigenwillig"
+en = "Awkward"
+worte = ["ungelenk", "schrullig", "quirky", "seltsam"]
+wenn = [{ stichwort = "/Expressive/Awkward", ab = 70 }]
+
+[[kategorie]]
+id = "skurril"
+gruppe = "stimmung"
+de = "Skurril"
+en = "Wacky"
+worte = ["verrückt", "schräg", "crazy", "weird"]
+wenn = [{ stichwort = "/Theme/Wacky", ab = 50 }]
+
+[[kategorie]]
+id = "kuenstlerisch"
+gruppe = "stimmung"
+de = "Künstlerisch"
+en = "Artistic"
+worte = ["kunst", "kreativ", "art", "creative"]
+wenn = [{ stichwort = "/Expressive/Artistic", ab = 60 }]
+
+[[kategorie]]
+id = "innovativ"
+gruppe = "stimmung"
+de = "Innovativ"
+en = "Innovative"
+worte = ["neuartig", "experimentell", "experimental", "modern"]
+wenn = [{ stichwort = "/Expressive/Innovative", ab = 60 }]
+
+[[kategorie]]
+id = "futuristisch"
+gruppe = "stimmung"
+de = "Futuristisch"
+en = "Futuristic"
+worte = ["zukunft", "scifi", "sci-fi", "science fiction", "weltraum", "space", "future"]
+wenn = [{ stichwort = "/Expressive/Futuristic", ab = 60 }]
+
+[[kategorie]]
+id = "techno"
+gruppe = "stimmung"
+de = "Techno"
+en = "Techno"
+worte = ["technik", "technisch", "digital", "computer", "roboter", "maschine", "tech"]
+wenn = [{ stichwort = "/Theme/Techno", ab = 50 }]
+
+[[kategorie]]
+id = "retro"
+gruppe = "stimmung"
+de = "Retro"
+en = "Vintage"
+worte = ["nostalgisch", "altmodisch", "antik", "historisch", "oldschool"]
+wenn = [{ stichwort = "/Expressive/Vintage", ab = 60 }]
+
+[[kategorie]]
+id = "mittelalter"
+gruppe = "stimmung"
+de = "Mittelalter"
+en = "Medieval"
+worte = ["ritter", "burg", "fantasy", "wikinger", "uncial", "unziale", "celtic", "keltisch"]
+wenn = [{ stichwort = "/Theme/Medieval", ab = 50 }]
+
+[[kategorie]]
+id = "art-deco"
+gruppe = "stimmung"
+de = "Art Déco"
+en = "Art Deco"
+worte = ["art deco", "zwanziger jahre", "1920er", "20er", "gatsby"]
+wenn = [{ stichwort = "/Theme/Art Deco", ab = 50 }]
+
+[[kategorie]]
+id = "jugendstil"
+gruppe = "stimmung"
+de = "Jugendstil"
+en = "Art Nouveau"
+worte = ["1900", "floral"]
+wenn = [{ stichwort = "/Theme/Art Nouveau", ab = 50 }]
+
+[[kategorie]]
+id = "western"
+gruppe = "stimmung"
+de = "Western"
+en = "Western"
+worte = ["cowboy", "saloon", "wilder westen", "holzbuchstaben", "woodtype", "tuscan", "wanted"]
+wenn = [{ stichwort = "/Theme/Tuscan", ab = 50 }, { stichwort = "/Theme/Woodtype", ab = 50 }]
+
+# --- Einsatz -----------------------------------------------------------------------------------------------------------
+
+[[kategorie]]
+id = "fliesstext"
+gruppe = "einsatz"
+de = "Fließtext"
+en = "Body text"
+worte = ["lesetext", "mengentext", "buch", "book", "lesen", "reading", "text", "roman", "artikel"]
+wenn = [{ art = "SERIF", nicht_art = "DISPLAY", dabei = 400 }, { art = "SANS_SERIF", nicht_art = "DISPLAY", dabei = 400 }, { stichwort = "/Purpose/Easy Reading", ab = 50 }]
+
+[[kategorie]]
+id = "ueberschrift"
+gruppe = "einsatz"
+de = "Überschrift"
+en = "Headline"
+worte = ["titel", "schlagzeile", "headlines", "heading", "title", "überschriften"]
+wenn = [{ art = "DISPLAY", wert = 90 }, { klasse = "DISPLAY" }, { einzige_ab = 600, nicht_art = "HANDWRITING" }, { stichwort = "/Expressive/Loud", ab = 70 }, { nicht_dabei = 400, wert = 70 }]
+
+[[kategorie]]
+id = "plakat"
+gruppe = "einsatz"
+de = "Plakat"
+en = "Poster"
+worte = ["poster", "flyer", "banner", "werbung", "schild", "aushang"]
+wenn = [{ art = "DISPLAY", stichwort = "/Expressive/Loud", ab = 70 }, { stichwort = "/Expressive/Loud", ab = 85 }, { art = "DISPLAY", einzige_ab = 700 }]
+
+[[kategorie]]
+id = "oberflaeche"
+gruppe = "einsatz"
+de = "Oberfläche"
+en = "User interface"
+worte = ["ui", "app", "web", "webseite", "website", "interface", "bildschirm", "screen", "dashboard", "menü"]
+wenn = [{ art = "SANS_SERIF", nicht_art = "DISPLAY", schnitte_ab = 4, stichwort = "/Expressive/Competent", ab = 50 }, { art = "SANS_SERIF", nicht_art = "DISPLAY", schnitte_ab = 4, stichwort = "/Expressive/Business", ab = 60 }, { name = '\bUI\b', wert = 100 }]
+
+[[kategorie]]
+id = "code"
+gruppe = "einsatz"
+de = "Code"
+en = "Code"
+worte = ["programmieren", "programming", "terminal", "konsole", "entwickler", "quelltext", "editor", "coding"]
+wenn = [{ art = "MONOSPACE", wert = 90 }, { klasse = "MONOSPACE", nicht_art = "DISPLAY" }]
+
+[[kategorie]]
+id = "notiz"
+gruppe = "einsatz"
+de = "Notiz"
+en = "Note"
+worte = ["notizen", "zettel", "tafel", "brief", "letter", "tagebuch", "diary", "randbemerkung"]
+wenn = [{ art = "HANDWRITING", wert = 60 }, { stichwort = "/Script/Informal", ab = 50 }]
+
+[[kategorie]]
+id = "einladung"
+gruppe = "einsatz"
+de = "Einladung"
+en = "Invitation"
+worte = ["hochzeit", "wedding", "karte", "grußkarte", "taufe", "urkunde", "certificate", "greeting card"]
+wenn = [{ stichwort = "/Script/Formal", ab = 50 }, { stichwort = "/Expressive/Fancy", ab = 70 }, { stichwort = "/Expressive/Sophisticated", ab = 70 }]
+
+[[kategorie]]
+id = "kinderbuch"
+gruppe = "einsatz"
+de = "Kinderbuch"
+en = "Children's book"
+worte = ["kinderbücher", "märchen", "fairy tale", "bilderbuch", "kindergarten", "kita", "geschichte"]
+wenn = [{ stichwort = "/Expressive/Childlike", ab = 70 }, { stichwort = "/Expressive/Cute", ab = 70 }]
+
+[[kategorie]]
+id = "schule"
+gruppe = "einsatz"
+de = "Schule"
+en = "Learn to write"
+worte = ["schreiben lernen", "grundschule", "school", "lernen", "erstklässler", "ausgangsschrift", "lineatur", "unterricht"]
+wenn = [{ stichwort = "/Purpose/Learn To Write", ab = 50 }, { name = '^(Playwrite|Edu)\b', wert = 100 }]
+
+[[kategorie]]
+id = "leicht-lesbar"
+gruppe = "einsatz"
+de = "Leicht lesbar"
+en = "Easy reading"
+worte = ["barrierefrei", "accessible", "legasthenie", "dyslexia", "lesbarkeit", "legible", "sehschwäche"]
+wenn = [{ stichwort = "/Purpose/Easy Reading", ab = 50 }, { name = '\b(Atkinson|Lexend|Hyperlegible)\b', wert = 100 }]
+
+[[kategorie]]
+id = "logo"
+gruppe = "einsatz"
+de = "Logo"
+en = "Logo"
+worte = ["marke", "brand", "branding", "wortmarke"]
+wenn = [{ stichwort = "/Expressive/Innovative", ab = 70 }, { art = "DISPLAY", stichwort = "/Expressive/Artistic", ab = 60 }, { art = "DISPLAY", stichwort = "/Expressive/Sophisticated", ab = 50 }]
+
+[[kategorie]]
+id = "symbole"
+gruppe = "einsatz"
+de = "Symbole"
+en = "Symbols"
+worte = ["icons", "emoji", "piktogramme"]
+wenn = [{ klasse = "SYMBOLS", wert = 100 }, { stichwort = "/Special use/Symbols", ab = 50 }, { name = '(?i)\b(emoji|symbols?|icons)\b', wert = 100 }]
+
+[[kategorie]]
+id = "strichcode"
+gruppe = "einsatz"
+de = "Strichcode"
+en = "Barcode"
+worte = ["ean", "scanner", "etikett"]
+wenn = [{ stichwort = "/Special use/Barcode", ab = 50 }, { name = '\bBarcode\b', wert = 100 }]
+
+[[kategorie]]
+id = "schwaerzung"
+gruppe = "einsatz"
+de = "Schwärzung und Platzhalter"
+en = "Redaction and placeholder"
+worte = ["blindtext", "geschwärzt", "redacted", "platzhalter", "leer", "blank", "skeleton"]
+wenn = [{ stichwort = "/Special use/Redaction", ab = 50 }, { name = '\b(Redacted|Blank|Flow (Block|Circular|Rounded))\b', wert = 100 }]
+
+[[kategorie]]
+id = "mathematik"
+gruppe = "einsatz"
+de = "Mathematik"
+en = "Math"
+worte = ["formel", "formeln", "wissenschaft", "science", "equation"]
+wenn = [{ name = '\b(Math|jsMath)\b', wert = 100 }]
+
+# --- Anlass ------------------------------------------------------------------------------------------------------------
+
+[[kategorie]]
+id = "weihnachten"
+gruppe = "anlass"
+de = "Weihnachten"
+en = "Christmas"
+worte = ["advent", "nikolaus", "xmas", "winter"]
+wenn = [{ stichwort = "/Seasonal/Christmas", ab = 50 }]
+
+[[kategorie]]
+id = "halloween"
+gruppe = "anlass"
+de = "Halloween"
+en = "Halloween"
+worte = ["grusel", "gruselig", "horror", "spooky", "geist", "blut", "creepy"]
+wenn = [{ stichwort = "/Seasonal/Halloween", ab = 50 }]
+
+[[kategorie]]
+id = "valentinstag"
+gruppe = "anlass"
+de = "Valentinstag"
+en = "Valentine's Day"
+worte = ["valentine", "valentines", "liebe", "love", "herz"]
+wenn = [{ stichwort = "/Seasonal/Valentine's Day", ab = 50 }]
+
+[[kategorie]]
+id = "chanukka"
+gruppe = "anlass"
+de = "Chanukka"
+en = "Hanukkah"
+wenn = [{ stichwort = "/Seasonal/Hanukkah", ab = 50 }]
+
+[[kategorie]]
+id = "diwali"
+gruppe = "anlass"
+de = "Diwali"
+en = "Diwali"
+wenn = [{ stichwort = "/Seasonal/Diwali", ab = 50 }]
+
+[[kategorie]]
+id = "holi"
+gruppe = "anlass"
+de = "Holi"
+en = "Holi"
+wenn = [{ stichwort = "/Seasonal/Holi", ab = 50 }]
+
+[[kategorie]]
+id = "kwanzaa"
+gruppe = "anlass"
+de = "Kwanzaa"
+en = "Kwanzaa"
+wenn = [{ stichwort = "/Seasonal/Kwanzaa", ab = 50 }]
+
+[[kategorie]]
+id = "mondneujahr"
+gruppe = "anlass"
+de = "Mondneujahr"
+en = "Lunar New Year"
+worte = ["chinesisches neujahr", "chinese new year"]
+wenn = [{ stichwort = "/Seasonal/Lunar New Year", ab = 50 }]
+
+# --- Beliebtheit und Verbreitung: nach echten Zahlen, siehe sammlung/nutzung.py ---
+
+[[gruppe]]
+id = "beliebtheit"
+de = "Beliebtheit"
+en = "Popularity"
+
+[[gruppe]]
+id = "verbreitung"
+de = "Verbreitung"
+en = "Usage"
+
+[[kategorie]]
+id = "sehr-beliebt"
+gruppe = "beliebtheit"
+de = "Sehr beliebt"
+en = "Very popular"
+worte = ["beliebt", "beliebteste", "popular", "top", "gefragt"]
+rang_ab = 1
+rang_bis = 100
+rang_wert = 100
+
+[[kategorie]]
+id = "beliebt"
+gruppe = "beliebtheit"
+de = "Beliebt"
+en = "Popular"
+worte = ["gefragt"]
+rang_ab = 101
+rang_bis = 500
+rang_wert = 80
+
+[[kategorie]]
+id = "weniger-bekannt"
+gruppe = "beliebtheit"
+de = "Weniger bekannt"
+en = "Lesser known"
+worte = ["unbekannt", "unknown"]
+rang_ab = 501
+rang_bis = 1200
+rang_wert = 50
+
+[[kategorie]]
+id = "geheimtipp"
+gruppe = "beliebtheit"
+de = "Geheimtipp"
+en = "Hidden gem"
+worte = ["unbekannt", "unknown"]
+rang_ab = 1201
+rang_wert = 25
+
+[[kategorie]]
+id = "sehr-verbreitet"
+gruppe = "verbreitung"
+de = "Sehr verbreitet"
+en = "Very common"
+worte = ["verbreitet", "häufig", "common", "überall"]
+rang_ab = 1
+rang_bis = 100
+rang_wert = 100
+
+[[kategorie]]
+id = "verbreitet"
+gruppe = "verbreitung"
+de = "Verbreitet"
+en = "Common"
+worte = ["häufig"]
+rang_ab = 101
+rang_bis = 500
+rang_wert = 80
+
+[[kategorie]]
+id = "maessig-verbreitet"
+gruppe = "verbreitung"
+de = "Mäßig verbreitet"
+en = "Less common"
+worte = []
+rang_ab = 501
+rang_bis = 1200
+rang_wert = 50
+
+[[kategorie]]
+id = "selten"
+gruppe = "verbreitung"
+de = "Selten"
+en = "Rare"
+worte = ["ungewöhnlich", "rare", "unverbraucht"]
+rang_ab = 1201
+rang_wert = 25

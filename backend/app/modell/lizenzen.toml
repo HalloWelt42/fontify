@@ -1,0 +1,25 @@
+# Die Lizenzen der Schriften, kurz erklärt. Es gilt immer der Originaltext; die Kurzfassung ersetzt ihn nicht.
+
+[ofl]
+name = "SIL Open Font License 1.1"
+spdx = "OFL-1.1"
+adresse = "https://openfontlicense.org"
+kommerziell = true
+de = { erlaubt = ["Privat und kommerziell nutzen", "In Webseiten, Dokumente und Programme einbetten", "Verändern und weitergeben"], bedingungen = ["Lizenztext und Urheber beim Weitergeben der Schrift beilegen", "Verändertes bleibt unter derselben Lizenz", "Reservierte Namen nicht für veränderte Fassungen verwenden"], verboten = ["Die Schrift einzeln verkaufen"] }
+en = { erlaubt = ["Use privately and commercially", "Embed in websites, documents and software", "Modify and redistribute"], bedingungen = ["Include licence text and copyright notice when redistributing the font", "Modified versions stay under the same licence", "Do not use reserved names for modified versions"], verboten = ["Sell the font on its own"] }
+
+[apache]
+name = "Apache License 2.0"
+spdx = "Apache-2.0"
+adresse = "https://www.apache.org/licenses/LICENSE-2.0"
+kommerziell = true
+de = { erlaubt = ["Privat und kommerziell nutzen", "In Webseiten, Dokumente und Programme einbetten", "Verändern und weitergeben"], bedingungen = ["Lizenztext und Urheber beim Weitergeben beilegen", "Änderungen kenntlich machen"], verboten = ["Namen und Zeichen der Urheber als eigene Marke verwenden"] }
+en = { erlaubt = ["Use privately and commercially", "Embed in websites, documents and software", "Modify and redistribute"], bedingungen = ["Include licence text and copyright notice when redistributing", "State your changes"], verboten = ["Use names and marks of the authors as your own"] }
+
+[ufl]
+name = "Ubuntu Font Licence 1.0"
+spdx = "LicenseRef-UFL-1.0"
+adresse = "https://ubuntu.com/legal/font-licence"
+kommerziell = true
+de = { erlaubt = ["Privat und kommerziell nutzen", "In Webseiten, Dokumente und Programme einbetten", "Verändern und weitergeben"], bedingungen = ["Lizenztext und Urheber beim Weitergeben der Schrift beilegen", "Verändertes bleibt unter derselben Lizenz", "Stark veränderte Fassungen brauchen einen neuen Namen"], verboten = [] }
+en = { erlaubt = ["Use privately and commercially", "Embed in websites, documents and software", "Modify and redistribute"], bedingungen = ["Include licence text and copyright notice when redistributing the font", "Modified versions stay under the same licence", "Substantially changed versions need a new name"], verboten = [] }

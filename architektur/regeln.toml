@@ -1,0 +1,40 @@
+# Harte Architekturregeln von Fontify. Geprüft vor jedem Commit und beim Ausrollen (python -m appkern.werkzeuge regeln).
+
+[freigabe]
+pinnwand = "https://pinnwand.pi5.lan/api/v1"
+schluessel = "~/.config/pinnwand/helfer.schluessel"
+stichwort = "Ausnahme freigegeben"
+
+[[regel]]
+kennung = "F1"
+titel = "Schichten des Backends"
+art = "schichten"
+warum = "Sammlung, Einordnung, Katalog und Ausgabe kennen den Ablauf und die Schnittstelle nicht. So lässt sich jede Quelle austauschen und jede Schicht für sich prüfen."
+dateien = ["backend/app/**"]
+schichten = [
+  { name = "schnittstelle", dateien = ["backend/app/main.py", "backend/app/api.py", "backend/app/offen.py"] },
+  { name = "ablauf", dateien = ["backend/app/ablauf/**"] },
+  { name = "katalog", dateien = ["backend/app/katalog/**"] },
+  { name = "ausgabe", dateien = ["backend/app/ausgabe/**"] },
+  { name = "einordnung", dateien = ["backend/app/einordnung/**"] },
+  { name = "sammlung", dateien = ["backend/app/sammlung/**"] },
+  { name = "modell", dateien = ["backend/app/modell/**", "backend/app/einstellungen.py", "backend/app/fassung.py"] },
+]
+erlaubt = { schnittstelle = ["ablauf", "katalog", "ausgabe", "modell"], ablauf = ["katalog", "einordnung", "sammlung", "modell"], katalog = ["einordnung", "modell"], ausgabe = ["sammlung", "modell"], einordnung = ["modell"], sammlung = ["modell"] }
+
+[[regel]]
+kennung = "F2"
+titel = "SQL nur im Bestand und bei den eigenen Daten"
+art = "verboten"
+warum = "Der Suchindex (jederzeit neu erzeugbar) und das Eigene des Nutzers haben je genau eine Stelle, die ihr Schema kennt."
+dateien = ["backend/app/**"]
+ausser = ["backend/app/katalog/bestand.py", "backend/app/ablauf/eigenes.py"]
+muster = '(?i)\b(SELECT\s+.+\s+FROM|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|CREATE\s+TABLE)\b'
+
+[[regel]]
+kennung = "F3"
+titel = "Die Sammlung wird nie verändert"
+art = "verboten"
+warum = "Der Ordner der Sammlung ist ein unveränderter Klon und gehört nicht Fontify."
+dateien = ["backend/app/sammlung/**", "backend/app/ablauf/**"]
+muster = '\.(write_text|write_bytes|unlink|rename|replace_with|mkdir|rmdir|touch)\('

@@ -1,0 +1,20 @@
+# Gewichte und Wörter der Suche.
+
+# Wörter, die nichts eingrenzen und deshalb übergangen werden
+fuellworte = ["schrift", "schriften", "schriftart", "schriftarten", "font", "fonts", "typeface", "für", "und", "mit", "eine",
+  "ein", "einen", "der", "die", "das", "im", "in", "zum", "zur", "for", "and", "with", "the", "a", "an", "suche", "etwas"]
+# fallen am Ende eines Wortes weg ("Weihnachtsschrift" sucht nach Weihnacht)
+anhaengsel = ["schriftarten", "schriftart", "schriften", "schrift", "fonts", "font"]
+# Endungen, die beim Vergleich wegfallen ("verspielte" findet "verspielt")
+endungen = ["en", "er", "es", "em", "e", "s", "n"]
+stamm_mindestens = 4                         # so lang bleibt ein Wort nach dem Kürzen mindestens
+teilwort_mindestens = 5                      # ab dieser Länge gilt ein Wort auch als Teil einer Zusammensetzung
+
+[punkte]
+ganzer_name = 1000                           # die ganze Eingabe ist der Name
+name_beginnt = 500                           # der Name beginnt mit der ganzen Eingabe
+wort_im_namen = 300                          # ein Wort des Namens beginnt so
+sprache = 150
+gestalter = 120
+kategorie = 100                              # dazu kommt, wie stark die Kategorie zutrifft (1 bis 100)
+beschreibung = 20
