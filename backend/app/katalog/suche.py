@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from typing import Literal
 from urllib.parse import unquote_plus
 
@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from app.einordnung.ordner import Regelwerk
 from app.modell.schrift import Einordnung, Familie, Rang
+from app.modell.suche import Bedeutung
 
 from .bestand import BESCHREIBUNG, GESTALTER, Bestand
 from .wortschatz import Begriff, Suchregeln, Wortschatz, worte
@@ -37,6 +38,7 @@ class Anfrage(BaseModel):
     meine: Meine = ""                        # nur Favoriten oder nur eigene Schriften
     sortierung: Sortierung = "passend"
     umgekehrt: bool = False
+    bedeutung: Bedeutung = ""
     ab: int = Field(0, ge=0)
     anzahl: int = Field(60, ge=1, le=HOECHSTENS)
 
@@ -72,6 +74,9 @@ class Ergebnis(BaseModel):
     je_meine: dict[str, int] = {}            # Zahl der Favoriten und eigenen Schriften, unabhängig von der Suche
     je_kategorie: dict[str, int] = {}        # Zahl der Treffer je Kategorie, über alle Treffer
     vorschlaege: list[str] = []
+    woertlich: int = 0                       # so viele Treffer passen wörtlich; danach folgen die ähnlichen
+    begriffe: list[str] = []                 # Kategorien, in die das Sprachmodell die Eingabe übersetzt hat
+    hinweis: str = ""                        # warum die semantische Suche gerade nichts beiträgt
     sprung: dict[str, int] = {}              # nach Namen sortiert: je Anfangsbuchstabe die Stelle des ersten Treffers
 
 
@@ -117,11 +122,13 @@ class Suche:
 
     # --- Suchen -------------------------------------------------------------------------------------------------------
 
-    async def suchen(self, anfrage: Anfrage) -> Ergebnis:
+    async def suchen(self, anfrage: Anfrage, aehnliche: Sequence[int] = ()) -> Ergebnis:
+        """`aehnliche`: Schriften, die dem Sinn nach passen, die nächsten zuerst. Sie folgen den wörtlichen Treffern."""
         anfrage = anfrage.model_copy(update={"q": aus_adresse(anfrage.q)})
         begriffe = self._wortschatz.verstehen(anfrage.q)
         je_begriff = [await self._punkte(b) for b in begriffe]
-        punkte = dict.fromkeys(await self._gefiltert(anfrage), 0)
+        gefiltert = await self._gefiltert(anfrage)
+        punkte = dict.fromkeys(gefiltert, 0)
         verstanden = []
         for b, je_familie in zip(begriffe, je_begriff, strict=True):
             verstanden.append(Verstanden(text=b.text, kategorien=sorted(b.bedeutung.kategorien),
@@ -131,14 +138,26 @@ class Suche:
         folge = self._sortiert(punkte, anfrage.sortierung)
         if anfrage.umgekehrt:
             folge.reverse()
+        sprung, woertlich = self._sprung(folge) if anfrage.sortierung == "name" else {}, len(folge)
+        folge += [n for n in aehnliche if n in gefiltert and n not in punkte]
         return Ergebnis(
-            gesamt=len(folge), verstanden=verstanden,
-            treffer=[self._treffer(n, punkte[n]) for n in folge[anfrage.ab:anfrage.ab + anfrage.anzahl]],
-            sprung=self._sprung(folge) if anfrage.sortierung == "name" else {},
+            gesamt=len(folge), woertlich=woertlich, verstanden=verstanden, sprung=sprung,
+            treffer=[self._treffer(n, punkte.get(n, 0)) for n in folge[anfrage.ab:anfrage.ab + anfrage.anzahl]],
             je_meine={"favorit": len(self.favoriten & self.nummern.keys()), "eigen": sum(f.eigen is not None for f in self.familien.values())},
             je_kategorie=await self._je_kategorie(anfrage, set(folge), je_begriff),
             vorschlaege=[] if folge or not begriffe else
             self._wortschatz.aehnliche(anfrage.q, (f.name for f in self.familien.values())))
+
+    def nach_kategorien(self, kategorien: Sequence[str], hoechstens: int) -> list[int]:
+        """Schriften, auf die mindestens die Hälfte der Kategorien zutrifft; die erste zählt am meisten, bei Gleichstand
+        kommt Beliebtes zuerst."""
+        gewicht = {k: 1 - 0.15 * i for i, k in enumerate(kategorien)}
+        punkte: dict[int, float] = {}
+        for n, einordnung in self.einordnungen.items():
+            passend = [e for e in einordnung if e.kategorie in gewicht]
+            if passend and len(passend) * 2 >= len(gewicht):
+                punkte[n] = round(sum(gewicht[e.kategorie] * (1 + e.wert / 100) for e in passend), 1)
+        return sorted(punkte, key=lambda n: (-punkte[n], self._rang(n).beliebtheit or float("inf")))[:hoechstens]
 
     async def _je_kategorie(self, a: Anfrage, folge: set[int], je_begriff: list[dict[int, int]]) -> dict[str, int]:
         """Was eine Kategorie ergäbe. Innerhalb einer Gruppe gilt "oder", deshalb zählt sie ohne ihre eigene Auswahl."""

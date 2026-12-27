@@ -8,6 +8,7 @@
   import { groesse, zahl } from "$lib/format";
   import { ausblenden, gruppenLaden, lizenzenLaden, schrift, schriften, stamm, vergessen } from "$lib/listen.svelte";
   import Anfasser from "$lib/teile/Anfasser.svelte";
+  import Beschreibung from "$lib/teile/Beschreibung.svelte";
   import Einbinden from "$lib/teile/Einbinden.svelte";
   import Kategorien from "$lib/teile/Kategorien.svelte";
   import Lizenzangabe from "$lib/teile/Lizenzangabe.svelte";
@@ -88,6 +89,7 @@
       <div class="skopf"><a class="kn nur" href="/schriften" title="Zurück" aria-label="Zurück" onclick={(e) => { if (history.length > 1) { e.preventDefault(); history.back(); } }}><i class="fa-solid fa-arrow-left"></i></a><h1>{f.name}</h1><span class="unter">{f.gestalter}</span><Stern {kennung} an={s.favorit} ongeaendert={frisch} /></div>
       <div class="rollen seite">
       <div class="gross" style:font-family={familie}>{telefon.current ? "Herbstfest" : ansicht.probetext.length > 22 ? "Herbstfest im Garten" : ansicht.probetext || f.name}</div>
+      {#if f.beschreibung}{#key kennung}<Beschreibung {kennung} original={f.beschreibung} deutsch={s.beschreibung_de} />{/key}{/if}
       {#each reihen as r (r.stil + r.staerke)}
         <div class="schnitt"><em>{r.staerke}{#if r.stil === "italic"} <i class="fa-solid fa-italic" title="kursiv"></i>{/if}</em><p style:font-family={familie} style:font-weight={r.staerke} style:font-style={r.stil}>{ansicht.probetext || f.name}</p></div>
       {/each}

@@ -14,6 +14,7 @@ from appkern.app import Geruest
 from appkern.auftraege import Auftrag
 
 from app.ablauf.schriftsaetze import SatzFehler, SatzUnbekannt
+from app.ablauf.semantikdienst import Semantikdienst
 from app.ablauf.symboldienst import Paketstand, SetSicht, Symboldienst, SymbolUnbekannt
 from app.ablauf.werkstattdienst import Ersatz, SatzKurz, SatzSicht, Werkstatt
 from app.modell.lizenz import Lizenz, lizenzen
@@ -79,7 +80,7 @@ async def meldungen() -> AsyncIterator[None]:
         raise HTTPException(422, str(f)) from f
 
 
-def router(geruest: Geruest, dienst: Symboldienst, werkstatt: Werkstatt) -> APIRouter:
+def router(geruest: Geruest, dienst: Symboldienst, werkstatt: Werkstatt, semantik: Semantikdienst) -> APIRouter:
     r = APIRouter(prefix="/api/v1", dependencies=[zugang(geruest)])
     person = Depends(geruest.wer)
 
@@ -87,8 +88,9 @@ def router(geruest: Geruest, dienst: Symboldienst, werkstatt: Werkstatt) -> APIR
 
     @r.get("/symbole", tags=["Symbole"])
     async def symbole(anfrage: Annotated[Symbolanfrage, Query()]) -> Symbolergebnis:
-        """Über alle eingeschalteten Sets suchen oder mit `satz` nur in einzelnen."""
-        return await dienst.suche.suchen(anfrage)
+        """Über alle eingeschalteten Sets suchen oder mit `satz` nur in einzelnen. `bedeutung=aehnlich` hängt an, was dem
+        Sinn nach passt; bei `ki` nennt ein Sprachmodell vorher passende Bildbegriffe."""
+        return await semantik.symbole_suchen(anfrage)
 
     @r.get("/symbole/{satz}/{name}", tags=["Symbole"])
     async def symbol(satz: str, name: str) -> SymbolSicht:

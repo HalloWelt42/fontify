@@ -5,8 +5,8 @@
     ["Lizenztext einer Schrift", "/lizenz/ofl/caveat"], ["Symbol als SVG", "/symbol/lucide/house.svg?farbe=2f7df6&groesse=48"], ["Lizenztext", "/lizenztext/mit"]];
   const MCP = [["MCP über HTTP", "/api/v1/mcp"]];
   const API = [
-    ["Schriften suchen", "/api/v1/schriften?q=verspielt&sprache=de"], ["Eine Schrift", "/api/v1/schriften/ofl/caveat"], ["Paket einer Schrift", "/api/v1/schriften/ofl/caveat/paket?art=web&zeichen=deutsch"], ["Paket aller Favoriten", "/api/v1/favoriten/paket?art=web"], ["Themen", "/api/v1/themen"], ["Kategorien", "/api/v1/kategorien"], ["Sprachen", "/api/v1/sprachen"], ["Lizenzen", "/api/v1/lizenzen"],
-    ["Symbole suchen", "/api/v1/symbole?q=haus&stil=linie"], ["Ein Symbol", "/api/v1/symbole/lucide/house"], ["Sets", "/api/v1/symbolsets"], ["Icon-Fonts", "/api/v1/schriftsaetze"], ["Eigene Mischungen", "/api/v1/mischungen"], ["Updates", "/api/v1/updates"], ["Bestand", "/api/v1/bestand"]];
+    ["Schriften suchen", "/api/v1/schriften?q=verspielt&sprache=de"], ["Schriften nach dem Sinn suchen", "/api/v1/schriften?q=alte%20Zeitung&bedeutung=aehnlich"], ["Eine Schrift", "/api/v1/schriften/ofl/caveat"], ["Paket einer Schrift", "/api/v1/schriften/ofl/caveat/paket?art=web&zeichen=deutsch"], ["Paket aller Favoriten", "/api/v1/favoriten/paket?art=web"], ["Themen", "/api/v1/themen"], ["Kategorien", "/api/v1/kategorien"], ["Sprachen", "/api/v1/sprachen"], ["Lizenzen", "/api/v1/lizenzen"],
+    ["Symbole suchen", "/api/v1/symbole?q=haus&stil=linie"], ["Symbole nach dem Sinn suchen", "/api/v1/symbole?q=Geld%20sparen&bedeutung=aehnlich"], ["Ein Symbol", "/api/v1/symbole/lucide/house"], ["Sets", "/api/v1/symbolsets"], ["Icon-Fonts", "/api/v1/schriftsaetze"], ["Eigene Mischungen", "/api/v1/mischungen"], ["Updates", "/api/v1/updates"], ["Bestand", "/api/v1/bestand"]];
 </script>
 
 <div class="rollen verw">
@@ -25,6 +25,10 @@
   <h2>Symbole</h2>
   <p>Gesucht wird auf Deutsch und Englisch über alle Sets. Ein Klick auf ein Set schränkt ein, das Auge daneben schaltet es ganz ab. Beim Überfahren eines Symbols kopierst du sein SVG oder nimmst es mit Plus in deine Icon-Font.</p>
   <p>Die Taste / springt in die Suche, Escape leert sie.</p>
+  <h2>Semantische Suche</h2>
+  <p>Ist die Leitstelle eingerichtet, findet die Suche auch, was dem Sinn nach passt. Unter den Worttreffern steht dann "Ähnliche Bedeutung": Zu "Geld sparen" kommen Geldbörse, Münzen und Tresor.</p>
+  <p>Für freie Sätze drückst du Enter oder den Zauberstab. Ein Sprachmodell nennt dann passende Bildbegriffe, bei Schriften passende Kategorien. Ein Klick auf einen Begriff sucht nur danach.</p>
+  <p>Beschreibungen übersetzt Fontify beim ersten Öffnen einer Schrift und merkt sie sich. "Original" zeigt den ursprünglichen Text.</p>
   <h2>Werkstatt: Icon-Font</h2>
   <p>Hier passt du jedes Symbol an: Linie, Größe, Drehung, Farbe. Eigene Farben merkst du dir in der Palette, sie gelten auch bei den Symbolen. Das Original bleibt erhalten. Eigene SVG ziehst du einfach ins Fenster.</p>
   <p>Jedes Symbol behält für immer seine Nummer. Entfernst du eines, zeigen eingebundene Seiten nie ein falsches.</p>

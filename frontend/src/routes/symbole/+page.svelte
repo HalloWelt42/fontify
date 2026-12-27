@@ -6,11 +6,12 @@
   import { ansicht, breite, type Hintergrund } from "$lib/ansicht.svelte";
   import { herunterladen, kopiert, versuchen } from "$lib/aktionen";
   import { farbeIn } from "$lib/farbe.svelte";
-  import { menge, zahl } from "$lib/format";
-  import { lizenzenLaden, lizenzName, satzVon, setsLaden, stamm, symbole } from "$lib/listen.svelte";
+  import { menge, treffermenge, zahl } from "$lib/format";
+  import { lizenzenLaden, lizenzName, satzVon, semantik, setsLaden, stamm, symbole } from "$lib/listen.svelte";
   import { setzen, umschalten } from "$lib/ort";
   import Anfasser from "$lib/teile/Anfasser.svelte";
   import Bild from "$lib/teile/Bild.svelte";
+  import Deutung from "$lib/teile/Deutung.svelte";
   import Einbinden from "$lib/teile/Einbinden.svelte";
   import Farbwahl from "$lib/teile/Farbwahl.svelte";
   import Lizenzangabe from "$lib/teile/Lizenzangabe.svelte";
@@ -24,11 +25,12 @@
 
   const p = $derived(page.url.searchParams);
   const anfrage = $derived({ q: p.get("q") ?? "", satz: p.getAll("satz"), gruppe: p.getAll("gruppe"), lizenz: p.getAll("lizenz"), stil: p.getAll("stil") });
-  $effect(() => { void symbole.suchen($state.snapshot(anfrage)); });
+  const ki = $derived(p.has("ki") && !!anfrage.q);
+  $effect(() => { void symbole.suchen($state.snapshot(anfrage), ki); });
   let rollfeld = $state<HTMLElement>();
   const laden = (frisch: boolean) => versuchen(async () => {
     await Promise.all([setsLaden(), lizenzenLaden(), werkstattLaden()]);
-    if (frisch) await symbole.suchen($state.snapshot(anfrage), true);
+    if (frisch) await symbole.suchen($state.snapshot(anfrage), ki, true);
   });
   onMount(() => {
     void laden(false);
@@ -62,7 +64,7 @@
 
   const schalten = (satz: string, an: boolean) => versuchen(async () => {
     await hole(`/symbolsets/${satz}/aus`, { method: an ? "DELETE" : "PUT" });
-    await Promise.all([setsLaden(), symbole.suchen($state.snapshot(anfrage), true)]);
+    await Promise.all([setsLaden(), symbole.suchen($state.snapshot(anfrage), ki, true)]);
   });
   const adresse = $derived.by(() => {
     if (!gezeigt) return "";
@@ -103,13 +105,15 @@
   {#if filterOffen}<button class="schleier" aria-label="Filter schließen" onclick={() => (filterOffen = false)}></button>{/if}
   <main>
     <div class="wz">
-      <b class="nur-telefon">{menge(symbole.antwort?.gesamt ?? 0, "Symbol", "Symbole")}</b>
+      <b class="nur-telefon">{treffermenge(symbole.antwort, "Symbol", "Symbole")}</b>
       <button class="kn nur-schmal" onclick={() => (filterOffen = true)}><i class="fa-solid fa-sliders"></i>{anfrage.satz.length === 1 ? "1 Set" : anfrage.satz.length ? `${anfrage.satz.length} Sets` : "Filter"}</button>
       <div class="breitzeile">{@render werkzeuge()}</div>
     </div>
     <div class="rollen" bind:this={rollfeld} onscroll={(e) => (symbole.oben = e.currentTarget.scrollTop)}>
+      {#if ki && semantik.an}<Deutung deutet={symbole.deutet} begriffe={symbole.antwort?.begriffe ?? []} hinweis={symbole.antwort?.hinweis ?? ""} onwahl={(b) => setzen({ q: b, ki: null, wahl: null })} />{/if}
       <div class={["raster", { dicht: ansicht.dicht }]} style:--bild="{ansicht.symbolgroesse}px" data-theme={ansicht.hintergrund || null}>
-        {#each symbole.treffer as s (kennung(s))}
+        {#each symbole.treffer as s, i (kennung(s))}
+          {#if i && i === symbole.antwort?.woertlich}<h3 class="aehnlich">Ähnliche Bedeutung</h3>{/if}
           {const k = $derived(kennung(s))}
           <figure class={{ an: drin.has(k), gezeigt: k === wahl }}>
             <button title="{s.name}, {satzVon(s.satz)?.name ?? s.satz}" onclick={() => setzen({ wahl: k })}><Bild svg={s.svg} {farbe} linie={ansicht.linie} alt={s.name} /><span class="name">{s.name}</span></button>
@@ -118,11 +122,11 @@
           </figure>
         {/each}
       </div>
-      {#if symbole.antwort?.gesamt === 0}
+      {#if symbole.antwort?.gesamt === 0 && !symbole.deutet}
         <div class="nichts"><i class="fa-solid fa-icons"></i>{#if stamm.setliste.sets.length}<p>Kein Symbol passt dazu.</p>{:else}<p>Noch kein Symbolpaket geladen.</p><a class="kn" href="/einstellungen">Symbolpaket holen</a>{/if}</div>
-      {:else}<Nachladen geladen={symbole.treffer.length} gesamt={symbole.antwort?.gesamt ?? null} laedt={symbole.laedt} fehler={symbole.fehler} onmehr={symbole.mehr} einheit="Symbole" />{/if}
+      {:else}<Nachladen geladen={symbole.treffer.length} gesamt={symbole.antwort?.gesamt ?? null} laedt={symbole.laedt || (symbole.deutet && !symbole.treffer.length)} fehler={symbole.fehler} onmehr={symbole.mehr} einheit="Symbole" />{/if}
     </div>
-    <div class="stand"><span>{menge(symbole.antwort?.gesamt ?? 0, "Symbol", "Symbole")}</span><span>{menge(sets.length, "Set", "Sets")}</span>{#if symbole.antwort?.auch.length}<span>auch: {symbole.antwort.auch.join(", ")}</span>{/if}</div>
+    <div class="stand"><span>{treffermenge(symbole.antwort, "Symbol", "Symbole")}</span><span>{menge(sets.length, "Set", "Sets")}</span>{#if symbole.antwort?.auch.length}<span>auch: {symbole.antwort.auch.join(", ")}</span>{/if}</div>
   </main>
   <Anfasser name="symbol" seite="rechts" />
 

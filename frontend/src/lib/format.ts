@@ -4,6 +4,12 @@ export const zahl = (n: number) => n.toLocaleString("de-DE");
 /** "1 Schrift", "2.068 Schriften" */
 export const menge = (n: number, eins: string, viele: string) => `${zahl(n)} ${n === 1 ? eins : viele}`;
 
+/** "31 Symbole, 120 ähnliche"; ohne Worttreffer nur die Zahl */
+export function treffermenge(a: { gesamt: number; woertlich: number } | null, eins: string, viele: string): string {
+  const dazu = a?.woertlich ? a.gesamt - a.woertlich : 0;
+  return menge((a?.gesamt ?? 0) - dazu, eins, viele) + (dazu ? `, ${zahl(dazu)} ähnliche` : "");
+}
+
 /** Drei Ziffern und Einheit: 4,25 MB, 13,8 MB, 584 MB */
 export function groesse(bytes: number): string {
   let wert = bytes / 1000;

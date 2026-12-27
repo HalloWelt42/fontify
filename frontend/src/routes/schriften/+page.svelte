@@ -6,10 +6,11 @@
   import { onMount, tick } from "svelte";
   import { ansicht, breite, PROBETEXTE, telefon } from "$lib/ansicht.svelte";
   import { herunterladen, kopiert, versuchen } from "$lib/aktionen";
-  import { groesse, menge, schnitte, zahl } from "$lib/format";
-  import { ausblenden, gruppenLaden, lizenzenLaden, lizenzName, schrift, schriften, stamm, stilbegriffe } from "$lib/listen.svelte";
+  import { groesse, schnitte, treffermenge, zahl } from "$lib/format";
+  import { ausblenden, gruppenLaden, kategorieName, lizenzenLaden, lizenzName, schrift, schriften, semantik, stamm, stilbegriffe } from "$lib/listen.svelte";
   import { setzen, umschalten } from "$lib/ort";
   import Anfasser from "$lib/teile/Anfasser.svelte";
+  import Deutung from "$lib/teile/Deutung.svelte";
   import Kategorien from "$lib/teile/Kategorien.svelte";
   import Menue from "$lib/teile/Menue.svelte";
   import Probe from "$lib/teile/Probe.svelte";
@@ -24,13 +25,14 @@
     q: p.get("q") ?? "", kategorie: p.getAll("kategorie"), sprache: p.getAll("sprache"), lizenz: p.getAll("lizenz"),
     variabel: p.get("variabel") ?? "", meine: p.get("meine") ?? "", ausgeblendet: p.get("ausgeblendet") ?? "", sortierung: p.get("sortierung") ?? "", umgekehrt: p.get("umgekehrt") ?? "",
   });
-  $effect(() => { void schriften.suchen($state.snapshot(anfrage)); });
+  const ki = $derived(p.has("ki") && !!anfrage.q);
+  $effect(() => { void schriften.suchen($state.snapshot(anfrage), ki); });
 
   let bestand = $state<Bestand | null>(null);
   let sprachen = $state<Sprache[]>([]);
   const laden = (frisch: boolean) => versuchen(async () => {
     [bestand, sprachen] = await Promise.all([hole<Bestand>("/bestand"), hole<Sprache[]>("/sprachen"), gruppenLaden(), lizenzenLaden()]);
-    if (frisch) await schriften.suchen($state.snapshot(anfrage), true);
+    if (frisch) await schriften.suchen($state.snapshot(anfrage), ki, true);
   });
   let rollfeld = $state<HTMLElement>();
   onMount(() => {
@@ -128,13 +130,15 @@
   <main>
     <div class="arten"><button class={{ an: !arten.some((a) => a.an) }} aria-pressed={!arten.some((a) => a.an)} onclick={() => artSetzen("")}>Alle</button>{#each arten as a (a.id)}<button class={{ an: a.an }} aria-pressed={a.an} disabled={!a.treffer && !a.an} onclick={() => artSetzen(a.an ? "" : a.id)}>{a.de}<em>{zahl(a.treffer)}</em></button>{/each}</div>
     <div class="wz">
-      <b class="nur-telefon">{menge(schriften.antwort?.gesamt ?? 0, "Schrift", "Schriften")}</b>
+      <b class="nur-telefon">{treffermenge(schriften.antwort, "Schrift", "Schriften")}</b>
       <button class="kn nur-schmal" onclick={() => (filterOffen = true)}><i class="fa-solid fa-sliders"></i>Filter</button>
       <div class="breitzeile">{@render werkzeuge()}</div>
     </div>
     <div style="flex: 1; min-height: 0; display: flex">
       <div class="rollen liste" bind:this={rollfeld} onscroll={(e) => (schriften.oben = e.currentTarget.scrollTop)}>
+        {#if ki && semantik.an}<Deutung deutet={schriften.deutet} begriffe={schriften.antwort?.begriffe ?? []} hinweis={schriften.antwort?.hinweis ?? ""} name={kategorieName} onwahl={(k) => setzen({ q: null, ki: null, wahl: null, kategorie: [...anfrage.kategorie.filter((x) => x !== k), k] })} />{/if}
         {#each schriften.treffer as t, i (t.kennung)}
+          {#if i && i === schriften.antwort?.woertlich}<h3 class="aehnlich">Ähnliche Bedeutung</h3>{/if}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
           <article class={{ an: t.kennung === fokus, weg: t.ausgeblendet && anfrage.ausgeblendet !== "nur" }} data-stelle={i} data-kennung={t.kennung} onclick={(e) => { if (!(e.target as HTMLElement).closest("a, button")) waehlen(t); }}>
             <div class="l"><a href="/schriften/{t.kennung}">{t.name}</a>
@@ -142,19 +146,19 @@
             <Probe schrift={t} text={ansicht.probetext || t.name} groesse={t.kennung === fokus ? Math.round(ansicht.schriftgroesse * 1.45) : ansicht.schriftgroesse} staerke={ansicht.staerke} kursiv={ansicht.kursiv} unterstrichen={ansicht.unterstrichen} umbruch={t.kennung === fokus} />
           </article>
         {/each}
-        {#if schriften.antwort?.gesamt === 0}
+        {#if schriften.antwort?.gesamt === 0 && !schriften.deutet}
           <div class="nichts"><i class="fa-solid fa-font"></i>
             {#if bestand && !bestand.familien}<p>Noch keine Schriften da.</p><a class="kn" href="/einstellungen"><i class="fa-solid fa-database"></i>Sammlung einrichten</a><a class="kn" href="/schriften/neu"><i class="fa-solid fa-plus"></i>Schriften hinzufügen</a>
             {:else if anfrage.meine === "favorit"}<p>Noch keine Favoriten. Der Stern an jeder Schrift merkt sie hier.</p>
             {:else if anfrage.meine === "eigen"}<p>Noch keine eigenen Schriften.</p><a class="kn" href="/schriften/neu"><i class="fa-solid fa-plus"></i>Schriften hinzufügen</a>
             {:else}<p>Keine Schrift passt dazu.</p>{#each schriften.antwort.vorschlaege as v (v)}<button class="kn" onclick={() => setzen({ q: v })}>{v}</button>{/each}{/if}</div>
-        {:else}<Nachladen geladen={schriften.treffer.length} gesamt={schriften.antwort?.gesamt ?? null} laedt={schriften.laedt} fehler={schriften.fehler} onmehr={schriften.mehr} einheit="Schriften" />{/if}
+        {:else}<Nachladen geladen={schriften.treffer.length} gesamt={schriften.antwort?.gesamt ?? null} laedt={schriften.laedt || (schriften.deutet && !schriften.treffer.length)} fehler={schriften.fehler} onmehr={schriften.mehr} einheit="Schriften" />{/if}
       </div>
       {#if anfrage.sortierung === "name"}
         <div class="sprung">{#each anfrage.umgekehrt ? buchstaben.toReversed() : buchstaben as b (b)}<button disabled={schriften.antwort?.sprung[b] === undefined} onclick={() => springen(b)}>{b}</button>{/each}</div>
       {/if}
     </div>
-    <div class="stand"><span>{menge(schriften.antwort?.gesamt ?? 0, "Schrift", "Schriften")}</span>
+    <div class="stand"><span>{treffermenge(schriften.antwort, "Schrift", "Schriften")}</span>
       {#if anfrage.meine === "favorit" && schriften.antwort?.gesamt}<Menue symbol="fa-box" titel="Alle Favoriten laden" text="Alle laden" klasse="standtaste" links>{@render paketarten("/favoriten/paket")}</Menue>{/if}{#if bestand}<span>{zahl(bestand.dateien)} Dateien</span><span>{groesse(bestand.groesse)}</span>{#if bestand.ausgeblendet}<span>{zahl(bestand.ausgeblendet)} ausgeblendet</span>{/if}{/if}</div>
   </main>
   <Anfasser name="schrift" seite="rechts" />

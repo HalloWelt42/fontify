@@ -8,7 +8,10 @@ export interface Treffer {
 export interface Ergebnis {
   gesamt: number; treffer: Treffer[]; verstanden: { text: string; kategorien: string[]; sprachen: number; treffer: number }[];
   je_kategorie: Record<string, number>; je_meine: { favorit: number; eigen: number }; vorschlaege: string[]; sprung: Record<string, number>;
+  woertlich: number; begriffe: string[]; hinweis: string;
 }
+/** Semantische Suche: an, sobald die Leitstelle eingerichtet ist; `fertig`, wenn die Embeddings zum Bestand passen */
+export interface Semantikstand { an: boolean; schriften: number; symbole: number; fertig: boolean }
 export interface Kategorie { id: string; de: string; en: string; anzahl: number }
 export interface Gruppe { id: string; de: string; en: string; kategorien: Kategorie[] }
 export interface Erklaerung { erlaubt: string[]; bedingungen: string[]; verboten: string[] }
@@ -18,7 +21,7 @@ export interface Eigenangaben { art: "datei" | "github" | "werkstatt"; projekt: 
 export interface Schrift {
   familie: { kennung: string; name: string; gestalter: string; hinzugefuegt: string; schnitte: Schnitt[];
              achsen: { name: string; von: number; bis: number }[]; beschreibung: string; lizenz: string; eigen: Eigenangaben | null };
-  einordnung: Einordnung[]; sprachen: { kennung: string; name_de: string }[]; zeichen: [number, number][];
+  beschreibung_de: string; einordnung: Einordnung[]; sprachen: { kennung: string; name_de: string }[]; zeichen: [number, number][];
   nutzung: Rang; rang: Rang; ausgeblendet: boolean; favorit: boolean; themen: string[]; lizenz: Lizenz;
   adressen: { css: string; vorschau: string; lizenztext: string; dateien: Record<string, string> };
 }
@@ -30,7 +33,7 @@ export interface Symbol { satz: string; name: string; svg: string }
 export interface Symbolset {
   kennung: string; name: string; anzahl: number; urheber: string; urheber_adresse: string; lizenz: string; gruppe: string; stil: Stil; an: boolean;
 }
-export interface Symbolergebnis { gesamt: number; treffer: Symbol[]; je_satz: Record<string, number>; auch: string[] }
+export interface Symbolergebnis { gesamt: number; treffer: Symbol[]; je_satz: Record<string, number>; auch: string[]; woertlich: number; begriffe: string[]; hinweis: string }
 export interface Setliste { gruppen: Record<string, string>; sets: Symbolset[] }
 export interface Paketstand { fassung: string; sets: number; symbole: number }
 export interface Bearbeitung { linie: number | null; groesse: number; drehung: number; gespiegelt: boolean; mittig: boolean; farbe: string }

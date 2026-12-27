@@ -4,16 +4,18 @@ geraet: [pi5b]
 abhaengigkeiten: [appkern, vorbau]
 daten:
   - "Netzlaufwerk: Klon der Schriftensammlung, der Ort steht als `SAMMLUNG_ORT` in der `.env`; geschrieben wird dort nur mit Git, wenn jemand ein Update übernimmt"
-  - "pi5b: `{{wurzel}}/daten/fontify.sqlite` (Favoriten, Themen, eigene Farben, Ausgeblendetes, eigene Einordnungen, Einstellungen, Protokoll, eigene Icon-Fonts samt hochgeladener SVG, Pläne eigener Schriften)"
+  - "pi5b: `{{wurzel}}/daten/fontify.sqlite` (Favoriten, Themen, eigene Farben, Ausgeblendetes, eigene Einordnungen, Einstellungen, Protokoll, eigene Icon-Fonts samt hochgeladener SVG, Pläne eigener Schriften, übersetzte Beschreibungen)"
   - "pi5b: `{{wurzel}}/daten/eigene/` (hochgeladene Schriften, solche aus GitHub-Projekten und in der Werkstatt gebaute)"
   - "pi5b: `{{wurzel}}/daten/festgehalten/` (Schriften, die trotz Update bleiben, wie sie sind; entfallene gibt es nur noch hier)"
   - "pi5b: `{{wurzel}}/daten/neuerungen/` (Ergebnis des letzten Nachsehens nach Updates), jederzeit löschbar, solange kein Update läuft"
   - "pi5b: `{{wurzel}}/daten/katalog.sqlite` und `{{wurzel}}/daten/symbole.sqlite` (Suchindex und Symbole), aus Sammlung und Symbolpaket neu aufbaubar"
+  - "pi5b: `{{wurzel}}/daten/semantik.sqlite` (Embeddings der semantischen Suche), über die Leitstelle neu berechenbar"
   - "pi5b: `{{wurzel}}/daten/zwischenspeicher/` und `{{wurzel}}/daten/handlager/` (fertige Web-Schriften, benutzte Schriften der Sammlung), jederzeit löschbar"
 sicherung:
   - "nach der Regel des Appkerns eine Kopie von `fontify.sqlite` nach `{{wurzel}}/sicherungen`, wöchentlich und vor dem Ausrollen (nur, wenn die jüngste älter als 24 Stunden ist), höchstens drei Stände; `daten/eigene` und `daten/festgehalten` sind darin nicht enthalten"
 schluessel_orte:
   - "pi5b: `{{wurzel}}/zertifikate/`: Blattzertifikat mit Schlüssel aus der Hausstelle (vom Ausrollen)"
+  - "Schlüssel der Leitstelle: in den Einstellungen von Fontify (Verbindungen), Kopie auf dem Mac in `~/.config/leitstelle/fontify.schluessel`"
   - "Zugang zum Netzlaufwerk: gehört dem Gerät, siehe Grundlage NAS im Handbuch des Hauses"
 einrichten: einrichten.sh
 stand: 2934b31
@@ -30,10 +32,14 @@ Icon-Fonts und aus vorhandenen Schriften eigene; Lizenzen und Urheber kommen mit
 Einmal in der Woche sieht Fontify bei der Quelle der Sammlung nach und meldet Neues als Zahl am Zahnrad. Übernommen wird erst auf der
 Seite Updates: Git bringt den Klon auf den neuen Stand, danach liest Fontify neu ein. Bricht das ab, setzt "Update übernehmen" es fort.
 
+Die semantische Suche und die Übersetzung der Beschreibungen rechnen über die Leitstelle. Die Embeddings entstehen einmal als Auftrag,
+der nur weiterläuft, solange ein Rechner Ruhe hat; schon Gerechnetes ist sofort nutzbar.
+
 ## Was sie braucht
 
 - pi5b mit Docker und dem Vorbau (für den Namen fontify.pi5b.lan), Zertifikat aus der Hausstelle.
 - Einen Ort für die Schriftensammlung (gut 4 GB), im Haus ein Netzlaufwerk.
+- Wahlweise die Leitstelle mit einem Embedding-Modell und einem Sprachmodell; ohne sie sucht Fontify nach Wörtern.
 - Für den ersten Start Internet: Symbolpaket und Nutzungszahlen kommen aus dem Netz.
 
 ## Neu einrichten
@@ -69,6 +75,13 @@ Den Vorbau von pi5b ausrollen (`Vorbau/tools/ausrollen-pi.sh vorbau-pi5b`).
 
 Probe: `https://fontify.pi5b.lan` zeigt den Katalog.
 
+### 5. Leitstelle eintragen (wahlweise)
+
+In der Leitstelle eine Anwendung mit den Fähigkeiten text und einbettung anlegen, dann Adresse und Schlüssel unter Einstellungen,
+Verbindungen eintragen. Fontify rechnet die Embeddings von selbst.
+
+Probe: Einstellungen, Bestand nennt unter "Semantische Suche" die Zahl der Embeddings.
+
 ## Sicherung und Rückspielen
 
 Die Datenbank sichert die Regel des Appkerns nach `{{wurzel}}/sicherungen`. Zurückspielen: Datei nach
@@ -86,4 +99,6 @@ Probe: Ausgeblendete Schriften und eigene Icon-Fonts sind wieder da.
   zurücksetzen und noch einmal übernehmen.
 - Der Katalog ist leer oder Schriftdateien fehlen: Ist das Netzlaufwerk eingebunden? Danach den Container neu starten,
   damit er den Ordner neu sieht.
+- "Embeddings rechnen" steht still: Der Auftrag wartet, bis ein Rechner Ruhe hat. Bricht er ab, versucht Fontify es nach einer Stunde
+  wieder; von Hand abgebrochen beginnt er erst über Einstellungen, Bestand neu.
 - Symbole fehlen: Unter Einstellungen, Bestand das Symbolpaket holen; der Auftrag zeigt Fortschritt und Fehler.

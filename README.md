@@ -9,6 +9,7 @@ Werkstatt entstehen daraus eigene Icon-Fonts und eigene Schriften.
 - Sieht regelmäßig nach Updates, zeigt alt und neu übereinander und übernimmt erst nach deiner Zustimmung. Einzelne Schriften lassen sich festhalten.
 - Ordnet jede Schrift mehrfach ein: Art, Form, Stimmung, Einsatz, Anlass, Beliebtheit, Verbreitung.
 - Findet Schriften auf Deutsch und Englisch: "verspielte Schriften für Kinderbücher", "kyrillische Handschrift".
+- Sucht auf Wunsch semantisch: "Geld sparen" findet das Sparschwein, freie Sätze deutet ein Sprachmodell. Übersetzt Beschreibungen ins Deutsche.
 - Liefert Originaldateien, fertiges CSS mit Web-Schriften, kleine Vorschauen und den Lizenztext.
 - Durchsucht über 600.000 Symbole aus rund 300 Sets gemeinsam oder je Set, auf Deutsch und Englisch.
 - Baut Icon-Fonts aus beliebigen Sets und eigenen SVG: Linie, Größe, Drehung und Farbe je Symbol, als WOFF2, SVG oder Sprite.
@@ -30,6 +31,7 @@ Werkstatt entstehen daraus eigene Icon-Fonts und eigene Schriften.
 <img src="docs/bilder/telefon.webp" alt="Schriften am Telefon" width="260">
 
 Eine App auf dem [Appkern](https://github.com/HalloWelt42/appkern). Eine Kellerwolke und eine Leitstelle sind wahlweise.
+Semantische Suche und Übersetzung rechnen über die Leitstelle; ohne sie sucht Fontify nach Wörtern.
 
 ## Einrichten
 
@@ -56,7 +58,7 @@ Unter `/api/v1`, bei eingeschalteter Anmeldung geschützt:
 
 | Adresse | Wirkung |
 |---|---|
-| `GET /schriften` | suchen und filtern: `q`, `kategorie`, `sprache`, `zeichen`, `lizenz`, `variabel`, `ausgeblendet`, `sortierung`, `umgekehrt` |
+| `GET /schriften` | suchen und filtern: `q`, `kategorie`, `sprache`, `zeichen`, `lizenz`, `variabel`, `ausgeblendet`, `sortierung`, `umgekehrt`, `bedeutung` (`aehnlich` oder `ki`) |
 | `GET /schriften/ofl/caveat` | alles über eine Schrift, mit Sprachen, Lizenz, Nutzungszahlen und Adressen |
 | `PUT`, `DELETE /schriften/ofl/caveat/kategorien/notiz` | von Hand einordnen, geht den Regeln vor |
 | `PUT`, `DELETE /schriften/ofl/caveat/ausgeblendet` | aus Katalog und Suche nehmen, wieder zeigen |
@@ -86,6 +88,8 @@ Unter `/api/v1`, bei eingeschalteter Anmeldung geschützt:
 | `GET /updates`, `POST /updates/nachsehen`, `/updates/uebernehmen` | was es Neues gibt, jetzt nachsehen, Update übernehmen |
 | `GET /updates/ofl/caveat` | bisherige und neue Fassung im Vergleich |
 | `PUT`, `DELETE /updates/ofl/caveat/festgehalten` | Schrift behalten, wie sie ist, oder wieder der Sammlung folgen lassen |
+| `POST /schriften/ofl/caveat/uebersetzung` | Beschreibung ins Deutsche übersetzen, einmal gerechnet und gemerkt |
+| `GET`, `POST /semantik` | Stand der Embeddings, fehlende rechnen |
 | `POST /mcp` | MCP-Werkzeuge für eine KI |
 
 Andere Apps mit einem App-Schlüssel und eine KI über MCP dürfen lesen, Favoriten merken und Themen anlegen oder ändern. Löschen,
@@ -146,13 +150,14 @@ gleicher Appkern in Oberfläche und Backend, Fassungen, HTTP/2, deckende Symbole
 |---|---|
 | `backend/app/main.py`, `api.py`, `eigenes_api.py`, `symbol_api.py`, `misch_api.py`, `update_api.py`, `offen.py` | App, geschützte Schnittstelle, offene Auslieferung |
 | `backend/app/rechte.py`, `mcp_werkzeuge.py` | was andere Apps dürfen, Werkzeuge für eine KI |
-| `backend/app/ablauf/` | Einlesen, Nutzungszahlen, Eigenes, Symbole, Werkstatt, Updates |
+| `backend/app/ablauf/` | Einlesen, Nutzungszahlen, Eigenes, Symbole, Werkstatt, Updates, semantische Suche und Übersetzung |
 | `backend/app/katalog/` | Suchindex (einziger Ort mit seinem SQL) und Suche |
 | `backend/app/einordnung/` | Regeln der Kategorien (`regeln.toml`), eigener Nachtrag (`nachtrag.toml`) |
 | `backend/app/ausgabe/` | Web-Schriften, Aufteilung großer Schriften, CSS, Zuschnitt, Pakete |
 | `backend/app/sammlung/` | liest Sammlung, Sprachen, Schriftdateien und Nutzungszahlen, vergleicht zwei Fassungen |
 | `backend/app/beschaffung/` | eigene Schriften: Dateien prüfen, GitHub, Klon der Sammlung und seine Updates, Festgehaltenes, Ablage |
 | `backend/app/symbole/` | Symbolpaket holen und einlesen, Bestand und Suche der Symbole (`symbole.toml`: Gruppen, deutsche Wörter) |
+| `backend/app/sinn/` | Embeddings ablegen und vergleichen, Schwellen und Anweisungen an das Sprachmodell (`sinn.toml`) |
 | `backend/app/werkstatt/` | Umrisse, Bearbeiten, Icon-Font, Mischen von Schriften, Pakete, Prüfung der Lizenzen |
 | `backend/app/modell/` | Begriffe, Lizenzen (`lizenzen.toml`) und ihre Texte |
 | `architektur/regeln.toml` | geprüfte Schichten |

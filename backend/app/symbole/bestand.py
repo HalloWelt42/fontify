@@ -8,7 +8,7 @@ import json
 import sqlite3
 import zlib
 from array import array
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
 
 from appkern.datenbank import Datenbank
@@ -62,6 +62,11 @@ def schreiben(datei: Path, roh: Iterable[Rohset], ordnung: Ordnung, fassung: str
         return anzahl, symbole
     finally:
         v.close()
+
+
+def namen_lesen(v: sqlite3.Connection) -> Iterator[tuple[int, int, str]]:
+    """Nummer, Set und Name aller Symbole, der Reihe nach."""
+    yield from v.execute("SELECT id, satz, name FROM symbol ORDER BY id")
 
 
 class Symbolbestand:

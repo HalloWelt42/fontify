@@ -6,9 +6,11 @@ from __future__ import annotations
 import re
 from array import array
 from collections import Counter, OrderedDict
+from dataclasses import dataclass
 
 from pydantic import BaseModel, Field
 
+from app.modell.suche import Bedeutung
 from app.modell.symbol import Stil, Symbol
 
 from .bestand import JE_SET, Symbolbestand, set_von
@@ -25,6 +27,7 @@ class Symbolanfrage(BaseModel):
     gruppe: list[str] = []
     lizenz: list[str] = []
     stil: list[Stil] = []
+    bedeutung: Bedeutung = ""
     ab: int = Field(0, ge=0)
     anzahl: int = Field(120, ge=1, le=HOECHSTENS)
 
@@ -34,6 +37,17 @@ class Symbolergebnis(BaseModel):
     treffer: list[Symbol]
     je_satz: dict[str, int] = {}             # Treffer je Set, unabhängig von der Auswahl der Sets
     auch: list[str] = []                     # englische Wörter, nach denen zusätzlich gesucht wurde
+    woertlich: int = 0                       # so viele Treffer enthalten die Suchwörter; danach folgen die ähnlichen
+    begriffe: list[str] = []                 # Bildbegriffe, in die das Sprachmodell die Eingabe übersetzt hat
+    hinweis: str = ""                        # warum die semantische Suche gerade nichts beiträgt
+
+
+@dataclass
+class Aehnliche:
+    """Was zur Eingabe passt, ohne ihre Wörter zu enthalten: je Begriff die Nummern seiner Symbole, der nächste zuerst."""
+    begriffe: list[array]
+    je_begriff: int
+    hoechstens: int
 
 
 def _worte(text: str) -> list[str]:
@@ -53,17 +67,31 @@ class Symbolsuche:
     def vergessen(self) -> None:
         self._gemerkt.clear()
 
-    async def suchen(self, a: Symbolanfrage) -> Symbolergebnis:
+    async def suchen(self, a: Symbolanfrage, aehnliche: Aehnliche | None = None) -> Symbolergebnis:
         worte = _worte(a.q)
         alle = await self._treffer(worte)
         gewaehlt = {n for n, s in self.bestand.sets.items() if self._passt(s, a)}
         je_satz = Counter(set_von(n) for n in alle)
         gesucht = {n for n in gewaehlt if not a.satz or self.bestand.sets[n].kennung in a.satz}
         folge = alle if gesucht >= je_satz.keys() else array("q", [n for n in alle if set_von(n) in gesucht])
+        woertlich = len(folge)
+        if aehnliche:
+            dazu = self._dazu(aehnliche, set(alle), gewaehlt)
+            je_satz += Counter(set_von(n) for n in dazu)
+            folge = folge + array("q", [n for n in dazu if set_von(n) in gesucht])
         return Symbolergebnis(
-            gesamt=len(folge), treffer=await self.bestand.symbole(folge[a.ab:a.ab + a.anzahl]),
+            gesamt=len(folge), woertlich=woertlich, treffer=await self.bestand.symbole(folge[a.ab:a.ab + a.anzahl]),
             je_satz={self.bestand.sets[n].kennung: z for n, z in je_satz.items() if n in gewaehlt},
             auch=sorted({e for w in worte for e in self.ordnung.deutsch.get(w, []) if e != w}))
+
+    @staticmethod
+    def _dazu(aehnliche: Aehnliche, bekannt: set[int], gewaehlt: set[int]) -> array:
+        ergebnis = array("q")
+        for nummern in aehnliche.begriffe:
+            ergebnis.extend([n for n in nummern if set_von(n) in gewaehlt and n not in bekannt][:aehnliche.je_begriff])
+            if len(ergebnis) >= aehnliche.hoechstens:
+                break
+        return ergebnis[:aehnliche.hoechstens]
 
     def _passt(self, s, a: Symbolanfrage) -> bool:
         return (s.kennung not in self.aus or s.kennung in a.satz) and (not a.gruppe or s.gruppe in a.gruppe) \

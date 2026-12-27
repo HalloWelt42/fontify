@@ -19,7 +19,9 @@ from . import api, eigenes_api, mcp_werkzeuge, misch_api, offen, symbol_api, upd
 from .ablauf.eigenschriften import Eigenschriften
 from .ablauf.katalogdienst import Katalogdienst
 from .ablauf.mischdienst import Mischdienst
+from .ablauf.reihe import PLAETZE, nacheinander
 from .ablauf.schriftsaetze import Mischungen, Schriftsaetze
+from .ablauf.semantikdienst import Semantikdienst
 from .ablauf.symboldienst import Symboldienst
 from .ablauf.updatedienst import Updatedienst
 from .ablauf.werkstattdienst import Werkstatt
@@ -35,7 +37,7 @@ def app_bauen(daten: Path, transport: httpx.AsyncBaseTransport | None = None) ->
     """`transport` nur für Tests (Kellerwolke und Leitstelle nachgestellt)."""
     geruest = Geruest(name="Fontify", kennung="fontify", rolle="sammelt Schriften und Symbole", symbol="fa-font", symbolbild="/favicon.svg", farbe="#17443a",
                       fassung=FASSUNG, daten=daten, einstellungen=AppEinstellungen, oberflaeche=WURZEL / "frontend" / "dist",
-                      leitstelle_wahlweise=True, transport=transport)
+                      leitstelle_wahlweise=True, gleichzeitig=PLAETZE, transport=transport)
     dienst = Katalogdienst(geruest, transport)
     eigenschriften = Eigenschriften(geruest, dienst, transport)
     symbole = Symboldienst(geruest, transport)
@@ -45,11 +47,13 @@ def app_bauen(daten: Path, transport: httpx.AsyncBaseTransport | None = None) ->
     mischer = Mischdienst(geruest, dienst, mischungen)
     webschriften = Webschriften(daten / "zwischenspeicher", lambda: geruest.einstellungen.stand.zwischenspeicher_mb)
     updates = Updatedienst(geruest, dienst, symbole, mischungen, lambda datei: webschriften.vorschau(datei, ""), transport)
-    for art in (*dienst.arten(), *eigenschriften.arten(), *symbole.arten(), *mischer.arten(), *updates.arten()):
+    semantik = Semantikdienst(geruest, dienst, symbole)
+    for art in (*nacheinander([*dienst.arten(), *eigenschriften.arten(), *symbole.arten(), *mischer.arten(), *updates.arten()]), *semantik.arten()):
         geruest.auftraege.anmelden(art)
     geruest.begleiter_anmelden(dienst)
     geruest.begleiter_anmelden(symbole)
     geruest.begleiter_anmelden(updates)
+    geruest.begleiter_anmelden(semantik)
     app = geruest.fastapi()
     grundablauf = app.router.lifespan_context
 
@@ -62,12 +66,13 @@ def app_bauen(daten: Path, transport: httpx.AsyncBaseTransport | None = None) ->
 
     app.router.lifespan_context = ablauf
     app.state.geruest, app.state.dienst, app.state.updates = geruest, dienst, updates
-    app.include_router(api.router(geruest, dienst))
+    app.state.semantik = semantik
+    app.include_router(api.router(geruest, dienst, semantik))
     app.include_router(eigenes_api.router(geruest, dienst, eigenschriften, webschriften))
-    app.include_router(symbol_api.router(geruest, symbole, werkstatt))
+    app.include_router(symbol_api.router(geruest, symbole, werkstatt, semantik))
     app.include_router(misch_api.router(geruest, mischer))
     app.include_router(update_api.router(geruest, updates))
-    app.include_router(mcp_router(geruest, mcp_werkzeuge.werkzeuge(dienst, symbole, lambda: geruest.einstellungen.stand.adresse.rstrip("/")),
+    app.include_router(mcp_router(geruest, mcp_werkzeuge.werkzeuge(dienst, symbole, semantik, lambda: geruest.einstellungen.stand.adresse.rstrip("/")),
                                   hinweis=mcp_werkzeuge.HINWEIS, zusammenfassung="MCP-Werkzeuge für KI: Schriften, Symbole, Favoriten, Themen"))
     app.include_router(offen.router(dienst, webschriften, updates))
     app.include_router(offen.symbolrouter(symbole, werkstatt))

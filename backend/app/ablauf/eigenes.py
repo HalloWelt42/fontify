@@ -1,5 +1,5 @@
 """Was dem Nutzer gehört und nie neu erzeugt werden kann: Favoriten, Themen, Farben, Einordnungen von Hand, ausgeblendete
-Schriften und ausgeschaltete Symbolsets. Liegt in der Datenbank der App, getrennt vom Suchindex, und wird mitgesichert.
+Schriften, ausgeschaltete Symbolsets und übersetzte Beschreibungen. Liegt in der Datenbank der App, getrennt vom Suchindex, und wird mitgesichert.
 Die Schriftsätze der Werkstatt haben ihre eigene Ablage (schriftsaetze.py)."""
 
 from __future__ import annotations
@@ -23,6 +23,8 @@ CREATE TABLE favorit (familie TEXT PRIMARY KEY, seit TEXT NOT NULL) WITHOUT ROWI
 CREATE TABLE thema (id TEXT PRIMARY KEY, name TEXT NOT NULL, geaendert TEXT NOT NULL, rollen TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE farbe (nummer INTEGER PRIMARY KEY, wert TEXT NOT NULL UNIQUE);
 INSERT INTO farbe (wert) VALUES ('#f4ae6c'), ('#ef5350'), ('#ffca28'), ('#26a69a'), ('#42a5f5'), ('#5c6bc0'), ('#8d6e63');
+""", """
+CREATE TABLE uebersetzung (familie TEXT PRIMARY KEY, pruefwert TEXT NOT NULL, text TEXT NOT NULL) WITHOUT ROWID;
 """]
 
 
@@ -87,11 +89,22 @@ class Eigenes:
 
     async def vergessen(self, familie: str) -> None:
         """Eine eigene Schrift ist gelöscht: nichts soll mehr auf sie zeigen."""
-        for tabelle in ("favorit", "ausgeblendet", "einordnung_eigen"):
+        for tabelle in ("favorit", "ausgeblendet", "einordnung_eigen", "uebersetzung"):
             await self.db.ausfuehren(f"DELETE FROM {tabelle} WHERE familie=?", (familie,))
         for t in await self.themen():
             if any(r.familie == familie for r in t.rollen):
                 await self.thema_aendern(t.id, None, [r for r in t.rollen if r.familie != familie])
+
+    # --- Übersetzte Beschreibungen ------------------------------------------------------------------------------------
+
+    async def uebersetzung(self, familie: str, pruefwert: str) -> str:
+        """Leer, wenn es keine gibt oder sie zu einem älteren Original gehört."""
+        z = await self.db.zeile("SELECT text FROM uebersetzung WHERE familie=? AND pruefwert=?", (familie, pruefwert))
+        return z["text"] if z else ""
+
+    async def uebersetzung_merken(self, familie: str, pruefwert: str, text: str) -> None:
+        await self.db.ausfuehren("INSERT INTO uebersetzung (familie, pruefwert, text) VALUES (?, ?, ?) ON CONFLICT(familie) DO UPDATE SET "
+                                 "pruefwert=excluded.pruefwert, text=excluded.text", (familie, pruefwert, text))
 
     # --- Farben für Symbole -------------------------------------------------------------------------------------------
 

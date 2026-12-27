@@ -19,6 +19,8 @@ class Ordnung(BaseModel):
     bereiche: dict[str, str]
     gruppen: dict[str, str]
     deutsch: dict[str, list[str]]
+    stilworte: list[str]                     # Namensteile, die nur die Zeichenweise nennen
+    ohne_bedeutung: list[str]                # Gruppen, die die semantische Suche auslässt
 
     def rang(self, kennung: str, ruht: bool) -> tuple[bool, int, str]:
         platz = self.zuerst.index(kennung) if kennung in self.zuerst else len(self.zuerst)

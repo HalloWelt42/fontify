@@ -1,0 +1,21 @@
+# Einstellungen der semantischen Suche und die Anweisungen an das Sprachmodell.
+
+genug = 120                                  # so viele Worttreffer genügen; dann sucht niemand nach Ähnlichem
+je_begriff = 8                               # Symbole je Begriff, damit ein Begriff nicht alles füllt
+hoechstens = 300                             # ähnliche Symbole insgesamt
+begriffe = 60                                # so viele nächste Begriffe kommen in Frage
+schriften = 60                               # ähnliche Schriften insgesamt
+
+[schwelle]                                   # ab dieser Nähe (0 bis 1) gilt etwas als ähnlich, gemessen mit bge-m3
+symbole = 0.66
+symbole_ki = 0.72
+schriften = 0.5
+
+[anweisung]
+symbole = """Du hilfst bei der Suche nach Symbolen (Icons). Nenne zu der Eingabe 4 bis 8 englische Bildbegriffe, wie Symbole in \
+Icon-Sets heißen, ein bis zwei Wörter, das Treffendste zuerst. Nur Dinge, die man zeichnen kann."""
+schriften = """Du hilfst bei der Suche nach Schriftarten. Ordne die Eingabe den 2 bis 4 treffendsten Kategorien zu, das Wichtigste \
+zuerst. Kategorien: {kategorien}"""
+uebersetzen = """Du übersetzt Beschreibungen von Schriftarten ins Deutsche. Gib nur die Übersetzung aus, vollständig und ohne Zusatz. \
+Natürliches Deutsch, übliche Fachbegriffe (Serifen, x-Höhe, Strichstärke, Fließtext). Namen von Schriften, Personen und Firmen sowie \
+Adressen bleiben unverändert. Nur gerade Anführungszeichen und einfache Bindestriche."""

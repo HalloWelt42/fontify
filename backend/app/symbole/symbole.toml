@@ -3,6 +3,11 @@
 # Sets, die bei gleich gutem Treffer zuerst kommen; danach die übrigen, zuletzt die nicht mehr gepflegten.
 zuerst = ["lucide", "tabler", "ph", "mdi", "material-symbols", "heroicons", "bi", "fa7-solid", "fa7-regular", "fa6-solid", "fa6-regular", "ri", "solar", "iconoir", "mingcute", "fluent", "carbon", "octicon", "ion", "basil", "uil", "bx", "majesticons", "hugeicons", "streamline", "noto", "fluent-emoji-flat", "twemoji", "openmoji", "flag", "circle-flags", "logos", "simple-icons", "devicon", "skill-icons"]
 
+# Semantische Suche: Namensteile, die nur sagen, wie ein Symbol gezeichnet ist, und Gruppen, deren Namen nichts bedeuten
+stilworte = ["outline", "outlined", "outlines", "filled", "fill", "line", "linear", "bold", "light", "thin", "duotone", "solid",
+  "regular", "rounded", "round", "sharp", "twotone", "broken", "alt", "o", "sm", "lg", "variant", "flat", "remix"]
+ohne_bedeutung = ["marken", "flaggen", "archiv"]
+
 # Bereich in der Angabe des Pakets zu unserem Schlüssel; was fehlt, wird "andere"
 [bereiche]
 "UI 24px" = "bedienung"

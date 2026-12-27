@@ -17,21 +17,22 @@ schichten = [
   { name = "katalog", dateien = ["backend/app/katalog/**"] },
   { name = "ausgabe", dateien = ["backend/app/ausgabe/**"] },
   { name = "symbole", dateien = ["backend/app/symbole/**"] },
+  { name = "sinn", dateien = ["backend/app/sinn/**"] },
   { name = "werkstatt", dateien = ["backend/app/werkstatt/**"] },
   { name = "beschaffung", dateien = ["backend/app/beschaffung/**"] },
   { name = "einordnung", dateien = ["backend/app/einordnung/**"] },
   { name = "sammlung", dateien = ["backend/app/sammlung/**"] },
   { name = "modell", dateien = ["backend/app/modell/**", "backend/app/einstellungen.py", "backend/app/fassung.py"] },
 ]
-erlaubt = { schnittstelle = ["ablauf", "katalog", "ausgabe", "symbole", "werkstatt", "beschaffung", "modell"], beschaffung = ["modell"], ablauf = ["katalog", "beschaffung", "symbole", "werkstatt", "einordnung", "sammlung", "modell"], symbole = ["modell"], werkstatt = ["modell"], katalog = ["einordnung", "modell"], ausgabe = ["sammlung", "modell"], einordnung = ["modell"], sammlung = ["modell"] }
+erlaubt = { schnittstelle = ["ablauf", "katalog", "ausgabe", "symbole", "werkstatt", "beschaffung", "modell"], beschaffung = ["modell"], ablauf = ["katalog", "beschaffung", "symbole", "sinn", "werkstatt", "einordnung", "sammlung", "modell"], sinn = ["modell"], symbole = ["modell"], werkstatt = ["modell"], katalog = ["einordnung", "modell"], ausgabe = ["sammlung", "modell"], einordnung = ["modell"], sammlung = ["modell"] }
 
 [[regel]]
 kennung = "F2"
 titel = "SQL nur im Bestand und bei den eigenen Daten"
 art = "verboten"
-warum = "Schriftenindex und Symbolbestand (jederzeit neu erzeugbar), das Eigene des Nutzers und seine Schriftsätze haben je genau eine Stelle, die ihr Schema kennt."
+warum = "Schriftenindex, Symbolbestand und Embeddings (jederzeit neu erzeugbar), das Eigene des Nutzers und seine Schriftsätze haben je genau eine Stelle, die ihr Schema kennt."
 dateien = ["backend/app/**"]
-ausser = ["backend/app/katalog/bestand.py", "backend/app/symbole/bestand.py", "backend/app/ablauf/eigenes.py", "backend/app/ablauf/schriftsaetze.py"]
+ausser = ["backend/app/katalog/bestand.py", "backend/app/symbole/bestand.py", "backend/app/sinn/ablage.py", "backend/app/ablauf/eigenes.py", "backend/app/ablauf/schriftsaetze.py"]
 muster = '(?i)\b(SELECT\s+.+\s+FROM|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|CREATE\s+TABLE)\b'
 
 [[regel]]

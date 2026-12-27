@@ -26,6 +26,8 @@ input { border: 0; background: none; padding: 0; min-width: 0; }
 .haupt-nav a.an { background: var(--f-taste); color: var(--f-text); }
 .suche { flex: 1; min-width: 0; height: calc(36 * var(--e)); background: var(--f-grund); border-radius: 5px; padding: 0 12px; display: flex; align-items: center; gap: 10px; }
 .suche i { color: var(--f-leise); }
+.suche button { width: calc(28 * var(--e)); height: 100%; flex: none; }
+.suche button:is(:hover, .an) i { color: var(--f-text); }
 .suche input { flex: 1; height: 100%; }
 .suche input::placeholder, .feld input::placeholder { color: var(--f-leise); opacity: 1; }
 .suche input::-webkit-search-cancel-button { display: none; }
@@ -209,6 +211,16 @@ dd input { width: 100%; height: calc(30 * var(--e)); padding: 0 8px; background:
 .skopf .stern { width: 40px; height: calc(36 * var(--e)); margin-left: auto; font-size: calc(20 * var(--e)); }
 :where(.gross, .schnitt p) { color: var(--f-probe); }
 .gross { font-size: calc(132 * var(--e)); line-height: calc(186 * var(--e)); height: calc(186 * var(--e)); white-space: nowrap; }
+.beschreibung { padding-bottom: 22px; }
+.bkopf { display: flex; align-items: center; gap: 14px; min-height: calc(37 * var(--e)); margin-bottom: 4px; }
+.bkopf h3 { margin: 0 auto 0 0; }
+.bkopf .unter { display: flex; align-items: center; gap: 7px; }
+.bkopf .seg button { min-width: calc(88 * var(--e)); }
+.beschreibung p { max-width: 68ch; line-height: calc(26 * var(--e)); overflow-wrap: anywhere; }
+.beschreibung p.lang { min-height: calc(130 * var(--e)); }
+.beschreibung p:not(.offen) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.beschreibung .mehr { height: calc(31 * var(--e)); display: flex; align-items: center; gap: 7px; color: var(--f-leise); }
+.beschreibung .mehr:hover { color: var(--f-text); }
 .schnitt { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--rand); height: calc(68 * var(--e)); }
 .schnitt em { color: var(--f-leise); width: calc(52 * var(--e)); flex: none; }
 .schnitt p { flex: 1; font-size: calc(36 * var(--e)); white-space: nowrap; line-height: calc(66 * var(--e)); min-width: 0; }
@@ -228,6 +240,11 @@ dd input { width: 100%; height: calc(30 * var(--e)); padding: 0 8px; background:
 .raster.dicht { grid-template-columns: repeat(auto-fill, minmax(calc(var(--bild) + 28px), 1fr)); }
 .raster.dicht figure { height: calc(var(--bild) + 28px); }
 .raster.dicht .name { display: none; }
+.aehnlich { grid-column: 1 / -1; margin: 0; padding: 0 16px; height: calc(44 * var(--e)); display: flex; align-items: center; background: var(--f-grund); color: var(--f-text); font-weight: 600; }
+/* Wie das Sprachmodell die Eingabe verstanden hat */
+.deutung { display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; align-items: center; gap: 5px; padding: 9px 16px; min-height: calc(36 * var(--e) + 18px); color: var(--f-leise); }
+.deutung > i { width: calc(24 * var(--e)); flex: none; }
+.deutung .kn { color: var(--f-text); }
 .raster .name { font-size: calc(15 * var(--e)); color: var(--f-leise); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .schnell { position: absolute; top: 4px; right: 4px; display: none; gap: 3px; }
 .raster figure:hover .schnell, .raster figure:focus-within .schnell { display: flex; }
@@ -541,6 +558,8 @@ main:has(> .mischwartet) { position: relative; }
   .skopf .unter { display: none; }
   .gross { font-size: calc(84 * var(--e)); line-height: 140px; height: 140px; background: var(--f-papier); color: var(--f-tinte); border-radius: 5px; text-align: center; }
   .schnitt { height: calc(55 * var(--e)); }
+  .bkopf .unter span { display: none; }
+  .bkopf .seg button { min-width: 0; padding: 0 12px; }
   .schnitt p { font-size: calc(28 * var(--e)); line-height: calc(54 * var(--e)); }
   .gl.breit { grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: calc(22 * var(--e)); margin-bottom: 8px; }
   .gl.breit > * { height: 40px; }

@@ -9,6 +9,7 @@ from appkern.app import Grundeinstellungen
 from appkern.app.einstellungen import Anmeldeart, anmeldung_feld
 
 SCHRIFTEN = {"gruppe": "Sammlung", "bereich": "Schriften"}
+SEMANTIK = {"gruppe": "Semantische Suche", "bereich": "Schriften"}
 Takt = Literal["aus", "taeglich", "woechentlich", "monatlich"]
 
 
@@ -35,3 +36,10 @@ class AppEinstellungen(Grundeinstellungen):
                                                  "die in der Werkstatt benutzten Schriften der Sammlung. Wird "
                                                  "es mehr, gehen die am längsten nicht genutzten zuerst; sie entstehen bei "
                                                  "Bedarf neu.")
+    semantik: bool = Field(True, title="Semantische Suche und Übersetzung", json_schema_extra=SEMANTIK,
+                           description="Findet auch, was dem Sinn nach passt, versteht freie Sätze und übersetzt Beschreibungen. "
+                                       "Alle Modelle rechnen über die Leitstelle; ohne sie sucht Fontify nach Wörtern.")
+    modell_embeddings: str = Field("text-embedding-bge-m3", title="Modell für Embeddings", min_length=1, json_schema_extra=SEMANTIK,
+                                   description="Ein anderes Modell rechnet alle Embeddings neu.")
+    modell_text: str = Field("qwen/qwen3-next-80b", title="Sprachmodell", min_length=1, json_schema_extra=SEMANTIK,
+                             description="Deutet freie Sätze in der Suche und übersetzt Beschreibungen.")

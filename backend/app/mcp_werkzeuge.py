@@ -12,6 +12,7 @@ from appkern.mcp import Werkzeug
 
 from app.ablauf.eigenes import ThemaUnbekannt
 from app.ablauf.katalogdienst import Katalogdienst, SchriftUnbekannt
+from app.ablauf.semantikdienst import Semantikdienst
 from app.ablauf.symboldienst import Symboldienst, SymbolUnbekannt
 from app.ausgabe import css
 from app.katalog.suche import Anfrage, Sortierung, UnbekannterFilter
@@ -62,7 +63,7 @@ class ThemaAenderung(BaseModel):
 
 
 class Symbolsuche(BaseModel):
-    suche: str = Field(min_length=1, max_length=100, description="ein Wort auf Deutsch oder Englisch, etwa Haus")
+    suche: str = Field(min_length=1, max_length=100, description="Wort oder Sinn auf Deutsch oder Englisch, etwa Haus oder Geld sparen")
     sets: list[str] = Field([], max_length=20, description="nur in diesen Sets, etwa lucide")
     stil: list[Stil] = Field([], description="linie, flaeche oder bunt")
     anzahl: int = Field(30, ge=1, le=100)
@@ -72,7 +73,7 @@ class Symbolwahl(BaseModel):
     symbol: str = Field(pattern=r"^[^:/\s]+[:/][^:/\s]+$", description="Set und Name aus symbole_suchen, etwa lucide:house")
 
 
-def werkzeuge(dienst: Katalogdienst, symbole: Symboldienst, adresse: Callable[[], str]) -> list[Werkzeug]:
+def werkzeuge(dienst: Katalogdienst, symbole: Symboldienst, semantik: Semantikdienst, adresse: Callable[[], str]) -> list[Werkzeug]:
     alle_lizenzen = lizenzen()
 
     def lizenzname(kennung: str) -> str:
@@ -89,7 +90,7 @@ def werkzeuge(dienst: Katalogdienst, symbole: Symboldienst, adresse: Callable[[]
         return ", ".join(dienst.werk.nach_id[k].de for k in nummern if k in dienst.werk.nach_id)
 
     async def schriften_suchen(e: Schriftsuche) -> str:
-        r = await dienst.suche.suchen(Anfrage(q=e.suche, kategorie=e.kategorien, sprache=[e.sprache] if e.sprache else [], zeichen=e.zeichen, variabel=e.variabel,
+        r = await semantik.schriften_suchen(Anfrage(q=e.suche, bedeutung="aehnlich", kategorie=e.kategorien, sprache=[e.sprache] if e.sprache else [], zeichen=e.zeichen, variabel=e.variabel,
                                               meine="favorit" if e.nur_favoriten else "", sortierung=e.sortierung, ab=e.ab, anzahl=e.anzahl))
         zeilen = [f"{t.name} [{t.kennung}] {kategorienamen([k.kategorie for k in t.kategorien[:6]])}; {lizenzname(t.lizenz)}"
                   + ("; variabel" if t.variabel else f"; Schnitte: {t.schnitte}") + ("; mit Kursiv" if t.kursiv else "") + ("; Favorit" if t.favorit else "") for t in r.treffer]
@@ -114,7 +115,7 @@ def werkzeuge(dienst: Katalogdienst, symbole: Symboldienst, adresse: Callable[[]
             f"Lizenz: {lizenz.name} {lizenz.adresse}".rstrip() + ("" if lizenz.kommerziell else " (nicht für kommerzielle Nutzung)"),
             f"Einbinden: <link rel=\"stylesheet\" href=\"{adresse()}/css/{f.kennung}.css\">",
             f"Benutzen: font-family: \"{f.name}\";"]
-        if text := await dienst.bestand.beschreibung(n):
+        if text := await semantik.beschreibung_deutsch(f.kennung) or await dienst.bestand.beschreibung(n):
             zeilen.append("Beschreibung: " + text[:800])
         return "\n".join(zeilen)
 
@@ -141,7 +142,7 @@ def werkzeuge(dienst: Katalogdienst, symbole: Symboldienst, adresse: Callable[[]
             e.thema, e.name.strip() if e.name else None, None if e.rollen is None else rollen_pruefen(e.rollen)))
 
     async def symbole_suchen(e: Symbolsuche) -> str:
-        r = await symbole.suche.suchen(Symbolanfrage(q=e.suche, satz=e.sets, stil=e.stil, anzahl=e.anzahl))
+        r = await semantik.symbole_suchen(Symbolanfrage(q=e.suche, bedeutung="aehnlich", satz=e.sets, stil=e.stil, anzahl=e.anzahl))
         if not r.treffer:
             return "Kein Symbol gefunden."
         return f"{r.gesamt} Symbole, die ersten {len(r.treffer)}:\n" + "\n".join(
