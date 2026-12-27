@@ -30,7 +30,7 @@ logging.getLogger("fontTools").setLevel(logging.ERROR)
 
 def app_bauen(daten: Path, transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
     """`transport` nur für Tests (Kellerwolke und Leitstelle nachgestellt)."""
-    geruest = Geruest(name="Fontify", kennung="fontify", rolle="sammelt Schriften und Symbole", symbol="fa-font", farbe="#2f7df6",
+    geruest = Geruest(name="Fontify", kennung="fontify", rolle="sammelt Schriften und Symbole", symbol="fa-font", symbolbild="/favicon.svg", farbe="#17443a",
                       fassung=FASSUNG, daten=daten, einstellungen=AppEinstellungen, oberflaeche=WURZEL / "frontend" / "dist",
                       leitstelle_wahlweise=True, transport=transport)
     dienst = Katalogdienst(geruest, transport)

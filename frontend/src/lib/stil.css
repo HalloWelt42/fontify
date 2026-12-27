@@ -18,8 +18,8 @@ input { border: 0; background: none; padding: 0; min-width: 0; }
 .app { background: var(--f-fuge); color: var(--f-text); }
 .kopf { padding-inline: 12px; gap: 12px; background: var(--f-kopf); display: flex; align-items: center; }
 .marke { font-size: calc(19 * var(--e)); display: flex; gap: 9px; align-items: center; width: calc(200 * var(--e)); font-weight: 600; flex: none; }
-.marke i { color: var(--f-marke); }
-:is(.marke, .haupt-nav) i { width: calc(20 * var(--e)); text-align: center; }
+.marke img { width: calc(26 * var(--e)); height: calc(26 * var(--e)); }
+.haupt-nav i { width: calc(20 * var(--e)); text-align: center; }
 .haupt-nav { display: flex; gap: 2px; flex: none; }
 .haupt-nav a { height: calc(36 * var(--e)); padding: 0 13px; border-radius: 5px; color: var(--f-leise); display: flex; align-items: center; gap: 8px; }
 .haupt-nav a:hover { color: var(--f-text); }

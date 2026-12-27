@@ -54,7 +54,7 @@
 {:else}
   <div class="app" data-rahmen="app">
     <header class="kopf" data-rahmen="kopf">
-      <a class="marke" href="/schriften"><i class="fa-solid fa-font"></i>Fontify</a>
+      <a class="marke" href="/schriften"><img src="/symbol-klein.svg" alt="" />Fontify</a>
       <nav class="haupt-nav">{#each BEREICHE as [pfad, symbol, titel] (pfad)}<a class={{ an: an(pfad) }} href={pfad} title={titel}><i class="fa-solid {symbol}"></i><span>{titel}</span></a>{/each}</nav>
       <Suche />
       <Darstellung />

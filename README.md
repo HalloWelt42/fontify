@@ -1,3 +1,5 @@
+<img src="frontend/static/symbol.svg" alt="" width="96">
+
 # Fontify
 
 Fontify sammelt Schriften und Symbole, macht sie durchsuchbar und liefert sie an Webseiten im eigenen Netz aus. In der
