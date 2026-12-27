@@ -14,6 +14,14 @@ Werkstatt entstehen daraus eigene Icon-Fonts.
 - Packt Schriften für Web und Desktop, auf Wunsch nur mit den Stärken und Zeichen, die gebraucht werden.
 - Prüft, ob sich die Lizenzen einer Icon-Font vertragen, schlägt Ersatz vor und legt Urheber und Lizenztexte bei.
 
+![Schriften: Probezeilen mit Filtern und Einzelheiten zur gewählten Schrift](docs/bilder/schriften.webp)
+
+| Symbole | Themen | Werkstatt |
+|---|---|---|
+| ![Symbolsuche über alle Sets](docs/bilder/symbole.webp) | ![Ein Thema auf der Musterseite Buch](docs/bilder/themen.webp) | ![Eigene Icon-Font in der Werkstatt](docs/bilder/werkstatt.webp) |
+
+<img src="docs/bilder/telefon.webp" alt="Schriften am Telefon" width="260">
+
 Eine App auf dem [Appkern](https://github.com/HalloWelt42/appkern). Eine Kellerwolke und eine Leitstelle sind wahlweise.
 
 ## Einrichten
